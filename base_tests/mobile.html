@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Connexion Mobile – Névaris TEST</title>
+<style>
+  :root {
+    --bg: #0b1f24;
+    --panel: #133038;
+    --panel-dark: #0e252b;
+    --border: #14b8a6;
+    --border-soft: #1f4d57;
+    --accent: #f5b85c;
+    --text: #e8fbff;
+    --muted: #8bc6d1;
+    --ok: #5cf58a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  .topnav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:10px; width:100%; max-width:900px; }
+  .topnav a { text-decoration:none; padding:7px 14px; border-radius:8px; border:1px solid #21535e; background:#0e252b; color:#8bc6d1; font-size:.92rem; transition:.15s; display:inline-flex; align-items:center; gap:6px; }
+  .topnav a:hover { border-color:#14b8a6; color:#fff; }
+  h1 { margin: 6px 0 14px; font-size: 1.45rem; text-align: center; }
+  .wrap { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1.2px; }
+  .url-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-family: Consolas, monospace;
+    font-size: 1.05rem;
+    color: var(--ok);
+    word-break: break-all;
+    text-align: center;
+    margin: 10px 0;
+  }
+  .qr-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  #qrImg {
+    background: #fff;
+    padding: 12px;
+    border-radius: 12px;
+    width: 220px;
+    height: 220px;
+    display: none;
+  }
+  ol { margin: 0; padding-left: 20px; line-height: 1.6; font-size: 0.94rem; }
+  li { margin-bottom: 6px; }
+  code {
+    background: var(--bg);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.88em;
+    word-break: break-all;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  button {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-dark);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  button.primary { background: var(--border); font-weight: bold; }
+  .tip {
+    background: var(--panel-dark);
+    border-left: 3px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 0.86rem;
+    color: #b8eaf5;
+    line-height: 1.5;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+
+<h1>📱 Installer Névaris TEST sur Android</h1>
+
+<div class="wrap">
+  <div class="card" style="border-color:var(--accent)">
+    <h2>📦 1. Vraie Application Android (.apk) — Recommandé</h2>
+    <p style="margin:0 0 10px;font-size:0.9rem;color:#d4f5fc;line-height:1.45">
+      Vraie application autonome plein écran (<strong>sans barre Chrome</strong>), avec l'icône <strong>Névaris TEST</strong>, synchro Wi-Fi en direct avec ton PC et mode hors-ligne intégré.
+    </p>
+    <div id="apkUrlBox" class="url-box" style="font-size:0.95rem">...</div>
+    <div class="qr-wrap">
+      <img id="apkQrImg" alt="QR Code téléchargement NevarisRP_Test.apk" style="display:none;background:#fff;padding:10px;border-radius:12px;max-width:210px">
+      <div class="btn-row">
+        <a id="apkDlBtn" href="NevarisRP_Test.apk" download="NevarisRP_Test.apk" style="text-decoration:none">
+          <button class="primary" type="button">📦 Télécharger NevarisRP_Test.apk</button>
+        </a>
+      </div>
+    </div>
+    <ol style="margin:10px 0 0;font-size:0.86rem;color:var(--muted)">
+      <li>Scanne ce QR code sur ton téléphone Android (ou ouvre cette page sur ton téléphone et clique sur <strong>Télécharger NevarisRP_Test.apk</strong>).</li>
+      <li>Ouvre le fichier téléchargé et autorise l'installation depuis Chrome si Android te le demande (<em>Sources inconnues</em>).</li>
+      <li>Lance <strong>Névaris TEST</strong> depuis ton écran d'accueil : c'est une vraie app indépendante ! <em>(Bouton <strong>⚙️ PC</strong> en bas à droite si l'IP de ton PC change un jour.)</em></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>2. Accès Web Wi-Fi direct (PC ↔ Android)</h2>
+    <div id="statusMsg" style="font-size:0.9rem;color:var(--muted)">Détection du serveur Wi-Fi...</div>
+    <div id="ipSwitchRow" class="btn-row" style="margin-top:8px"></div>
+    <div id="urlBox" class="url-box">...</div>
+    <div class="qr-wrap">
+      <img id="qrImg" alt="QR Code vers Névaris TEST">
+      <div class="btn-row">
+        <button class="primary" id="copyUrlBtn">📋 Copier l'adresse</button>
+        <button id="openAppBtn" onclick="location.href='index.html'">🏠 Ouvrir Accueil</button>
+      </div>
+    </div>
+    <div style="font-size:0.82rem;color:var(--muted);margin-top:10px;text-align:center">
+      💡 Si un VPN (ex. <strong>NordVPN</strong>) est actif sur le PC, active « Découverte du réseau local » ou mets-le en pause.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Installer comme une vraie application sur Android</h2>
+    <ol>
+      <li>Sur ton PC, double-clique sur <code>Lancer_Base_Tests.bat</code> (dans le dossier du projet) et laisse la fenêtre ouverte.</li>
+      <li>Vérifie que ton téléphone Android est connecté au <strong>même Wi-Fi</strong> que ton PC.</li>
+      <li>Scanne le <strong>QR Code</strong> ci-dessus (ou tape l'adresse dans <strong>Chrome</strong> sur Android).</li>
+      <li>Dans Chrome Android, appuie sur le menu <strong>⋮</strong> en haut à droite → <strong>« Ajouter à l'écran d'accueil »</strong> (ou appuie sur le bouton doré <strong>📲 Installer l'app</strong>).</li>
+    </ol>
+    <div class="tip">
+      <strong>💡 Astuce plein écran & mode hors-ligne sur Wi-Fi local (à faire 1 seule fois sur Android) :</strong><br>
+      Par sécurité, Chrome Android active le plein écran complet et le mode hors-ligne uniquement sur les adresses sécurisées. Pour débloquer le <strong>vrai mode App plein écran + hors-ligne</strong> sur ton Wi-Fi maison :<br>
+      1. Ouvre <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> dans Chrome sur ton téléphone.<br>
+      2. Passe l'option sur <strong>Enabled</strong> et colle dedans l'adresse <code id="originTip">http://IP-DU-PC:8766</code>.<br>
+      3. Appuie sur <strong>Relaunch</strong> → le bouton <strong>📲 Installer l'app</strong> apparaît et l'app fonctionne en plein écran même hors-ligne !
+    </div>
+    <div id="pwaDiag" style="margin-top:10px;padding:10px;border-radius:8px;background:var(--panel-dark);border:1px solid var(--border-soft);font-size:0.84rem;line-height:1.5"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Comment fonctionne la synchronisation en direct ?</h2>
+    <ol>
+      <li><strong>Mises à jour du MJ :</strong> dès que je modifie <code>comptes_data.js</code> (argent, vêtements, maisons, achats...), ton téléphone ET ton PC se mettent à jour tout seuls en 1,5 seconde sans recharger.</li>
+      <li><strong>Tes propres modifs (PC ↔ Android) :</strong> tout changement fait sur les dés, fiches personnages, comptes ou favoris sur ton PC (via l'adresse du serveur) ou sur ton téléphone est automatiquement synchronisé entre les deux appareils tant que <code>Lancer_Base_Tests.bat</code> tourne !</li>
+    </ol>
+  </div>
+</div>
+
+<script src="pwa.js" defer></script>
+<script>
+(async function () {
+  const urlBox = document.getElementById("urlBox");
+  const statusMsg = document.getElementById("statusMsg");
+  const qrImg = document.getElementById("qrImg");
+  const originTip = document.getElementById("originTip");
+  const ipRow = document.getElementById("ipSwitchRow");
+
+  let targetUrl = location.origin + "/index.html";
+
+  if (location.protocol === "file:") {
+    statusMsg.innerHTML = "⚠️ Tu consultes actuellement le fichier en mode local (<code>file://</code>). Double-clique sur <strong>Lancer_Base_Tests.bat</strong> sur ton PC pour démarrer le serveur Wi-Fi et obtenir l'adresse de ton téléphone.";
+    urlBox.textContent = "Double-clique sur Lancer_Base_Tests.bat";
+    return;
+  }
+
+  function applyIp(ip, port) {
+    const lanOrigin = `http://${ip}:${port}`;
+    targetUrl = `${lanOrigin}/index.html`;
+    const apkUrl = `${lanOrigin}/NevarisRP_Test.apk`;
+    urlBox.textContent = targetUrl;
+    originTip.textContent = lanOrigin;
+
+    const apkUrlBox = document.getElementById("apkUrlBox");
+    const apkQrImg = document.getElementById("apkQrImg");
+    const apkDlBtn = document.getElementById("apkDlBtn");
+    if (apkUrlBox) apkUrlBox.textContent = apkUrl;
+    if (apkDlBtn) apkDlBtn.href = apkUrl;
+    if (apkQrImg) {
+      apkQrImg.onload = () => { apkQrImg.style.display = "block"; };
+      apkQrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=210x210&margin=6&data=" + encodeURIComponent(apkUrl);
+    }
+
+    qrImg.onerror = () => {
+      qrImg.onerror = null;
+      qrImg.src = `/api/qr.svg?ip=${encodeURIComponent(ip)}&t=${Date.now()}`;
+      qrImg.style.display = "block";
+    };
+    qrImg.onload = () => { qrImg.style.display = "block"; };
+    qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" + encodeURIComponent(targetUrl);
+
+    ipRow.querySelectorAll("button").forEach(b => {
+      b.className = b.dataset.ip === ip ? "primary" : "";
+    });
+  }
+
+  try {
+    const res = await fetch("/api/info", { cache: "no-store" });
+    if (res.ok) {
+      const info = await res.json();
+      const port = info.port || location.port || 8766;
+      const ips = (Array.isArray(info.ips) && info.ips.length)
+        ? info.ips
+        : (info.ip ? [info.ip] : []);
+
+      if (ips.length) {
+        statusMsg.innerHTML = "✅ Serveur Wi-Fi actif ! Scanne ce QR Code avec ton téléphone Android :";
+        ipRow.innerHTML = "";
+        if (ips.length > 1) {
+          ips.forEach((ip, idx) => {
+            const btn = document.createElement("button");
+            btn.dataset.ip = ip;
+            btn.textContent = `IP ${idx + 1} : ${ip}`;
+            btn.onclick = () => applyIp(ip, port);
+            ipRow.appendChild(btn);
+          });
+        }
+        applyIp(ips[0], port);
+      }
+    }
+  } catch (e) {
+    statusMsg.textContent = "Adresse actuelle :";
+    urlBox.textContent = targetUrl;
+  }
+
+  document.getElementById("copyUrlBtn").onclick = () => {
+    navigator.clipboard.writeText(targetUrl).then(() => {
+      const b = document.getElementById("copyUrlBtn");
+      b.textContent = "✅ Copié !";
+      setTimeout(() => b.textContent = "📋 Copier l'adresse", 1500);
+    });
+  };
+
+  // Diagnostic PWA en direct (utile ouvert sur le téléphone Android)
+  const diag = document.getElementById("pwaDiag");
+  if (diag) {
+    const sec = window.isSecureContext;
+    const swOk = "serviceWorker" in navigator;
+    let swReg = false;
+    if (sec && swOk) {
+      try { swReg = !!(await navigator.serviceWorker.getRegistration()); } catch (e) {}
+    }
+    diag.innerHTML =
+      `<strong>🔍 Diagnostic sur cet appareil :</strong><br>` +
+      `• Contexte sécurisé (obligatoire pour installer l'app) : ${sec ? "✅ Oui" : `❌ <strong>Non</strong> (Chrome bloque l'installation sur HTTP — active le flag ci-dessus avec <code>${location.origin}</code>)`}<br>` +
+      `• Mode hors-ligne (Service Worker) : ${swReg ? "✅ Actif" : (sec ? "⏳ En cours d'activation (rafraîchis une fois)" : "❌ Bloqué tant que le contexte n'est pas sécurisé")}`;
+  }
+})();
+</script>
+</body>
+</html>

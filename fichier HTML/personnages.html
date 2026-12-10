@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1426">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="instances.js"></script>
+<link rel="stylesheet" href="pwa.css">
+<title>Fiches de Personnages – Névaris</title>
+<style>
+  :root {
+    --bg: #1b1426;
+    --panel: #2d2142;
+    --panel-dark: #221833;
+    --border: #8a5cf5;
+    --border-soft: #463366;
+    --accent: #f5b85c;
+    --text: #f1e9ff;
+    --muted: #bba8e0;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto 12px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h1 { margin: 0; font-size: 1.45rem; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #layout {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  #sidebar {
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 28px);
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    width: 100%;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border);
+  }
+  textarea { resize: vertical; min-height: 68px; line-height: 1.4; }
+  button {
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-dark);
+    color: #fff;
+    cursor: pointer;
+    transition: .14s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:hover { background: var(--border); transform: translateY(-1px); }
+  button.primary {
+    background: var(--border);
+    font-weight: bold;
+    padding: 10px 14px;
+  }
+  button.primary:hover { background: #9d73ff; }
+  button.accent { border-color: var(--accent); color: var(--accent); }
+  button.accent:hover { background: var(--accent); color: #1b1426; }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.danger:hover { background: var(--danger); color: #fff; }
+  button.small { padding: 5px 9px; font-size: 0.82rem; border-radius: 6px; }
+
+  /* Liste des personnages à gauche */
+  #charList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .char-item {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--panel-dark);
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    transition: .12s;
+  }
+  .char-item:hover { border-color: var(--border-soft); }
+  .char-item.active {
+    background: #392954;
+    border-color: var(--accent);
+  }
+  .char-item-name { font-weight: bold; font-size: 0.98rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-item-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Éditeur principal */
+  #editor { display: flex; flex-direction: column; gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field span { font-size: 0.82rem; color: var(--muted); }
+
+  /* Traits de caractère (tags) */
+  .traits-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .trait-tag {
+    background: #392954;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .trait-tag i {
+    cursor: pointer;
+    font-style: normal;
+    color: var(--danger);
+    font-weight: bold;
+  }
+  .quick-traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .quick-chip {
+    font-size: 0.76rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .quick-chip:hover { border-color: var(--accent); color: #fff; }
+
+  /* Grille d'attributs */
+  .attrs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 9px;
+  }
+  .attr-card {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .attr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .attr-head .del-attr {
+    background: none;
+    border: none;
+    color: var(--danger);
+    padding: 0 3px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .attr-val-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .attr-val-row input {
+    text-align: center;
+    font-weight: bold;
+    font-size: 1.05rem;
+    padding: 5px;
+  }
+  .attr-max { font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+  .combos-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-soft);
+  }
+  .combo-pill {
+    background: var(--panel-dark);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.84rem;
+    color: var(--text);
+  }
+  .combo-pill strong { color: var(--accent); }
+
+  /* Détails illimités */
+  #detailsList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .detail-item {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .detail-top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .detail-top input {
+    font-weight: bold;
+    color: var(--accent);
+    border-color: transparent;
+    background: var(--bg);
+  }
+  .detail-top input:focus { border-color: var(--accent); }
+
+  .status-badge {
+    font-size: 0.78rem;
+    color: var(--ok);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .status-badge.show { opacity: 1; }
+
+  .topnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 auto 12px;width:100%;max-width:1280px}
+  .topnav a{text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid #4a3a6a;background:#221833;color:#bba8e0;font-size:.92rem;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .topnav a:hover{border-color:#8a5cf5;color:#fff;transform:translateY(-1px)}
+  .topnav a.active{background:#8a5cf5;border-color:#8a5cf5;color:#fff;font-weight:bold}
+  .combo-pill{cursor:pointer;transition:transform .14s ease,border-color .16s ease,box-shadow .16s ease}
+  .combo-pill:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.28)}
+  .roll-attr-btn{background:transparent;border:none;color:var(--accent);cursor:pointer;font-size:0.85rem;padding:0 3px;min-height:auto !important;opacity:.85}
+  .roll-attr-btn:hover{opacity:1;transform:scale(1.18)}
+  .hp-step-row{display:flex;gap:4px;margin-top:5px}
+  .hp-step-row button{flex:1;padding:3px 0;font-size:0.75rem;min-height:24px !important}
+
+  @media (max-width: 900px) {
+    body { padding: 10px; }
+    h1 { font-size: 1.2rem; }
+    header { margin-bottom: 8px; gap: 8px; }
+    .topnav { gap: 6px; margin-bottom: 8px; }
+    .topnav a { padding: 5px 9px; font-size: 0.8rem; flex: 1; justify-content: center; text-align: center; }
+    #layout { grid-template-columns: 1fr; gap: 10px; }
+    #sidebar { position: static; max-height: none; padding: 10px; gap: 8px; }
+    #charList { max-height: 135px; }
+    .char-item { padding: 6px 9px; }
+    .panel { padding: 10px 12px; }
+    .grid-2 { grid-template-columns: 1fr; gap: 10px; }
+    .grid-4 { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .attrs-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; }
+    .attr-card { padding: 6px 8px; }
+  }
+  @media (max-width: 480px) {
+    .grid-4 { grid-template-columns: 1fr; }
+    .grid-4 .field[style*="span 2"] { grid-column: span 1 !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html" class="active">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+<header>
+  <h1>📖 Registre des Personnages — Névaris</h1>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <span id="saveIndicator" class="status-badge">✓ Sauvegardé</span>
+    <button class="small accent" id="pullDiceBtn" title="Créer/mettre à jour une fiche pour chaque profil de lancer_de_dé.html (entités vivant dans le corps de Vierbreena)">🧠 Importer les Profils de Lancer_de_dé</button>
+    <button class="small accent" id="syncDiceBtn" title="Envoyer les attributs de ce personnage vers le lanceur de dés (lancer_de_dé.html)">🎲 Envoyer vers les Dés</button>
+    <button class="small" id="copyMdBtn" title="Copier la fiche au format Markdown">📋 Copier Fiche (MD)</button>
+    <button class="small" id="exportBtn" title="Exporter tous les personnages en fichier JSON">💾 Exporter</button>
+    <button class="small" id="importBtn" title="Importer un fichier JSON">📂 Importer</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+</header>
+
+<div id="layout">
+  <!-- BARRE LATÉRALE : LISTE DES PERSONNAGES -->
+  <aside id="sidebar" class="panel">
+    <button class="primary" id="newCharBtn">➕ Nouveau Personnage</button>
+    <input type="text" id="searchChar" placeholder="🔍 Rechercher un perso, rôle, race...">
+    <ul id="charList"></ul>
+    <div style="display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--border-soft)">
+      <button class="small" id="dupCharBtn" style="flex:1" title="Dupliquer ce personnage">📄 Dupliquer</button>
+      <button class="small danger" id="delCharBtn" title="Supprimer ce personnage">🗑️ Supprimer</button>
+    </div>
+  </aside>
+
+  <!-- ZONE PRINCIPALE : FICHE DU PERSONNAGE -->
+  <main id="editor">
+    <!-- 1. IDENTITÉ -->
+    <section class="panel">
+      <h2>
+        <span>👤 Identité & Origine</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <a id="openAccountsBtn" href="comptes.html" style="text-decoration:none;font-size:0.76rem;padding:3px 9px;border-radius:999px;border:1px solid var(--border-soft);color:var(--accent);text-transform:none;letter-spacing:0" title="Ouvrir la bourse et les biens de ce personnage">💰 Bourse</a>
+          <span id="charUpdated" style="font-size:0.75rem;color:var(--muted);text-transform:none;letter-spacing:0"></span>
+        </div>
+      </h2>
+      <div class="grid-4">
+        <label class="field" style="grid-column: span 2;">
+          <span>Nom / Surnom</span>
+          <input type="text" id="f_name" placeholder="Ex : Vierbreena « La Cendreuse »">
+        </label>
+        <label class="field">
+          <span>Âge</span>
+          <input type="text" id="f_age" placeholder="Ex : 18 ans">
+        </label>
+        <label class="field">
+          <span>Race / Espèce</span>
+          <input type="text" id="f_race" list="raceSuggestions" placeholder="Ex : Elfe noire (Vrak'in)">
+          <datalist id="raceSuggestions">
+            <option value="Humain">
+            <option value="Haut-Elfe">
+            <option value="Elfe des bois">
+            <option value="Elfe Noir (Vrak'in)">
+            <option value="Nain (Kharim)">
+            <option value="Orc">
+            <option value="Homme-bête">
+            <option value="Démon / Succube">
+            <option value="Vampire">
+          </datalist>
+        </label>
+      </div>
+      <div class="grid-4" style="margin-top:10px">
+        <label class="field">
+          <span>Statut social / Rang</span>
+          <input type="text" id="f_status" list="statusSuggestions" placeholder="Ex : Pauvre (Libre)">
+          <datalist id="statusSuggestions">
+            <option value="Esclave">
+            <option value="Pauvre (Rang 1)">
+            <option value="Paysan (Rang 2)">
+            <option value="Marchand / Artisan">
+            <option value="Garde / Soldat">
+            <option value="Écuyer (Rang 3)">
+            <option value="Chevalier (Rang 4)">
+            <option value="Baron (Rang 5)">
+            <option value="Vicomte (Rang 6)">
+            <option value="Comte (Rang 7)">
+            <option value="Marquis (Rang 8)">
+            <option value="Duc (Rang 9)">
+            <option value="Prince / Roi">
+          </datalist>
+        </label>
+        <label class="field">
+          <span>Faction / Affiliation</span>
+          <input type="text" id="f_faction" placeholder="Ex : Démons Masqués, Chaudron Percé...">
+        </label>
+        <label class="field">
+          <span>Lieu actuel</span>
+          <input type="text" id="f_location" placeholder="Ex : Val-du-Roi (Quartiers Noirs)">
+        </label>
+        <label class="field">
+          <span>Bourse / Richesse</span>
+          <input type="text" id="f_money" placeholder="Ex : 84 Cronus, 4 cuivres">
+        </label>
+      </div>
+
+      <!-- MODE MASQUES & FAUSSES IDENTITÉS (#10) -->
+      <div id="masksSection" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-soft)">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+          <span style="font-size:0.84rem;font-weight:bold;color:var(--accent)">🎭 Masques & Fausses Identités (Couverture RP)</span>
+          <div id="maskPills" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+        <div id="activeMaskBanner" style="display:none;background:var(--bg);border:1px solid #c084fc;border-radius:10px;padding:10px 12px;margin-bottom:8px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+            <strong id="amTitle" style="color:var(--accent);font-size:0.95rem"></strong>
+            <button type="button" class="small danger" id="amDelBtn">🗑️ Retirer ce masque</button>
+          </div>
+          <div id="amMeta" style="font-size:0.82rem;color:var(--muted);margin:4px 0 8px"></div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="amSuspLbl" style="font-size:0.8rem;font-weight:bold">🟢 Soupçon : 0%</span>
+            <div style="flex:1;min-width:110px;height:10px;background:var(--panel-dark);border:1px solid var(--border-soft);border-radius:999px;overflow:hidden">
+              <div id="amSuspFill" style="height:100%;width:0%;background:#22c55e;transition:width .2s"></div>
+            </div>
+            <button type="button" class="small" id="amSuspMinus">−10%</button>
+            <button type="button" class="small" id="amSuspPlus">+10%</button>
+            <button type="button" class="small" id="amSuspReset">0%</button>
+          </div>
+        </div>
+        <details style="background:var(--bg);border:1px solid var(--border-soft);border-radius:9px;padding:7px 10px">
+          <summary style="cursor:pointer;font-size:0.82rem;color:var(--muted)">➕ Créer un nouveau Masque / Fausse identité</summary>
+          <div class="grid-4" style="margin-top:8px">
+            <input type="text" id="mkAlias" placeholder="Faux nom (ex : Dorian)">
+            <input type="text" id="mkAge" placeholder="Âge déclaré (ex : 22 ans)">
+            <input type="text" id="mkStatus" placeholder="Statut apparent (ex : Marchand)">
+            <input type="text" id="mkPapers" placeholder="Faux papiers / Tenue liée">
+          </div>
+          <div style="display:flex;gap:6px;margin-top:7px">
+            <input type="text" id="mkNotes" placeholder="Couverture, alibi, accent ou détails joués..." style="flex:1">
+            <button type="button" class="small primary" id="addMaskBtn">🎭 Enregistrer</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2. DESCRIPTION PHYSIQUE & TRAITS DE CARACTÈRE -->
+    <div class="grid-2">
+      <section class="panel">
+        <h2>🪞 Description Physique</h2>
+        <label class="field">
+          <span>Apparence, taille, yeux, vêtements, cicatrices, signes distinctifs...</span>
+          <textarea id="f_appearance" rows="5" placeholder="Ex : 1m86, peau noire cendrée, cheveux blancs coupés au couteau, yeux gris perçants, tenue gris ardoise et canne-épée..."></textarea>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h2>🎭 Traits de Caractère</h2>
+        <div class="traits-box" id="traitsContainer"></div>
+        <div style="display:flex;gap:6px">
+          <input type="text" id="newTraitInput" placeholder="Ajouter un trait (Entrée)...">
+          <button class="small" id="addTraitBtn">➕</button>
+        </div>
+        <div style="font-size:0.76rem;color:var(--muted);margin-top:8px">Suggestions rapides :</div>
+        <div class="quick-traits" id="quickTraits"></div>
+      </section>
+    </div>
+
+    <!-- 3. POINTS D'ATTRIBUTS -->
+    <section class="panel">
+      <h2>
+        <span>📊 Points d'Attributs</span>
+        <span id="attrTotalBadge" style="font-size:0.82rem;color:var(--accent);text-transform:none;letter-spacing:0"></span>
+      </h2>
+      <div class="attrs-grid" id="attrsGrid"></div>
+
+      <div class="combos-bar" id="combosBar"></div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center">
+        <input type="text" id="newAttrName" placeholder="Nouvel attribut (ex: Discrétion)" style="max-width:220px">
+        <input type="number" id="newAttrMax" value="20" min="1" max="1000" style="max-width:85px" title="Maximum de l'attribut">
+        <button class="small" id="addAttrBtn">➕ Ajouter un attribut</button>
+      </div>
+    </section>
+
+    <!-- 4. DÉTAILS LIBRES SANS LIMITE -->
+    <section class="panel">
+      <h2>
+        <span>📌 Détails & Sections Personnalisées (Sans limite)</span>
+        <button class="small accent" id="addDetailBtn">➕ Ajouter un détail</button>
+      </h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="detailPresets"></div>
+      <div id="detailsList"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const DEFAULT_ATTRS = [
+  { name: "Force", max: 20 },
+  { name: "Dextérité", max: 20 },
+  { name: "Constitution", max: 20 },
+  { name: "Charisme", max: 20 },
+  { name: "Perception", max: 20 },
+  { name: "Culture", max: 20 },
+  { name: "Santé", max: 20 },
+  { name: "Chance", max: 20 },
+  { name: "Harmonie", max: 50 }
+];
+
+const QUICK_TRAITS = [
+  "Méfiant(e)", "Calculateur", "Fier / Orgueilleux", "Loyal(e)", "Impulsif",
+  "Silencieux", "Charismatique", "Rancunier", "Pragmatique", "Curieux",
+  "Impitoyable", "Protecteur", "Manipulateur", "Sang-froid", "Superstitieux"
+];
+
+const DETAIL_PRESETS = [
+  "🎒 Inventaire & Armes",
+  "🩹 Blessures & État physique",
+  "📜 Histoire & Passé",
+  "🗣️ Langues parlées",
+  "🔮 Magie & Capacités",
+  "🤝 Relations & Alliés",
+  "🎯 Objectifs & Secrets"
+];
+
+// Personnage initial pré-rempli avec Vierbreena pour que l'outil soit immédiatement parlant
+const STARTER_CHAR = {
+  id: "char_vierbreena",
+  name: "Vierbreena « La Cendreuse »",
+  age: "18 ans",
+  race: "Elfe Noire (Vrak'in)",
+  status: "Pauvre (Libre)",
+  faction: "Chaudron Percé / Fille de Zorath Kharn",
+  location: "Val-du-Roi (Quartiers Noirs — Le Chaudron Percé)",
+  money: "331 Cronus, 3 écus de cuivre, 20 bronzes (+ ~700 Cronus en coffre chez Colin & Mélie)",
+  appearance: "1m86, peau noire profonde aux reflets cendrés, cheveux blancs coupés irrégulièrement au couteau, yeux gris clair perçants dans la pénombre, longues oreilles pointues. Porte la robe de ville en drap fin prune avec un ensemble soie & dentelle noire et des chaînettes d'argent fin sous sa robe.",
+  traits: ["Pragmatique", "Silencieux", "Sang-froid", "Méfiant(e)", "Charismatique"],
+  attrs: [
+    { name: "Force", val: 12, max: 20 },
+    { name: "Dextérité", val: 16, max: 20 },
+    { name: "Constitution", val: 15, max: 20 },
+    { name: "Charisme", val: 19, max: 20 },
+    { name: "Perception", val: 12, max: 20 },
+    { name: "Culture", val: 13, max: 20 },
+    { name: "Santé", val: 11, max: 20 },
+    { name: "Chance", val: 10, max: 20 },
+    { name: "Harmonie", val: 16, max: 50 }
+  ],
+  details: [
+    { title: "🎭 Fausses identités", content: "• Mirha (jeune adulte de 21 ans, libre)\n• Loana (jeune noble de 22 ans, libre)" },
+    { title: "🗣️ Langues parlées", content: "• Commun (Courant, lecture/écriture maîtrisées)\n• Vrak'in (Langue maternelle à l'oral)" },
+    { title: "🎒 Équipement principal", content: "• Canne-épée-parapluie en acier bleui\n• Arbalète de poing chargée (4 carreaux)\n• Poignard court en acier\n• Fiole de Larmes de Pavot (somnifère, 3 doses)\n• Bague en argent gravé (assortie à celle de Lina) & garde-robe neuve (« L'Aiguille d'Argent »)\n• Cadeaux de Lyraël Soren (Nocturne de Saphir, manteau d'hermine, 3 paires de bottes, Nuit de Velours, chaînettes d'argent, Double Étreinte)\n• Carnet de comptes noir de Kaelen & faux laissez-passer" },
+    { title: "🤝 Entourage", content: "• Lina : esclave affranchie de fait / alliée fidèle\n• Bram : tenancier du Chaudron Percé\n• Jorik le Borgne : oncle adoptif" }
+  ],
+  updatedAt: Date.now()
+};
+
+const STARTER_LINA_CHAR = {
+  id: "char_lina",
+  name: "Lina",
+  diceProfile: "Lina",
+  age: "~20 ans",
+  race: "Humaine",
+  status: "Esclave de droit (affranchie de fait par Vierbreena)",
+  faction: "Compagne de Vierbreena / Crocs-de-Fer",
+  location: "Suite d'angle du 3e étage — QG des Démons Masqués (9j à cheval de Val-du-Roi)",
+  money: "0 Cronus",
+  appearance: "~20 ans, cheveux châtains relâchés, porte actuellement une chemise de nuit ample en lin doux de sa suite d'invitée, bague en argent gravé assortie à celle de Vierbreena au doigt, gorge libre de tout carcan.",
+  traits: ["Dévouée", "Courageuse", "Attentive", "Résiliente"],
+  attrs: [
+    { name: "Force", val: 4, max: 20 },
+    { name: "Dextérité", val: 8, max: 20 },
+    { name: "Constitution", val: 9, max: 20 },
+    { name: "Charisme", val: 13, max: 20 },
+    { name: "Perception", val: 11, max: 20 },
+    { name: "Culture", val: 8, max: 20 },
+    { name: "Santé", val: 12, max: 20 },
+    { name: "Chance", val: 12, max: 20 },
+    { name: "Harmonie", val: 0, max: 50 }
+  ],
+  details: [
+    { title: "🗣️ Langues & Savoir", content: "• Commun (Courant)\n• Lecture / Écriture : 25 / 100 (lit et recopie des lettres d'affaires complètes)" },
+    { title: "🎒 Sur soi & Dans sa suite", content: "• Robe de laine bleu nuit bourgeoise & bottines propres\n• Garde-robe confortable d'invitée (2 robes souples laine ivoire & vert sauge, châle chaud, 2 chemises de nuit lin doux, chaussons fourrés)\n• Bague en argent gravé (assortie à celle de Vierbreena)\n• Clé unique en fer forgé du collier d'esclave de Vierbreena" },
+    { title: "📜 Passé & Entourage", content: "• Originaire d'un bourg entre Port-Écaille et Val-Céleste ; vendue à 16 ans pour dettes familiales.\n• Compagne dévouée de Vierbreena (+95/100) ; téléportée de force par Lyraël Soren au Jour 20 (19h49)." }
+  ],
+  updatedAt: Date.now()
+};
+
+const IS_CANON_VIERBREENA = !window.NevarisInstances || window.NevarisInstances.isCanonVierbreena();
+const _instHeroP = (window.NevarisInstances && window.NevarisInstances.getActive().heroName) || "Aventurier";
+const BLANK_STARTER_CHAR = {
+  id: "char_hero_1",
+  name: _instHeroP,
+  age: "",
+  race: "",
+  status: "",
+  faction: "",
+  location: "",
+  money: "0 Cronus",
+  appearance: "",
+  traits: [],
+  attrs: DEFAULT_ATTRS.map(a => ({ name: a.name, val: a.name === "Harmonie" ? 0 : 10, max: a.max })),
+  masks: [],
+  details: [{ title: "📜 Histoire & Passé", content: "" }],
+  updatedAt: Date.now()
+};
+let DB = { chars: IS_CANON_VIERBREENA ? [STARTER_CHAR, STARTER_LINA_CHAR] : [BLANK_STARTER_CHAR], currentId: IS_CANON_VIERBREENA ? STARTER_CHAR.id : BLANK_STARTER_CHAR.id };
+try {
+  const saved = JSON.parse(localStorage.getItem("nevaris_characters_v1"));
+  if (saved && Array.isArray(saved.chars) && saved.chars.length > 0) DB = saved;
+} catch (e) {}
+if (IS_CANON_VIERBREENA && !DB.chars.some(c => c.id === "char_lina")) {
+  DB.chars.push(STARTER_LINA_CHAR);
+}
+
+// Synchronisation automatique des profils présents dans lancer_de_dé.html (localStorage "state")
+function syncFromDiceProfiles(notify = false) {
+  let diceState = null;
+  try { diceState = JSON.parse(localStorage.getItem("state")); } catch (e) {}
+  if (!diceState || !diceState.profiles || typeof diceState.profiles !== "object") {
+    if (notify) alert("Aucun profil trouvé dans le stockage de lancer_de_dé.html.");
+    return;
+  }
+  const diceAttrs = Array.isArray(diceState.attrs) && diceState.attrs.length
+    ? diceState.attrs
+    : ["Force","Dextérité","Constitution","Charisme","Perception","Culture","Chance"];
+  const diceMax = diceState.max || {};
+
+  let added = 0, updated = 0, changed = false;
+  const delProfs = new Set((DB.deletedProfiles || []).map(x => String(x).toLowerCase()));
+
+  Object.entries(diceState.profiles).forEach(([profName, ptsObj]) => {
+    const cleanProf = profName.trim();
+    if (!cleanProf) return;
+    if (!notify && delProfs.has(cleanProf.toLowerCase())) return;
+
+    // Chercher si une fiche correspond déjà à ce profil
+    let existing = DB.chars.find(c =>
+      c.diceProfile === cleanProf ||
+      c.name.toLowerCase() === cleanProf.toLowerCase() ||
+      c.name.toLowerCase().startsWith(cleanProf.toLowerCase() + " «") ||
+      (cleanProf.toLowerCase() === "joueur" && c.id === "char_vierbreena")
+    );
+
+    const isHost = cleanProf.toLowerCase() === "vierbreena" || cleanProf.toLowerCase() === "joueur";
+
+    if (existing) {
+      if (existing.diceProfile !== cleanProf) { existing.diceProfile = cleanProf; changed = true; }
+      // Pour une fiche existante, ne fusionner QUE les attributs explicitement présents dans ptsObj (évite d'écraser Harmonie à 0 ou de propager des attributs perso !)
+      Object.entries(ptsObj || {}).forEach(([aName, rawVal]) => {
+        if (rawVal === undefined || rawVal === "") return;
+        const numVal = Number(rawVal);
+        if (!Number.isFinite(numVal)) return;
+        const def = DEFAULT_ATTRS.find(d => d.name.toLowerCase() === aName.toLowerCase());
+        const maxVal = Number(diceMax[aName]) || (def ? def.max : 20);
+        const exA = (existing.attrs || []).find(x => x.name.toLowerCase() === aName.toLowerCase());
+        if (exA) {
+          if (Number(exA.val) !== numVal || Number(exA.max) !== maxVal) {
+            exA.val = numVal;
+            exA.max = maxVal;
+            changed = true;
+          }
+        } else {
+          existing.attrs.push({ name: aName, val: numVal, max: maxVal });
+          changed = true;
+        }
+      });
+      // Synchroniser aussi Santé si présente dans diceState.hp
+      if (diceState.hp && diceState.hp[cleanProf] !== undefined && Number.isFinite(Number(diceState.hp[cleanProf]))) {
+        const hpA = (existing.attrs || []).find(x => x.name === "Santé");
+        const hpNum = Number(diceState.hp[cleanProf]);
+        if (hpA && Number(hpA.val) !== hpNum) { hpA.val = hpNum; changed = true; }
+      }
+      if (IS_CANON_VIERBREENA) {
+        if (!existing.details) existing.details = [];
+        const hasBodyNote = existing.details.some(d => d.title.includes("Corps partagé") || d.title.includes("Prise de contrôle"));
+        if (!hasBodyNote) {
+          existing.details.unshift({
+            title: "🧠 Corps partagé & Prise de contrôle",
+            content: isHost
+              ? "• Hôte originelle du corps (Vierbreena).\n• Partage son esprit et son enveloppe charnelle avec les autres consciences/personnages de lancer_de_dé, qui peuvent prendre le contrôle du corps."
+              : `• Conscience / Personnalité vivant à l'intérieur du corps de Vierbreena.\n• Peut prendre le contrôle direct du corps (ses propres attributs ci-dessus remplacent alors ceux de Vierbreena lors des jets).\n• Partage la même enveloppe physique (Elfe Noire Vrak'in d'1m86), mais change la posture, la voix, le regard et les réflexes lorsqu'il/elle prend le dessus.`
+          });
+          changed = true;
+        }
+      }
+      updated++;
+    } else {
+      const allAttrNames = [...new Set([...DEFAULT_ATTRS.map(a => a.name), ...Object.keys(ptsObj || {})])];
+      const builtAttrs = allAttrNames.map(aName => {
+        const def = DEFAULT_ATTRS.find(d => d.name.toLowerCase() === aName.toLowerCase());
+        const maxVal = Number(diceMax[aName]) || (def ? def.max : 20);
+        const raw = ptsObj && ptsObj[aName] !== undefined && ptsObj[aName] !== "" ? Number(ptsObj[aName]) : (aName === "Harmonie" ? 0 : "");
+        return { name: aName, val: raw, max: maxVal };
+      });
+      if (notify && DB.deletedProfiles) {
+        DB.deletedProfiles = DB.deletedProfiles.filter(x => x.toLowerCase() !== cleanProf.toLowerCase());
+      }
+      const newChar = IS_CANON_VIERBREENA ? {
+        id: "char_alter_" + cleanProf.toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now() + "_" + Math.floor(Math.random()*1000),
+        diceProfile: cleanProf,
+        name: cleanProf,
+        age: "18 ans (Corps de Vierbreena)",
+        race: "Elfe Noire (Vrak'in — Corps partagé)",
+        status: "Conscience interne / Alter (Peut prendre le contrôle)",
+        faction: "Esprit de Vierbreena",
+        location: "Corps de Vierbreena (Val-du-Roi)",
+        money: "Bourse commune de Vierbreena (5 Cronus, 6 écus de cuivre, 20 bronzes)",
+        appearance: `Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « ${cleanProf} » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.`,
+        traits: ["Conscience interne", "Prise de contrôle"],
+        attrs: builtAttrs,
+        details: [
+          {
+            title: "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+            content: `• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand ${cleanProf} contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent.`
+          },
+          {
+            title: "⚡ Déclencheurs & Rôle",
+            content: "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+          },
+          {
+            title: "📜 Origine & Personnalité propre",
+            content: ""
+          }
+        ],
+        updatedAt: Date.now()
+      } : {
+        id: "char_" + cleanProf.toLowerCase().replace(/[^a-z0-9]/g, "_") + "_" + Date.now() + "_" + Math.floor(Math.random()*1000),
+        diceProfile: cleanProf,
+        name: cleanProf,
+        age: "",
+        race: "",
+        status: "",
+        faction: "",
+        location: "",
+        money: "0 Cronus",
+        appearance: "",
+        traits: [],
+        attrs: builtAttrs,
+        masks: [],
+        details: [{ title: "📜 Histoire & Notes", content: "" }],
+        updatedAt: Date.now()
+      };
+      DB.chars.push(newChar);
+      added++;
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    saveDB();
+    renderAll();
+  }
+  if (notify) {
+    const btn = $("pullDiceBtn");
+    const old = btn.dataset.origLabel || (btn.dataset.origLabel = btn.textContent);
+    btn.textContent = added || changed ? `✅ ${added} créé(s), ${updated} vérifié(s) !` : "✅ Déjà synchronisé";
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => btn.textContent = old, 2200);
+  }
+}
+
+function getCur() {
+  return DB.chars.find(c => c.id === DB.currentId) || DB.chars[0];
+}
+
+let saveTimer;
+function saveDB() {
+  const cur = getCur();
+  if (cur) cur.updatedAt = Date.now();
+  localStorage.setItem("nevaris_characters_v1", JSON.stringify(DB));
+  const ind = $("saveIndicator");
+  ind.classList.add("show");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => ind.classList.remove("show"), 1200);
+}
+
+// ---------- RENDU DE LA LISTE LATÉRALE ----------
+function renderSidebar() {
+  const q = ($("searchChar").value || "").toLowerCase().trim();
+  const ul = $("charList");
+  ul.innerHTML = "";
+  DB.chars.forEach(c => {
+    const hay = `${c.name} ${c.race} ${c.status} ${c.faction} ${c.location}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const li = document.createElement("li");
+    li.className = "char-item" + (c.id === DB.currentId ? " active" : "");
+    const subParts = [c.race, c.age, c.status].filter(Boolean).join(" • ");
+    li.innerHTML = `
+      <div style="min-width:0;flex:1">
+        <div class="char-item-name">${escapeHtml(c.name || "Sans nom")}</div>
+        <div class="char-item-sub">${escapeHtml(subParts || "Aucun détail")}</div>
+      </div>
+    `;
+    li.onclick = () => {
+      DB.currentId = c.id;
+      saveDB();
+      renderAll();
+    };
+    ul.append(li);
+  });
+}
+
+// ---------- RENDU DES TRAITS ----------
+function renderTraits() {
+  const cur = getCur();
+  const box = $("traitsContainer");
+  box.innerHTML = "";
+  (cur.traits || []).forEach((t, idx) => {
+    const span = document.createElement("span");
+    span.className = "trait-tag";
+    span.innerHTML = `${escapeHtml(t)} <i title="Retirer">✕</i>`;
+    span.querySelector("i").onclick = () => {
+      cur.traits.splice(idx, 1);
+      saveDB();
+      renderTraits();
+    };
+    box.append(span);
+  });
+}
+
+// ---------- RENDU DES ATTRIBUTS & SYNERGIES ----------
+function getAttrVal(cur, name) {
+  const found = (cur.attrs || []).find(a => a.name.toLowerCase() === name.toLowerCase());
+  return found && found.val !== "" && found.val !== null && found.val !== undefined ? Number(found.val) : null;
+}
+
+function rollFromSheet(label, seuil, maxVal, anchorEl, componentMaxes = null) {
+  const cur = getCur();
+  const prof = cur ? (cur.diceProfile || (cur.name || "Joueur").split("«")[0].trim()) : "Joueur";
+  let finalVal, extraDetail = "";
+  if (Array.isArray(componentMaxes) && componentMaxes.length >= 2) {
+    const rolls = componentMaxes.map(m => Math.floor(Math.random() * (m + 1)));
+    finalVal = Math.round((rolls.reduce((s, x) => s + x, 0) / rolls.length) * 100) / 100;
+    extraDetail = rolls.join(" & ");
+  } else {
+    finalVal = Math.floor(Math.random() * (maxVal + 1));
+  }
+  const hasSeuil = seuil !== null && seuil !== undefined && !isNaN(seuil);
+  const c = finalVal === 0 ? "crit" : finalVal === maxVal ? "fail" : (hasSeuil ? (finalVal <= seuil ? "ok" : "ko") : "");
+  const vTxt = c === "crit" ? "Réussite critique !" : c === "fail" ? "Raté critique !" : (hasSeuil ? (finalVal <= seuil ? `Réussite (≤ ${seuil})` : `Raté (> ${seuil})`) : "");
+  const detail = [extraDetail, vTxt].filter(Boolean).join(" – ");
+  const phrase = `Jet de ${label} (${prof}) : ${finalVal}`;
+
+  if (window.NevarisDiceSync) {
+    window.NevarisDiceSync.publishRoll({ profile: prof, nom: label, final: finalVal, max: maxVal, cls: c, detail, phrase });
+  }
+  if (window.NevarisFX) {
+    const kind = c === "crit" ? "gold" : c === "ok" ? "pos" : (c === "ko" || c === "fail") ? "neg" : "info";
+    window.NevarisFX.delta(anchorEl, `🎲 ${finalVal}${c === "crit" ? " ⭐" : c === "fail" ? " 💥" : ""}`, kind);
+    if (anchorEl && (c === "crit" || c === "fail")) {
+      const r = anchorEl.getBoundingClientRect();
+      window.NevarisFX.burst(r.left + r.width / 2, r.top + r.height / 2, c === "crit" ? ["✦", "⭐", "✨"] : ["💥", "💀", "🔥"], 12, 80);
+    }
+  }
+}
+
+function renderStatsSummary() {
+  const cur = getCur();
+  const main8 = (cur.attrs || []).filter(a => a.name.toLowerCase() !== "harmonie");
+  const sum = main8.reduce((acc, a) => acc + (Number(a.val) || 0), 0);
+  $("attrTotalBadge").textContent = `Total (hors Harmonie) : ${sum} pts`;
+
+  // Calcul automatique des jets combinés canoniques de Névaris (cliquables pour lancer !)
+  const dex = getAttrVal(cur, "Dextérité");
+  const per = getAttrVal(cur, "Perception");
+  const cha = getAttrVal(cur, "Charisme");
+  const cul = getAttrVal(cur, "Culture");
+  const har = getAttrVal(cur, "Harmonie");
+
+  const combos = [];
+  if (dex !== null && per !== null) {
+    const s = Math.round(((dex + per) / 2) * 100) / 100;
+    combos.push({ name: "Réflexes", label: "⚡ Réflexes (Per + Dex)", val: `${s} / 20`, seuil: s, max: 20, parts: [20, 20] });
+  }
+  if (cul !== null && cha !== null) {
+    const s = Math.round(((cul + cha) / 2) * 100) / 100;
+    combos.push({ name: "Débats et négociations", label: "⚖️ Débats & Négociations (Cul + Cha)", val: `${s} / 20`, seuil: s, max: 20, parts: [20, 20] });
+  }
+  if (dex !== null && cul !== null && har !== null) {
+    const s = Math.round(((dex + cul + har) / 3) * 100) / 100;
+    combos.push({ name: "Magie (Art du Tracé)", label: "🔮 Magie / Tracé (Dex + Cul + Har)", val: `${s} / 30`, seuil: s, max: 30, parts: [20, 20, 50] });
+  }
+
+  const bar = $("combosBar");
+  bar.innerHTML = "";
+  combos.forEach(cb => {
+    const d = document.createElement("div");
+    d.className = "combo-pill";
+    d.title = "Cliquer pour lancer ce jet combiné en direct sur la table";
+    d.innerHTML = `🎲 ${cb.label} : <strong>${cb.val}</strong>`;
+    d.onclick = () => rollFromSheet(cb.name, cb.seuil, cb.max, d, cb.parts);
+    bar.append(d);
+  });
+}
+
+function renderAttrs() {
+  const cur = getCur();
+  const grid = $("attrsGrid");
+  grid.innerHTML = "";
+  (cur.attrs || []).forEach((a, idx) => {
+    const maxV = Math.max(1, Number(a.max) || 20);
+    const valNum = (a.val === "" || a.val === null || a.val === undefined) ? "" : Number(a.val);
+    const safeVal = valNum === "" ? "" : (Number.isFinite(valNum) ? valNum : "");
+    const isHp = a.name.toLowerCase() === "santé";
+    const card = document.createElement("div");
+    card.className = "attr-card";
+    card.innerHTML = `
+      <div class="attr-head">
+        <span>${escapeHtml(a.name)}</span>
+        <div style="display:flex;align-items:center;gap:2px">
+          <button type="button" class="roll-attr-btn" title="Lancer ${escapeHtml(a.name)} (0–${maxV}) en direct">🎲</button>
+          <button type="button" class="del-attr" title="Supprimer cet attribut">✕</button>
+        </div>
+      </div>
+      <div class="attr-val-row">
+        <input type="number" min="0" max="${maxV}" value="${safeVal}" placeholder="–">
+        <span class="attr-max">/ ${maxV}</span>
+      </div>
+      ${isHp ? `<div class="hp-step-row"><button type="button" class="small" data-hp="-1">−1 ❤️</button><button type="button" class="small" data-hp="1">+1 ❤️</button></div>` : ""}
+    `;
+    const inp = card.querySelector("input");
+    inp.oninput = () => {
+      a.val = inp.value === "" ? "" : Number(inp.value);
+      saveDB();
+      pushCharToDice(cur, false);
+      renderStatsSummary();
+    };
+    card.querySelector(".roll-attr-btn").onclick = () => {
+      const s = a.val !== "" && a.val !== null && a.val !== undefined ? Number(a.val) : null;
+      rollFromSheet(a.name, s, maxV, card);
+    };
+    if (isHp) {
+      card.querySelectorAll("[data-hp]").forEach(b => {
+        b.onclick = () => {
+          const d = Number(b.dataset.hp) || 0;
+          const next = Math.max(0, Math.min(maxV, (Number(a.val) || 0) + d));
+          a.val = next;
+          inp.value = next;
+          saveDB();
+          pushCharToDice(cur, false);
+          renderStatsSummary();
+          if (window.NevarisFX && window.NevarisFX.delta) {
+            window.NevarisFX.delta(b, d > 0 ? `+${d} ❤️` : `${d} ❤️`, d > 0 ? "pos" : "neg");
+          }
+        };
+      });
+    }
+    card.querySelector(".del-attr").onclick = () => {
+      if (!confirm(`Supprimer l'attribut « ${a.name} » de cette fiche ?`)) return;
+      cur.attrs.splice(idx, 1);
+      saveDB();
+      pushCharToDice(cur, false);
+      renderAttrs();
+    };
+    grid.append(card);
+  });
+  renderStatsSummary();
+}
+
+// ---------- RENDU DES DÉTAILS ILLIMITÉS ----------
+function renderDetails() {
+  const cur = getCur();
+  const list = $("detailsList");
+  list.innerHTML = "";
+  if (!cur.details || !cur.details.length) {
+    list.innerHTML = `<div style="color:var(--muted);font-style:italic;font-size:0.9rem">Aucun détail supplémentaire. Clique sur « ➕ Ajouter un détail » ou sur un modèle ci-dessus.</div>`;
+    return;
+  }
+  cur.details.forEach((d, idx) => {
+    const item = document.createElement("div");
+    item.className = "detail-item";
+    item.innerHTML = `
+      <div class="detail-top">
+        <input type="text" value="${escapeHtml(d.title)}" placeholder="Titre de la section (ex : Inventaire, Histoire, Secrets...)">
+        <button class="small" title="Monter" ${idx === 0 ? "disabled" : ""}>↑</button>
+        <button class="small" title="Descendre" ${idx === cur.details.length - 1 ? "disabled" : ""}>↓</button>
+        <button class="small danger" title="Supprimer cette section">✕</button>
+      </div>
+      <textarea rows="3" placeholder="Contenu libre...">${escapeHtml(d.content)}</textarea>
+    `;
+    const [titleInp] = item.getElementsByTagName("input");
+    const [contentArea] = item.getElementsByTagName("textarea");
+    const [upBtn, downBtn, delBtn] = item.getElementsByTagName("button");
+
+    titleInp.oninput = () => { d.title = titleInp.value; saveDB(); };
+    contentArea.oninput = () => { d.content = contentArea.value; saveDB(); };
+    upBtn.onclick = () => {
+      if (idx > 0) {
+        [cur.details[idx - 1], cur.details[idx]] = [cur.details[idx], cur.details[idx - 1]];
+        saveDB(); renderDetails();
+      }
+    };
+    downBtn.onclick = () => {
+      if (idx < cur.details.length - 1) {
+        [cur.details[idx + 1], cur.details[idx]] = [cur.details[idx], cur.details[idx + 1]];
+        saveDB(); renderDetails();
+      }
+    };
+    delBtn.onclick = () => {
+      if (!d.content || confirm(`Supprimer la section « ${d.title || "Sans titre"} » ?`)) {
+        cur.details.splice(idx, 1);
+        saveDB(); renderDetails();
+      }
+    };
+    list.append(item);
+  });
+}
+
+// ---------- RENDU GLOBAL ----------
+function renderAll() {
+  const cur = getCur();
+  if (!cur) return;
+  $("f_name").value = cur.name || "";
+  $("f_age").value = cur.age || "";
+  $("f_race").value = cur.race || "";
+  $("f_status").value = cur.status || "";
+  $("f_faction").value = cur.faction || "";
+  $("f_location").value = cur.location || "";
+  $("f_money").value = cur.money || "";
+  $("f_appearance").value = cur.appearance || "";
+  if ($("charUpdated")) {
+    $("charUpdated").textContent = cur.updatedAt
+      ? `Modifié le ${new Date(cur.updatedAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}`
+      : "";
+  }
+  if ($("openAccountsBtn")) {
+    $("openAccountsBtn").href = `comptes.html?char=${encodeURIComponent(cur.id || cur.name || "")}`;
+  }
+
+  renderSidebar();
+  renderMasks();
+  renderTraits();
+  renderAttrs();
+  renderDetails();
+}
+
+// ---------- MODE MASQUES & FAUSSES IDENTITÉS (#10) ----------
+function renderMasks() {
+  const cur = getCur();
+  if (!cur) return;
+  if (!Array.isArray(cur.masks)) cur.masks = [];
+  // Pré-remplir les fausses identités canoniques de Vierbreena (Mirha & Loana) si aucun masque encore enregistré
+  if (cur.id === "char_vierbreena" && !cur.masksSeeded && !cur.masks.length) {
+    cur.masksSeeded = true;
+    cur.masks.push(
+      {
+        id: "mk_mirha",
+        alias: "Mirha",
+        age: "21 ans",
+        status: "Jeune adulte (Libre)",
+        papers: "Faux laissez-passer • Tenue sombre de rue",
+        notes: "Couverture discrète utilisée dans les Quartiers Noirs et auprès des marchands.",
+        suspicion: 10
+      },
+      {
+        id: "mk_loana",
+        alias: "Loana",
+        age: "22 ans",
+        status: "Jeune noble (Libre)",
+        papers: "Robe fine « L'Aiguille d'Argent » • Maintien noble",
+        notes: "Identité mondaine pour fréquenter les quartiers aisés et salons de Val-du-Roi.",
+        suspicion: 5
+      }
+    );
+  }
+
+  const pills = $("maskPills");
+  pills.innerHTML = "";
+
+  const realBtn = document.createElement("button");
+  realBtn.type = "button";
+  realBtn.className = "small" + (!cur.activeMaskId ? " primary" : "");
+  realBtn.textContent = "👤 Vraie Identité";
+  realBtn.onclick = () => { cur.activeMaskId = null; saveDB(); renderMasks(); };
+  pills.append(realBtn);
+
+  cur.masks.forEach(mk => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "small" + (cur.activeMaskId === mk.id ? " primary" : "");
+    b.style.borderColor = cur.activeMaskId === mk.id ? "#c084fc" : "";
+    b.textContent = "🎭 " + mk.alias;
+    b.onclick = () => { cur.activeMaskId = mk.id; saveDB(); renderMasks(); };
+    pills.append(b);
+  });
+
+  const banner = $("activeMaskBanner");
+  const active = cur.masks.find(m => m.id === cur.activeMaskId);
+  if (!active) {
+    banner.style.display = "none";
+    return;
+  }
+  banner.style.display = "block";
+  $("amTitle").textContent = `🎭 Couverture active : ${active.alias}`;
+  $("amMeta").textContent = [
+    active.age ? `Âge déclaré : ${active.age}` : "",
+    active.status ? `Statut : ${active.status}` : "",
+    active.papers ? `Papiers/Tenue : ${active.papers}` : "",
+    active.notes ? `Alibi : ${active.notes}` : ""
+  ].filter(Boolean).join(" • ");
+
+  const sp = Math.max(0, Math.min(100, Number(active.suspicion) || 0));
+  const tier = sp >= 80 ? "🔴 Couverture grillée !" : sp >= 50 ? "🟠 Sous surveillance" : sp >= 25 ? "🟡 Regards curieux" : "🟢 Insoupçonnable";
+  $("amSuspLbl").textContent = `${tier} (${sp}%)`;
+  $("amSuspFill").style.width = sp + "%";
+  $("amSuspFill").style.background = sp >= 80 ? "#ef4444" : sp >= 50 ? "#f97316" : sp >= 25 ? "#f5b85c" : "#22c55e";
+
+  const setSusp = v => { active.suspicion = Math.max(0, Math.min(100, v)); saveDB(); renderMasks(); };
+  $("amSuspMinus").onclick = () => setSusp(sp - 10);
+  $("amSuspPlus").onclick = () => setSusp(sp + 10);
+  $("amSuspReset").onclick = () => setSusp(0);
+  $("amDelBtn").onclick = () => {
+    if (!confirm(`Supprimer le masque « ${active.alias} » ?`)) return;
+    cur.masks = cur.masks.filter(m => m.id !== active.id);
+    cur.activeMaskId = null;
+    saveDB(); renderMasks();
+  };
+}
+
+$("addMaskBtn").onclick = () => {
+  const alias = $("mkAlias").value.trim();
+  if (!alias) { alert("Indique un nom d'emprunt pour ce masque."); return; }
+  const cur = getCur();
+  cur.masks = cur.masks || [];
+  const mk = {
+    id: "mk_" + Date.now(),
+    alias,
+    age: $("mkAge").value.trim(),
+    status: $("mkStatus").value.trim(),
+    papers: $("mkPapers").value.trim(),
+    notes: $("mkNotes").value.trim(),
+    suspicion: 0
+  };
+  cur.masks.push(mk);
+  cur.activeMaskId = mk.id;
+  $("mkAlias").value = ""; $("mkAge").value = ""; $("mkStatus").value = ""; $("mkPapers").value = ""; $("mkNotes").value = "";
+  saveDB();
+  renderMasks();
+};
+
+function escapeHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+// ---------- ÉVÉNEMENTS CHAMPS PRINCIPAUX (avec debounce propre) ----------
+let fieldDebounceTimer = null;
+const SIDEBAR_KEYS = new Set(["name", "age", "race", "status"]);
+[
+  ["f_name", "name"],
+  ["f_age", "age"],
+  ["f_race", "race"],
+  ["f_status", "status"],
+  ["f_faction", "faction"],
+  ["f_location", "location"],
+  ["f_money", "money"],
+  ["f_appearance", "appearance"]
+].forEach(([id, key]) => {
+  $(id).oninput = e => {
+    const cur = getCur();
+    cur[key] = e.target.value;
+    clearTimeout(fieldDebounceTimer);
+    fieldDebounceTimer = setTimeout(() => {
+      saveDB();
+      if (SIDEBAR_KEYS.has(key)) renderSidebar();
+    }, 160);
+  };
+  $(id).onblur = () => {
+    clearTimeout(fieldDebounceTimer);
+    saveDB();
+    if (SIDEBAR_KEYS.has(key)) renderSidebar();
+  };
+});
+
+$("searchChar").oninput = renderSidebar;
+
+// Ajouter un trait
+function addTrait(val) {
+  const t = (val || "").trim();
+  if (!t) return;
+  const cur = getCur();
+  cur.traits = cur.traits || [];
+  if (!cur.traits.includes(t)) {
+    cur.traits.push(t);
+    saveDB();
+    renderTraits();
+  }
+}
+$("addTraitBtn").onclick = () => {
+  addTrait($("newTraitInput").value);
+  $("newTraitInput").value = "";
+};
+$("newTraitInput").onkeydown = e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    $("addTraitBtn").click();
+  }
+};
+
+QUICK_TRAITS.forEach(qt => {
+  const chip = document.createElement("span");
+  chip.className = "quick-chip";
+  chip.textContent = "+ " + qt;
+  chip.onclick = () => addTrait(qt);
+  $("quickTraits").append(chip);
+});
+
+// Ajouter un attribut
+$("addAttrBtn").onclick = () => {
+  const name = $("newAttrName").value.trim();
+  const max = Math.max(1, Number($("newAttrMax").value) || 20);
+  if (!name) return;
+  const cur = getCur();
+  cur.attrs = cur.attrs || [];
+  if (cur.attrs.some(a => a.name.toLowerCase() === name.toLowerCase())) {
+    alert("Cet attribut existe déjà sur ce personnage.");
+    return;
+  }
+  cur.attrs.push({ name, val: 10, max });
+  $("newAttrName").value = "";
+  $("newAttrMax").value = 20;
+  saveDB();
+  pushCharToDice(cur, false);
+  renderAttrs();
+};
+
+// Ajouter un détail illimité
+function addDetailSection(title = "", content = "") {
+  const cur = getCur();
+  cur.details = cur.details || [];
+  cur.details.push({ title, content });
+  saveDB();
+  renderDetails();
+}
+$("addDetailBtn").onclick = () => addDetailSection("Nouveau détail", "");
+
+DETAIL_PRESETS.forEach(preset => {
+  const b = document.createElement("button");
+  b.className = "small";
+  b.textContent = "+ " + preset;
+  b.onclick = () => addDetailSection(preset, "");
+  $("detailPresets").append(b);
+});
+
+// Créer / Dupliquer / Supprimer un personnage
+$("newCharBtn").onclick = () => {
+  const id = "char_" + Date.now();
+  const newChar = {
+    id,
+    name: "Nouveau Personnage",
+    age: "",
+    race: "Humain",
+    status: "",
+    faction: "",
+    location: "",
+    money: "",
+    appearance: "",
+    traits: [],
+    attrs: DEFAULT_ATTRS.map(a => ({ name: a.name, val: a.name === "Harmonie" ? 0 : 10, max: a.max })),
+    details: [
+      { title: "🎒 Inventaire & Équipement", content: "" },
+      { title: "📜 Histoire & Notes", content: "" }
+    ],
+    updatedAt: Date.now()
+  };
+  DB.chars.unshift(newChar);
+  DB.currentId = id;
+  saveDB();
+  renderAll();
+  $("f_name").focus();
+  $("f_name").select();
+};
+
+$("dupCharBtn").onclick = () => {
+  const cur = getCur();
+  if (!cur) return;
+  const copy = JSON.parse(JSON.stringify(cur));
+  copy.id = "char_" + Date.now();
+  copy.name = (cur.name || "Personnage") + " (Copie)";
+  delete copy.diceProfile;
+  DB.chars.unshift(copy);
+  DB.currentId = copy.id;
+  saveDB();
+  renderAll();
+};
+
+$("delCharBtn").onclick = () => {
+  if (DB.chars.length <= 1) {
+    alert("Tu dois garder au moins un personnage.");
+    return;
+  }
+  const cur = getCur();
+  if (!confirm(`Supprimer définitivement « ${cur.name || "Sans nom"} » ?`)) return;
+  const profKey = cur.diceProfile || (cur.name || "").split("«")[0].trim();
+  if (profKey) {
+    DB.deletedProfiles = DB.deletedProfiles || [];
+    if (!DB.deletedProfiles.includes(profKey)) DB.deletedProfiles.push(profKey);
+    try {
+      const ds = JSON.parse(localStorage.getItem("state") || "null");
+      if (ds && ds.profiles && ds.profiles[profKey] && Object.keys(ds.profiles).length > 1) {
+        delete ds.profiles[profKey];
+        if (ds.hp) delete ds.hp[profKey];
+        if (ds.states) delete ds.states[profKey];
+        if (ds.cur === profKey) ds.cur = Object.keys(ds.profiles)[0];
+        localStorage.setItem("state", JSON.stringify(ds));
+      }
+    } catch (e) {}
+  }
+  DB.chars = DB.chars.filter(c => c.id !== cur.id);
+  DB.currentId = DB.chars[0].id;
+  saveDB();
+  renderAll();
+};
+
+// Synchroniser automatiquement ou manuellement avec lancer_de_dé.html (localStorage "state")
+function pushCharToDice(cur, setActive = false) {
+  if (!cur) return;
+  let diceState = {};
+  try { diceState = JSON.parse(localStorage.getItem("state") || "{}"); } catch (e) {}
+  if (!diceState.attrs) diceState.attrs = ["Force","Dextérité","Constitution","Charisme","Perception","Culture","Chance"];
+  if (!diceState.combos) diceState.combos = [{nom:"Réflexe",a:["Dextérité","Perception"]},{nom:"Débats et négociations",a:["Charisme","Culture"]}];
+  if (!diceState.max) diceState.max = {};
+  if (!diceState.profiles) diceState.profiles = {};
+  if (!diceState.hp) diceState.hp = {};
+
+  const profName = cur.diceProfile || (cur.name || "Perso").split("«")[0].trim();
+  cur.diceProfile = profName;
+
+  const ptsMap = {};
+  (cur.attrs || []).forEach(a => {
+    if (!diceState.attrs.includes(a.name)) diceState.attrs.push(a.name);
+    diceState.max[a.name] = a.max || 20;
+    if (a.val !== "" && a.val !== null && a.val !== undefined) {
+      ptsMap[a.name] = String(a.val);
+      if (a.name.toLowerCase() === "santé" && Number.isFinite(Number(a.val))) {
+        diceState.hp[profName] = Number(a.val);
+      }
+    }
+  });
+  diceState.profiles[profName] = ptsMap;
+  if (setActive || !diceState.cur) diceState.cur = profName;
+  localStorage.setItem("state", JSON.stringify(diceState));
+}
+
+$("syncDiceBtn").onclick = () => {
+  pushCharToDice(getCur(), true);
+  saveDB();
+  const btn = $("syncDiceBtn");
+  const orig = btn.dataset.origLabel || (btn.dataset.origLabel = btn.textContent);
+  btn.textContent = "✅ Envoyé aux Dés !";
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => btn.textContent = orig, 1800);
+};
+
+// Copier la fiche en Markdown
+$("copyMdBtn").onclick = () => {
+  const c = getCur();
+  let md = `# ${c.name || "Personnage sans nom"}\n\n`;
+  md += `- **Race** : ${c.race || "—"}\n`;
+  md += `- **Âge** : ${c.age || "—"}\n`;
+  md += `- **Statut social** : ${c.status || "—"}\n`;
+  if (c.faction) md += `- **Faction / Affiliation** : ${c.faction}\n`;
+  if (c.location) md += `- **Lieu** : ${c.location}\n`;
+  if (c.money) md += `- **Bourse** : ${c.money}\n`;
+  if (c.traits && c.traits.length) md += `- **Traits de caractère** : ${c.traits.join(", ")}\n`;
+  if (c.appearance) md += `\n## Description physique\n${c.appearance}\n`;
+  if (c.masks && c.masks.length) {
+    md += `\n## Masques & Fausses Identités\n`;
+    c.masks.forEach(m => {
+      md += `- **${m.alias}** (${[m.age, m.status].filter(Boolean).join(", ")}) — Soupçon ${m.suspicion || 0}%${m.papers ? ` | ${m.papers}` : ""}${m.notes ? ` — *${m.notes}*` : ""}\n`;
+    });
+  }
+  if (c.attrs && c.attrs.length) {
+    md += `\n## Attributs\n`;
+    c.attrs.forEach(a => { md += `- **${a.name}** : ${a.val ?? "–"} / ${a.max || 20}\n`; });
+  }
+  (c.details || []).forEach(d => {
+    if (d.title || d.content) md += `\n## ${d.title || "Détail"}\n${d.content || ""}\n`;
+  });
+
+  const doneCopy = () => {
+    const b = $("copyMdBtn");
+    const orig = b.dataset.origLabel || (b.dataset.origLabel = b.textContent);
+    b.textContent = "✅ Fiche copiée !";
+    clearTimeout(b._t);
+    b._t = setTimeout(() => b.textContent = orig, 1500);
+  };
+  if (window.NevarisUtils && window.NevarisUtils.copyText) {
+    window.NevarisUtils.copyText(md).then(ok => { if (ok) doneCopy(); });
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(md).then(doneCopy).catch(() => {});
+  }
+};
+
+// Export / Import JSON
+$("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "personnages_nevaris.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data && Array.isArray(data.chars) && data.chars.length > 0) {
+        DB = data;
+        if (!DB.chars.some(c => c.id === DB.currentId)) DB.currentId = DB.chars[0].id;
+        saveDB();
+        renderAll();
+      } else alert("Fichier JSON invalide (aucun personnage trouvé).");
+    } catch (err) { alert("Erreur de lecture du fichier."); }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+};
+
+$("pullDiceBtn").onclick = () => syncFromDiceProfiles(true);
+
+syncFromDiceProfiles(false);
+try {
+  const qChar = new URLSearchParams(location.search).get("char");
+  if (qChar) {
+    const ql = qChar.split("«")[0].trim().toLowerCase();
+    const hit = DB.chars.find(c => c.id === qChar || (c.name || "").toLowerCase() === qChar.toLowerCase() || (c.name || "").split("«")[0].trim().toLowerCase() === ql);
+    if (hit) DB.currentId = hit.id;
+  }
+} catch (e) {}
+renderAll();
+window.addEventListener("storage", e => {
+  if (e.key === "nevaris_characters_v1" && e.newValue) {
+    try {
+      const next = JSON.parse(e.newValue);
+      if (next && Array.isArray(next.chars) && next.chars.length) {
+        const curId = DB.currentId;
+        DB = next;
+        if (DB.chars.some(c => c.id === curId)) DB.currentId = curId;
+        renderAll();
+      }
+    } catch (err) {}
+  } else if (e.key === "state" && e.newValue) {
+    syncFromDiceProfiles(false);
+  }
+});
+</script>
+<script src="pwa.js" defer></script>
+</body>
+</html>

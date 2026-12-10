@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Accueil & Tableau de Bord — Névaris</title>
+<style>
+  :root {
+    --bg: #0b1f24;
+    --panel: #133038;
+    --panel-dark: #0e252b;
+    --border: #14b8a6;
+    --border-soft: #1f4d57;
+    --accent: #f5b85c;
+    --text: #e8fbff;
+    --muted: #8bc6d1;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    padding: 14px 18px 40px;
+  }
+  .topnav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 auto 12px; width:100%; max-width:1280px; }
+  .topnav a { text-decoration:none; padding:7px 14px; border-radius:8px; border:1px solid var(--border-soft); background:var(--panel-dark); color:var(--muted); font-size:.92rem; transition:.15s; display:inline-flex; align-items:center; gap:6px; }
+  .topnav a:hover { border-color:var(--border); color:#fff; transform:translateY(-1px); }
+  .topnav a.active { background:var(--border); border-color:var(--border); color:#fff; font-weight:bold; }
+
+  .wrap { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .mode-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .mode-switch {
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .mode-switch button {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .mode-switch button.active {
+    background: var(--border);
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  button {
+    font-family: inherit;
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-dark);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.86rem;
+    transition: .15s;
+  }
+  button:hover { filter: brightness(1.12); }
+  button.primary { background: var(--border); border-color: var(--border); color: #fff; font-weight: bold; }
+  button.small { padding: 5px 9px; font-size: 0.78rem; }
+  select, textarea, input {
+    font-family: inherit;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.9rem;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* VUE 1 : ACCUEIL */
+  .hero-card {
+    background: linear-gradient(135deg, var(--panel), var(--panel-dark));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  .hero-title { font-size: 1.55rem; font-weight: bold; color: #fff; margin: 0 0 4px; }
+  .hero-sub { font-size: 0.9rem; color: var(--muted); }
+  .hero-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .stat-pill {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-pill.gold { border-color: #9a6b24; color: var(--accent); font-weight: bold; }
+
+  .tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 560px) {
+    .tiles-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+  }
+  .nav-tile {
+    text-decoration: none;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: .16s ease;
+    cursor: pointer;
+    text-align: left;
+  }
+  .nav-tile:hover {
+    border-color: var(--border);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+  .nav-tile .t-ico { font-size: 1.75rem; line-height: 1; }
+  .nav-tile .t-name { font-size: 1.02rem; font-weight: bold; color: #fff; }
+  .nav-tile .t-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+
+  /* VUE 2 : TABLEAU DE BORD TABLETTE 3 COLONNES (#20) */
+  #dashView { display: none; }
+  #dashView.active { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+  @media (max-width: 940px) {
+    #dashView.active { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 640px) {
+    #dashView.active { grid-template-columns: 1fr; }
+  }
+  #homeView { display: none; flex-direction: column; gap: 14px; }
+  #homeView.active { display: flex; }
+
+  .dash-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .dash-dice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dash-dice-grid button { padding: 9px 6px; font-size: 0.86rem; font-weight: bold; }
+  .dash-dice-grid button.combo { border-color: var(--accent); color: var(--accent); }
+  .dash-res-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .dash-res-val { font-size: 2.2rem; font-weight: bold; line-height: 1.1; }
+  .dash-res-val.crit { color: #ffd700; }
+  .dash-res-val.ok { color: #5cf58a; }
+  .dash-res-val.ko, .dash-res-val.fail { color: #ff6b6b; }
+  .dash-coin-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+  }
+  .dash-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+  .dash-item {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.82rem;
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html" class="active">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+
+<div class="wrap">
+  <div class="mode-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <strong style="font-size:1.15rem">✨ Névaris — Compagnon RP</strong>
+      <select id="globalCharSel" style="width:auto;min-width:170px" aria-label="Personnage actif"></select>
+    </div>
+    <div class="mode-switch">
+      <button type="button" id="btnModeHome" class="active">🏠 Accueil</button>
+      <button type="button" id="btnModeDash">🖥️ Tableau de Bord</button>
+    </div>
+  </div>
+
+  <!-- ================= VUE 1 : PAGE D'ACCUEIL ================= -->
+  <div id="homeView" class="active">
+    <div class="hero-card">
+      <div>
+        <div class="hero-title" id="heroName">Bienvenue dans Névaris</div>
+        <div class="hero-sub" id="heroSub">Sélectionne un module ou ouvre le Tableau de Bord tout-en-un pour jouer sans changer d'onglet.</div>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="primary" onclick="switchView('dash')">🖥️ Mode Tablette Tout-en-Un</button>
+        <button type="button" onclick="window.NevarisRP && window.NevarisRP.openDrawer('world')">🌙 Lunes & Sons</button>
+      </div>
+    </div>
+
+    <div class="panel" id="lastRollBanner" style="display:none;padding:10px 14px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span id="lastRollTxt" style="font-size:0.9rem"></span>
+      <a href="lancer_de_dé.html" style="text-decoration:none"><button type="button" class="small primary">🎲 Ouvrir Jets de Dé</button></a>
+    </div>
+
+    <div class="tiles-grid">
+      <a class="nav-tile" href="lancer_de_dé.html">
+        <span class="t-ico">🎲</span>
+        <span class="t-name">Jets de Dé (d20)</span>
+        <span class="t-desc">Table live Wi-Fi & 4G, modificateurs, avantage, multi-jets, santé & effets critiques.</span>
+      </a>
+      <a class="nav-tile" href="personnages.html">
+        <span class="t-ico">📖</span>
+        <span class="t-name">Fiches Personnages</span>
+        <span class="t-desc">Identité, attributs, traits, détails illimités et Masques / Fausses identités.</span>
+      </a>
+      <a class="nav-tile" href="comptes.html">
+        <span class="t-ico">💰</span>
+        <span class="t-name">Comptes & Biens</span>
+        <span class="t-desc">Bourses multi-devises, garde-robe, contenants, marchandage & partage de butin.</span>
+      </a>
+      <a class="nav-tile" href="carte.html">
+        <span class="t-ico">🗺️</span>
+        <span class="t-name">Carte du Monde</span>
+        <span class="t-desc">6 continents, planificateur de voyages, générateur de lieux & cartes rumeurs.</span>
+      </a>
+      <a class="nav-tile" href="univers.html">
+        <span class="t-ico">✨</span>
+        <span class="t-name">Univers Névaris</span>
+        <span class="t-desc">Atelier Art du Tracé, Codex 500 villes & 4 langues, Toile des PNJ & Chronique.</span>
+      </a>
+      <a class="nav-tile" href="generateur_noms.html">
+        <span class="t-ico">📜</span>
+        <span class="t-name">Générateur de Noms</span>
+        <span class="t-desc">Prénoms, clans et surnoms fidèles aux langues et peuples de Névaris.</span>
+      </a>
+      <button type="button" class="nav-tile" onclick="switchView('dash')">
+        <span class="t-ico">🖥️</span>
+        <span class="t-name">Tableau de Bord</span>
+        <span class="t-desc">Vue 3 colonnes tout-en-un : Dés + Santé, Bourse + Équipement, Lunes + Notes.</span>
+      </button>
+      <button type="button" class="nav-tile" onclick="window.NevarisRP && window.NevarisRP.openDrawer('world')">
+        <span class="t-ico">🌙</span>
+        <span class="t-name">Outils RP & Thèmes</span>
+        <span class="t-desc">Horloge RP, phases de Séléné & Nyx, ambiances sonores, notes & 6 thèmes.</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= VUE 2 : TABLEAU DE BORD TABLETTE 3 COLONNES (#20) ================= -->
+  <div id="dashView">
+    <!-- COLONNE 1 : DÉS & SANTÉ -->
+    <div class="dash-col">
+      <section class="panel">
+        <h2>
+          <span>❤️ Santé & Dés Rapides</span>
+          <a href="lancer_de_dé.html" style="font-size:0.75rem;color:var(--muted);text-decoration:none">Plein écran ↗</a>
+        </h2>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <strong id="dashHpTxt" style="font-size:0.9rem">❤️ 12/20</strong>
+          <div style="flex:1;height:10px;background:var(--bg);border:1px solid var(--border-soft);border-radius:999px;overflow:hidden">
+            <div id="dashHpBar" style="height:100%;width:60%;background:#22c55e;transition:width .2s"></div>
+          </div>
+          <button type="button" class="small" id="dashHpM">−1</button>
+          <button type="button" class="small" id="dashHpP">+1</button>
+        </div>
+
+        <div class="dash-res-box">
+          <div id="dashResName" style="font-size:0.82rem;color:var(--muted)">Clique un attribut pour lancer</div>
+          <div id="dashResVal" class="dash-res-val">–</div>
+          <div id="dashResDet" style="font-size:0.8rem;color:var(--text);min-height:1.2em"></div>
+        </div>
+
+        <div class="dash-dice-grid" id="dashDiceGrid"></div>
+      </section>
+    </div>
+
+    <!-- COLONNE 2 : BOURSE & ÉQUIPEMENT PORTÉ -->
+    <div class="dash-col">
+      <section class="panel">
+        <h2>
+          <span>💰 Bourse Rapide</span>
+          <span id="dashCashTotal" style="font-size:0.78rem;color:var(--ok)">0 cuivres</span>
+        </h2>
+        <div id="dashCoins"></div>
+        <a href="comptes.html" style="display:block;margin-top:8px;text-decoration:none">
+          <button type="button" class="small" style="width:100%">💼 Ouvrir Comptes, Marchandage & Butin ↗</button>
+        </a>
+      </section>
+
+      <section class="panel">
+        <h2><span>🧍 Porté sur soi & Tenues</span></h2>
+        <div id="dashOutfits" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px"></div>
+        <div class="dash-list" id="dashEquippedList"></div>
+      </section>
+    </div>
+
+    <!-- COLONNE 3 : HORLOGE, NOTES & PNJ/QUÊTES -->
+    <div class="dash-col">
+      <section class="panel">
+        <h2>
+          <span>🌙 Horloge RP & 2 Lunes</span>
+          <button type="button" class="small" onclick="window.NevarisRP && window.NevarisRP.openDrawer('audio')">🎵 Sons</button>
+        </h2>
+        <div id="dashClockBox" style="font-size:0.88rem;margin-bottom:8px;color:var(--text)"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button type="button" class="small" id="dashH1">+1h</button>
+          <button type="button" class="small" id="dashH4">+4h</button>
+          <button type="button" class="small" id="dashNight">🌙 Nuit</button>
+          <button type="button" class="small" id="dashDay1">📅 +1j</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2><span>📝 Bloc-Notes Rapide</span></h2>
+        <textarea id="dashNotes" rows="4" placeholder="Notes de session (synchronisées PC ↔ Mobile)..."></textarea>
+      </section>
+
+      <section class="panel">
+        <h2>
+          <span>🎯 Quêtes & PNJ</span>
+          <a href="univers.html" style="font-size:0.75rem;color:var(--muted);text-decoration:none">Ouvrir ↗</a>
+        </h2>
+        <div class="dash-list" id="dashJournalList"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script src="comptes_data.js"></script>
+<script src="pwa.js" defer></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+function readJson(k, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v !== null ? v : fallback; } catch (e) { return fallback; }
+}
+
+function switchView(mode) {
+  const isDash = mode === "dash";
+  $("homeView").classList.toggle("active", !isDash);
+  $("dashView").classList.toggle("active", isDash);
+  $("btnModeHome").classList.toggle("active", !isDash);
+  $("btnModeDash").classList.toggle("active", isDash);
+  localStorage.setItem("sandbox_home_mode", mode);
+  renderAll();
+}
+$("btnModeHome").onclick = () => switchView("home");
+$("btnModeDash").onclick = () => switchView("dash");
+
+function getDiceState() {
+  const s = readJson("sandbox_state", null);
+  if (s && s.profiles) return s;
+  return {
+    attrs: ["Force","Dextérité","Constitution","Charisme","Perception","Culture","Chance","Harmonie"],
+    combos: [{ nom: "Réflexe", a: ["Dextérité","Perception"] }, { nom: "Débats et négociations", a: ["Charisme","Culture"] }],
+    max: { Harmonie: 50 },
+    profiles: { "Testeur Alpha": { Force: "12", Dextérité: "14", Constitution: "13", Charisme: "11", Perception: "12", Culture: "10", Chance: "10", Harmonie: "0" } },
+    cur: "Testeur Alpha"
+  };
+}
+
+function getAccountsStore() {
+  const saved = readJson("sandbox_nevaris_accounts_v1", null);
+  if (saved && Array.isArray(saved.accounts) && saved.accounts.length) return saved;
+  const seed = (window.NEVARIS_COMPTES_DATA && window.NEVARIS_COMPTES_DATA.STARTER_ACCOUNTS) || [];
+  return { accounts: JSON.parse(JSON.stringify(seed)), currentId: seed[0] ? seed[0].id : null };
+}
+
+function getActiveProfileName() {
+  const st = getDiceState();
+  return st.cur || Object.keys(st.profiles)[0] || "Testeur Alpha";
+}
+
+function findMatchingAccount(store, name) {
+  const base = (name || "").split("«")[0].trim().toLowerCase();
+  return store.accounts.find(a => (a.name || "").split("«")[0].trim().toLowerCase() === base) || store.accounts[0] || null;
+}
+
+function calcCash(acc) {
+  if (!acc || !acc.coins) return 0;
+  const rates = { cronus: 10, cuivre: 1, bronze: 0.01, fer: 10, etain: 100, argent: 1000, electrum: 10000, or: 100000, kiro: 5, rime: 4, smerem: 6 };
+  return Math.round(Object.entries(acc.coins).reduce((s, [k, v]) => s + (Number(v) || 0) * (rates[k] || 0), 0) * 100) / 100;
+}
+
+function renderCharSelector() {
+  const st = getDiceState();
+  const sel = $("globalCharSel");
+  const cur = getActiveProfileName();
+  sel.innerHTML = Object.keys(st.profiles).map(p =>
+    `<option value="${esc(p)}" ${p === cur ? "selected" : ""}>👤 ${esc(p)}</option>`
+  ).join("");
+}
+
+$("globalCharSel").onchange = e => {
+  const name = e.target.value;
+  const st = getDiceState();
+  if (st.profiles[name]) {
+    st.cur = name;
+    localStorage.setItem("sandbox_state", JSON.stringify(st));
+  }
+  // Synchroniser aussi le personnage actif dans Comptes & Fiches
+  const accs = getAccountsStore();
+  const ma = findMatchingAccount(accs, name);
+  if (ma) { accs.currentId = ma.id; localStorage.setItem("sandbox_nevaris_accounts_v1", JSON.stringify(accs)); }
+  renderAll();
+};
+
+function renderHero() {
+  const name = getActiveProfileName();
+  const st = getDiceState();
+  const accs = getAccountsStore();
+  const acc = findMatchingAccount(accs, name);
+  const cash = calcCash(acc);
+  const hp = (st.hp && st.hp[name] !== undefined) ? Number(st.hp[name]) : 12;
+
+  // Vérifier si un Masque / fausse identité est actif sur ce perso
+  let maskLabel = "";
+  const chDb = readJson("sandbox_nevaris_characters_v1", null);
+  if (chDb && Array.isArray(chDb.chars)) {
+    const ch = chDb.chars.find(c => (c.name || "").split("«")[0].trim().toLowerCase() === name.toLowerCase());
+    if (ch && ch.activeMaskId && Array.isArray(ch.masks)) {
+      const mk = ch.masks.find(m => m.id === ch.activeMaskId);
+      if (mk) maskLabel = `🎭 Couverture : ${mk.alias}`;
+    }
+  }
+
+  $("heroName").textContent = `👤 ${name}`;
+  $("heroSub").textContent = maskLabel
+    ? `${maskLabel} — Bascule en mode Tableau de Bord pour tout gérer sur un seul écran.`
+    : "Ton compagnon RP Névaris (Base de Tests) — tout est synchronisé en temps réel PC ↔ Mobile.";
+
+  const w = window.NevarisRP ? window.NevarisRP.getWorld() : { year: 1079, day: 1, hour: 20 };
+  $("heroStats").innerHTML = `
+    <span class="stat-pill">❤️ Santé : <strong>${hp}/20</strong></span>
+    <span class="stat-pill gold">🪙 ${cash.toLocaleString("fr-FR")} cuivres (≈ ${(cash/10).toLocaleString("fr-FR")} Cr)</span>
+    <span class="stat-pill">🌙 An ${w.year} • Jour ${w.day} • ${String(w.hour).padStart(2,"0")}h</span>
+    ${maskLabel ? `<span class="stat-pill" style="border-color:#c084fc;color:#e9d5ff">${esc(maskLabel)}</span>` : ""}
+  `;
+
+  // Dernier jet partagé
+  const rolls = readJson("sandbox_nevaris_dice_rolls_v1", []);
+  const lb = $("lastRollBanner");
+  if (Array.isArray(rolls) && rolls.length) {
+    const r = rolls[0];
+    $("lastRollTxt").innerHTML = `🎲 Dernier jet sur la table : <strong>[${esc(r.profile)}] ${esc(r.nom)} → ${esc(r.final)}</strong> ${r.detail ? `(${esc(r.detail)})` : ""}`;
+    lb.style.display = "flex";
+  } else {
+    lb.style.display = "none";
+  }
+}
+
+function renderDashboard() {
+  const st = getDiceState();
+  const name = getActiveProfileName();
+  const pts = st.profiles[name] || {};
+  const hp = (st.hp && st.hp[name] !== undefined) ? Number(st.hp[name]) : 12;
+
+  $("dashHpTxt").textContent = `❤️ ${hp}/20`;
+  const pct = Math.max(0, Math.min(100, Math.round((hp / 20) * 100)));
+  $("dashHpBar").style.width = pct + "%";
+  $("dashHpBar").style.background = pct <= 30 ? "#ef4444" : pct <= 60 ? "#f5b85c" : "#22c55e";
+
+  const changeHp = delta => {
+    const curS = getDiceState();
+    curS.hp = curS.hp || {};
+    const curHp = curS.hp[name] !== undefined ? Number(curS.hp[name]) : 12;
+    curS.hp[name] = Math.max(0, Math.min(20, curHp + delta));
+    localStorage.setItem("sandbox_state", JSON.stringify(curS));
+    renderAll();
+  };
+  $("dashHpM").onclick = () => changeHp(-1);
+  $("dashHpP").onclick = () => changeHp(1);
+
+  // Grille rapide de dés
+  const grid = $("dashDiceGrid");
+  grid.innerHTML = "";
+  const doQuickRoll = (nom, isCombo, comboAttrs) => {
+    const maxOf = a => Number((st.max || {})[a]) || 20;
+    let final, detail, maxV, seuil;
+    if (isCombo) {
+      const rs = comboAttrs.map(a => Math.floor(Math.random() * (maxOf(a) + 1)));
+      final = Math.round((rs.reduce((x, y) => x + y, 0) / rs.length) * 100) / 100;
+      maxV = comboAttrs.reduce((x, a) => x + maxOf(a), 0) / comboAttrs.length;
+      const vs = comboAttrs.map(a => Number(pts[a]));
+      seuil = vs.some(isNaN) ? null : Math.round((vs.reduce((x, y) => x + y, 0) / vs.length) * 100) / 100;
+      detail = comboAttrs.map((a, i) => `${a} ${rs[i]}`).join(" + ");
+    } else {
+      maxV = maxOf(nom);
+      final = Math.floor(Math.random() * (maxV + 1));
+      seuil = pts[nom] !== undefined && pts[nom] !== "" ? Number(pts[nom]) : null;
+      detail = "";
+    }
+    let c = "";
+    let vd = "";
+    if (final === 0) { c = "crit"; vd = "Réussite critique !"; }
+    else if (final === maxV) { c = "fail"; vd = "Raté critique !"; }
+    else if (seuil !== null) { c = final <= seuil ? "ok" : "ko"; vd = final <= seuil ? `Réussite (≤ ${seuil})` : `Raté (> ${seuil})`; }
+    const fullDet = [detail, vd].filter(Boolean).join(" – ");
+    $("dashResName").textContent = `${nom} (${name})`;
+    $("dashResVal").className = "dash-res-val " + c;
+    $("dashResVal").textContent = final;
+    $("dashResDet").textContent = fullDet;
+    if (window.NevarisDiceSync) {
+      window.NevarisDiceSync.publishRoll({ profile: name, nom, final, max: maxV, cls: c, detail: fullDet, phrase: `Jet de ${nom} (${name}) : ${final}` });
+    }
+  };
+
+  (st.attrs || []).forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `${a}${pts[a] !== undefined ? " (" + pts[a] + ")" : ""}`;
+    b.onclick = () => doQuickRoll(a, false);
+    grid.append(b);
+  });
+  (st.combos || []).forEach(co => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "combo";
+    b.textContent = co.nom;
+    b.onclick = () => doQuickRoll(co.nom, true, co.a);
+    grid.append(b);
+  });
+
+  // Colonne 2 : Bourse rapide + Équipement porté + Tenues
+  const store = getAccountsStore();
+  const acc = findMatchingAccount(store, name);
+  const cash = calcCash(acc);
+  $("dashCashTotal").textContent = `${cash.toLocaleString("fr-FR")} cuivres`;
+  const coinsEl = $("dashCoins");
+  coinsEl.innerHTML = "";
+  if (acc) {
+    [["cronus", "Cronus"], ["cuivre", "Cuivre"], ["bronze", "Bronze"]].forEach(([cid, lbl]) => {
+      const val = Number((acc.coins || {})[cid]) || 0;
+      const row = document.createElement("div");
+      row.className = "dash-coin-row";
+      row.innerHTML = `<span><strong>${lbl}</strong></span><div style="display:flex;align-items:center;gap:6px"><button type="button" class="small" data-d="-1">−</button><strong style="min-width:36px;text-align:center">${val}</strong><button type="button" class="small" data-d="1">+</button></div>`;
+      row.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          acc.coins = acc.coins || {};
+          acc.coins[cid] = Math.max(0, (Number(acc.coins[cid]) || 0) + Number(btn.dataset.d));
+          localStorage.setItem("sandbox_nevaris_accounts_v1", JSON.stringify(store));
+          if (window.NevarisAudio) window.NevarisAudio.playCoin();
+          renderAll();
+        };
+      });
+      coinsEl.append(row);
+    });
+
+    // Tenues rapides
+    const ofEl = $("dashOutfits");
+    ofEl.innerHTML = "";
+    (acc.outfits || []).forEach(of => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "small";
+      b.textContent = "👗 " + of.name;
+      b.onclick = () => {
+        const ids = new Set(of.itemIds || []);
+        (acc.items || []).forEach(it => {
+          if (ids.has(it.id)) it.loc = "Équipé sur soi";
+          else if ((it.cat || "").includes("Vêtement") && (it.loc || "").toLowerCase().includes("équipé")) it.loc = "Armoire / Chambre";
+        });
+        localStorage.setItem("sandbox_nevaris_accounts_v1", JSON.stringify(store));
+        renderDashboard();
+      };
+      ofEl.append(b);
+    });
+
+    // Équipé sur soi
+    const eq = (acc.items || []).filter(i => (i.loc || "").toLowerCase().includes("équipé") || (i.loc || "").toLowerCase().includes("besace"));
+    $("dashEquippedList").innerHTML = eq.length
+      ? eq.map(i => `<div class="dash-item"><strong>${esc(i.name)}</strong>${i.qty > 1 ? " ×" + i.qty : ""}<div style="font-size:0.74rem;color:var(--muted)">📍 ${esc(i.loc)}</div></div>`).join("")
+      : `<div style="font-size:0.8rem;color:var(--muted);font-style:italic">Aucun objet marqué « Équipé sur soi » ou « Besace ».</div>`;
+  }
+
+  // Colonne 3 : Horloge, Notes & Journal
+  if (window.NevarisRP) {
+    const w = window.NevarisRP.getWorld();
+    $("dashClockBox").innerHTML = `<strong>An ${w.year} — Jour ${w.day}</strong> • ${String(w.hour).padStart(2,"0")}h00`;
+    const shift = (dh, dd) => {
+      const curW = window.NevarisRP.getWorld();
+      const tot = curW.hour + dh;
+      curW.hour = ((tot % 24) + 24) % 24;
+      curW.day = Math.max(1, curW.day + dd + Math.floor(tot / 24));
+      window.NevarisRP.setWorld(curW);
+      renderAll();
+    };
+    $("dashH1").onclick = () => shift(1, 0);
+    $("dashH4").onclick = () => shift(4, 0);
+    $("dashNight").onclick = () => { const curW = window.NevarisRP.getWorld(); curW.hour = 22; window.NevarisRP.setWorld(curW); renderAll(); };
+    $("dashDay1").onclick = () => shift(0, 1);
+  }
+
+  const notesEl = $("dashNotes");
+  if (document.activeElement !== notesEl) {
+    notesEl.value = localStorage.getItem("sandbox_nevaris_notes_v1") || "";
+  }
+
+  const j = readJson("sandbox_nevaris_journal_v1", { npcs: [], quests: [] });
+  const openQ = (j.quests || []).filter(q => q.status === "open").slice(0, 4);
+  const topN = (j.npcs || []).slice(0, 4);
+  $("dashJournalList").innerHTML =
+    openQ.map(q => `<div class="dash-item">🔥 <strong>${esc(q.title)}</strong></div>`).join("") +
+    topN.map(n => `<div class="dash-item">🤝 <strong>${esc(n.name)}</strong> <span style="color:var(--muted)">(${esc(n.role || n.faction || "")})</span></div>`).join("") ||
+    `<div style="font-size:0.8rem;color:var(--muted)">Ajoute des quêtes ou PNJ dans ✨ Univers.</div>`;
+}
+
+let dashNoteTimer = null;
+$("dashNotes").oninput = () => {
+  clearTimeout(dashNoteTimer);
+  dashNoteTimer = setTimeout(() => localStorage.setItem("sandbox_nevaris_notes_v1", $("dashNotes").value), 300);
+};
+
+function renderAll() {
+  renderCharSelector();
+  renderHero();
+  if ($("dashView").classList.contains("active")) renderDashboard();
+}
+
+window.addEventListener("storage", () => renderAll());
+window.addEventListener("DOMContentLoaded", () => {
+  const savedMode = localStorage.getItem("sandbox_home_mode") || "home";
+  switchView(savedMode);
+});
+</script>
+</body>
+</html>

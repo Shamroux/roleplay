@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Univers Névaris — Magie, Codex & PNJ</title>
+<style>
+  :root {
+    --bg: #0b1f24;
+    --panel: #133038;
+    --panel-dark: #0e252b;
+    --border: #14b8a6;
+    --border-soft: #1f4d57;
+    --accent: #f5b85c;
+    --text: #e8fbff;
+    --muted: #8bc6d1;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    padding: 14px 18px 40px;
+  }
+  .topnav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 auto 12px; width:100%; max-width:1160px; }
+  .topnav a { text-decoration:none; padding:7px 14px; border-radius:8px; border:1px solid var(--border-soft); background:var(--panel-dark); color:var(--muted); font-size:.92rem; transition:.15s; display:inline-flex; align-items:center; gap:6px; }
+  .topnav a:hover { border-color:var(--border); color:#fff; transform:translateY(-1px); }
+  .topnav a.active { background:var(--border); border-color:var(--border); color:#fff; font-weight:bold; }
+
+  header {
+    max-width: 1160px;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h1 { margin: 0; font-size: 1.45rem; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  /* Onglets principaux de la page Univers */
+  .u-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-width: 820px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  @media (max-width: 520px) {
+    .u-tabs { grid-template-columns: 1fr 1fr; gap: 6px; }
+  }
+  .u-tab-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: var(--panel-dark);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .u-tab-btn.active {
+    background: var(--border);
+    border-color: var(--border);
+    color: #fff;
+    font-weight: bold;
+  }
+  .u-pane { display: none; flex-direction: column; gap: 12px; }
+  .u-pane.active { display: flex; }
+
+  button {
+    font-family: inherit;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel-dark);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: .15s;
+  }
+  button:hover { filter: brightness(1.12); }
+  button.primary { background: var(--border); border-color: var(--border); color: #fff; font-weight: bold; }
+  button.accent { border-color: var(--accent); color: var(--accent); }
+  button.ok { border-color: var(--ok); color: var(--ok); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.small { padding: 5px 9px; font-size: 0.8rem; }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 0.92rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: var(--panel-dark);
+    color: var(--muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--border); border-color: var(--border); color: #fff; font-weight: bold; }
+  .chip.dark-magic.active { background: #581c87; border-color: #c084fc; color: #f3e8ff; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: minmax(300px, 1fr) minmax(300px, 1.05fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* Atelier Art du Tracé */
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0e2c33 0%, #061418 100%);
+    border: 2px solid var(--border-soft);
+    box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.6);
+  }
+  .canvas-wrap.dark-mode {
+    background: radial-gradient(circle at center, #260d33 0%, #09030f 100%);
+    border-color: #9333ea;
+  }
+  #traceCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .spell-result {
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px;
+    text-align: center;
+  }
+  .spell-title { font-size: 1.15rem; font-weight: bold; color: var(--accent); margin-bottom: 4px; }
+  .spell-desc { font-size: 0.86rem; color: var(--text); line-height: 1.45; }
+  .grimoire-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .mini-card {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+  }
+  .badge.ally { color: #5cf58a; border-color: #2f6e48; }
+  .badge.neutral { color: #cbd5e1; border-color: #475569; }
+  .badge.wary { color: #f5b85c; border-color: #9a6b24; }
+  .badge.enemy { color: #ff6b6b; border-color: #7a2d36; }
+
+  .codex-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 9px;
+    margin-top: 10px;
+  }
+  .lang-rule-box {
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    border-radius: 7px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    margin: 8px 0;
+  }
+  .quest-done { opacity: 0.62; text-decoration: line-through; }
+
+  /* Toile Visuelle des Relations (#9) */
+  #relCanvasWrap {
+    width: 100%;
+    height: 430px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #0e2c33 0%, #061418 100%);
+    border: 1px solid var(--border-soft);
+    position: relative;
+  }
+  #relCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #relCanvas:active { cursor: grabbing; }
+
+  /* Frise Chronologique (#12) */
+  .timeline-list {
+    position: relative;
+    padding-left: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .timeline-list::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 6px;
+    bottom: 6px;
+    width: 3px;
+    background: linear-gradient(180deg, var(--border), var(--accent));
+    border-radius: 3px;
+  }
+  .tl-card {
+    position: relative;
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 11px 13px;
+  }
+  .tl-card::before {
+    content: "";
+    position: absolute;
+    left: -23px;
+    top: 15px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px rgba(245,184,92,0.7);
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html" class="active">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+
+<header>
+  <h1>✨ Univers Névaris — Magie, Codex, Relations & Chronique</h1>
+</header>
+
+<div class="wrap">
+  <div class="u-tabs">
+    <button type="button" class="u-tab-btn active" data-utab="magie">🔮 Art du Tracé</button>
+    <button type="button" class="u-tab-btn" data-utab="codex">📚 Codex</button>
+    <button type="button" class="u-tab-btn" data-utab="journal">🕸️ PNJ & Toile</button>
+    <button type="button" class="u-tab-btn" data-utab="chronique">⏳ Chronique</button>
+  </div>
+
+  <!-- =========================================================
+       ONGLET 1 : ATELIER INTERACTIF « ART DU TRACÉ »
+       ========================================================= -->
+  <section id="u-pane-magie" class="u-pane active">
+    <div class="two-col">
+      <div class="panel" style="display:flex;flex-direction:column;gap:12px">
+        <h2>🔮 1. Composer le Tracé Géométrique</h2>
+
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:5px">Cœur (Symbole Central) :</div>
+          <div class="chip-row" id="coreChips">
+            <button type="button" class="chip active" data-el="feu">🔥 Feu</button>
+            <button type="button" class="chip" data-el="eau">💧 Eau</button>
+            <button type="button" class="chip" data-el="terre">🪨 Terre</button>
+            <button type="button" class="chip" data-el="vent">🌪️ Vent</button>
+            <button type="button" class="chip" data-el="lumiere">✨ Lumière</button>
+            <button type="button" class="chip dark-magic" data-el="ombre">🌑 Lumière Inversée</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:5px">Flèches d'Action (Direction & Nature) :</div>
+          <div class="chip-row" id="dirChips" style="margin-bottom:7px">
+            <button type="button" class="chip active" data-dir="in">⬇️ Vers l'intérieur (Concentrer)</button>
+            <button type="button" class="chip" data-dir="out">⬆️ Vers l'extérieur (Projeter)</button>
+          </div>
+          <div class="chip-row" id="arrowChips">
+            <button type="button" class="chip active" data-el="feu">🔥 Feu</button>
+            <button type="button" class="chip" data-el="eau">💧 Eau</button>
+            <button type="button" class="chip" data-el="terre">🪨 Terre</button>
+            <button type="button" class="chip" data-el="vent">🌪️ Vent</button>
+            <button type="button" class="chip" data-el="lumiere">✨ Lumière</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:5px">Support de canalisation :</div>
+          <div class="chip-row" id="toolChips">
+            <button type="button" class="chip active" data-tool="baguette">🪄 Baguette (précis)</button>
+            <button type="button" class="chip" data-tool="sceptre">🔱 Sceptre (puissant)</button>
+            <button type="button" class="chip" data-tool="parchemin">📜 Parchemin (stocké)</button>
+            <button type="button" class="chip" data-tool="gravure">⚔️ Gravure / Arme</button>
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:0.85rem;cursor:pointer">
+          <input type="checkbox" id="invisibleTraceChk" style="width:auto;min-height:auto">
+          <span>👁️ <strong>Mode Air (tracé invisible)</strong> — le trait disparaît pendant que tu dessines le cercle !</span>
+        </label>
+
+        <div class="spell-result" id="spellResultBox">
+          <div class="spell-title" id="spellTitle">🔥 Boule de Feu</div>
+          <div class="spell-desc" id="spellDesc"></div>
+          <div id="spellRollOut" style="margin-top:8px;font-weight:bold;font-size:0.92rem;color:var(--ok)"></div>
+          <div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="primary" id="castQuickBtn">✨ Fermer le Cercle</button>
+            <button type="button" class="accent" id="rollMagicBtn">🎲 Jet de Magie (d30)</button>
+            <button type="button" class="small" id="saveSpellBtn">📖 Sauver au Grimoire</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="display:flex;flex-direction:column;gap:10px;align-items:center">
+        <h2 style="width:100%">
+          <span>⭕ 2. Ferme le Cercle au doigt / à la souris</span>
+          <button type="button" class="small" id="clearTraceBtn">🧹 Effacer</button>
+        </h2>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="traceCanvas" width="380" height="380"></canvas>
+        </div>
+        <div id="traceHint" style="font-size:0.82rem;color:var(--muted);text-align:center">
+          Trace un cercle complet autour du symbole central : le sort se déclenche dès que tu boucles la ligne !
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>📖 Mon Grimoire de Sorts Sauvegardés</span>
+        <span class="badge" id="grimoireCount">0 sort(s)</span>
+      </h2>
+      <div class="grimoire-list" id="grimoireList"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 2 : CODEX & LEXIQUE HORS-LIGNE DE NÉVARIS
+       ========================================================= -->
+  <section id="u-pane-codex" class="u-pane">
+    <div class="panel">
+      <h2>📚 Encyclopédie & Lexique de Névaris (Hors-ligne)</h2>
+      <div class="chip-row" id="codexCatRow" style="margin-bottom:10px">
+        <button type="button" class="chip active" data-ccat="atlas">🏙️ Atlas (500 villes)</button>
+        <button type="button" class="chip" data-ccat="langues">🗣️ Langues & Lexique</button>
+        <button type="button" class="chip" data-ccat="lore">✨ Divinités & Ères</button>
+        <button type="button" class="chip" data-ccat="races">🧝 Races & Bestiaire</button>
+        <button type="button" class="chip" data-ccat="systemes">⚖️ Systèmes & Lois</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="codexSearch" placeholder="🔍 Rechercher une ville, un mot (ex: lune, merci, feu), un dieu, une race..." style="flex:1;min-width:200px">
+        <select id="codexSubFilter" style="width:auto;min-width:170px;display:none"></select>
+      </div>
+      <div id="codexMetaBar" style="margin-top:8px;font-size:0.8rem;color:var(--muted)"></div>
+      <div id="codexContent"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 3 : CARNET DE PNJ, TOILE DES RELATIONS (#9) & QUÊTES
+       ========================================================= -->
+  <section id="u-pane-journal" class="u-pane">
+    <div class="panel" style="padding:10px 13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <strong style="font-size:0.9rem;color:var(--accent)">Affichage du Réseau & Carnet :</strong>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="small primary" id="jModeListBtn">📋 Liste PNJ & Quêtes</button>
+        <button type="button" class="small" id="jModeWebBtn">🕸️ Toile des Relations</button>
+      </div>
+    </div>
+
+    <div id="journalWebView" class="panel" style="display:none;flex-direction:column;gap:10px">
+      <h2>
+        <span>🕸️ Toile Visuelle des Relations (glisse les médaillons au doigt/souris)</span>
+        <button type="button" class="small" id="resetWebPosBtn">🔄 Réorganiser</button>
+      </h2>
+      <div id="relCanvasWrap">
+        <canvas id="relCanvas"></canvas>
+      </div>
+      <div id="relNodeInfo" style="font-size:0.84rem;color:var(--muted);text-align:center">
+        Clique ou déplace un médaillon pour inspecter ses relations.
+      </div>
+      <details style="background:var(--bg);border:1px solid var(--border-soft);border-radius:9px;padding:8px 11px">
+        <summary style="cursor:pointer;font-size:0.84rem;color:var(--accent)">➕ Ajouter ou gérer un lien entre deux personnes</summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;margin-top:8px">
+          <select id="linkFromSel"></select>
+          <select id="linkToSel"></select>
+          <select id="linkTypeSel">
+            <option value="ally">💚 Allié</option>
+            <option value="love">💛 Lien fort / Amour</option>
+            <option value="neutral">⚪ Neutre / Connaissance</option>
+            <option value="wary">🟠 Méfiance / Rival</option>
+            <option value="enemy">🔴 Ennemi</option>
+            <option value="secret">🟣 Secret / Complot</option>
+          </select>
+          <input type="text" id="linkLabelInp" placeholder="Libellé (ex: Dette, Protecteur)">
+        </div>
+        <button type="button" class="primary small" id="addLinkBtn" style="margin-top:8px">🔗 Relier</button>
+        <div id="customLinksList" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
+      </details>
+    </div>
+
+    <div id="journalListView" class="two-col">
+      <!-- PNJ & Relations -->
+      <div class="panel">
+        <h2>
+          <span>🤝 PNJ & Factions rencontrés</span>
+          <span class="badge" id="npcCount">0</span>
+        </h2>
+        <details style="margin-bottom:10px">
+          <summary><strong>➕ Ajouter un PNJ</strong></summary>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px">
+            <input type="text" id="npcName" placeholder="Nom du PNJ">
+            <input type="text" id="npcRole" placeholder="Rôle / Race (ex: Forgeron nain)">
+            <input type="text" id="npcFaction" placeholder="Faction / Lieu">
+            <select id="npcAtt">
+              <option value="ally">💚 Allié</option>
+              <option value="neutral" selected>⚪ Neutre</option>
+              <option value="wary">🟡 Méfiant</option>
+              <option value="enemy">🔴 Ennemi</option>
+            </select>
+          </div>
+          <textarea id="npcNote" rows="2" placeholder="Notes, secrets, services rendus..." style="margin-top:7px"></textarea>
+          <button type="button" class="primary" id="addNpcBtn" style="margin-top:7px;width:100%">➕ Enregistrer le PNJ</button>
+        </details>
+        <div class="chip-row" id="npcFilterRow" style="margin-bottom:8px">
+          <button type="button" class="chip active" data-att="all">Tous</button>
+          <button type="button" class="chip" data-att="ally">💚 Alliés</button>
+          <button type="button" class="chip" data-att="neutral">⚪ Neutres</button>
+          <button type="button" class="chip" data-att="wary">🟡 Méfiants</button>
+          <button type="button" class="chip" data-att="enemy">🔴 Ennemis</button>
+        </div>
+        <input type="text" id="npcSearch" placeholder="🔍 Filtrer un PNJ, une faction..." style="margin-bottom:8px">
+        <div id="npcList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <!-- Quêtes & Objectifs -->
+      <div class="panel">
+        <h2>
+          <span>🎯 Quêtes & Objectifs en cours</span>
+          <span class="badge" id="questCount">0</span>
+        </h2>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+          <input type="text" id="questTitle" placeholder="Nouvel objectif / quête...">
+          <div style="display:flex;gap:6px">
+            <input type="text" id="questNote" placeholder="Indice, lieu, récompense (optionnel)" style="flex:1">
+            <button type="button" class="primary" id="addQuestBtn">➕ Ajouter</button>
+          </div>
+        </div>
+        <div id="questList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONGLET 4 : FRISE CHRONOLOGIQUE DE LA CAMPAGNE (#12)
+       ========================================================= -->
+  <section id="u-pane-chronique" class="u-pane">
+    <div class="panel">
+      <h2>
+        <span>⏳ Frise Chronologique de la Campagne</span>
+        <span class="badge" id="chronCount">0 événement(s)</span>
+      </h2>
+      <details style="background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;padding:9px 12px;margin-bottom:12px">
+        <summary style="cursor:pointer;font-size:0.88rem;color:var(--accent)"><strong>➕ Ajouter un chapitre / événement marquant</strong></summary>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:9px">
+          <input type="text" id="chDate" placeholder="Date RP (ex : An 1079 • Jour 1)">
+          <input type="text" id="chTitle" placeholder="Titre de l'événement">
+          <input type="text" id="chPlace" placeholder="Lieu (ex : Zone Bac à Sable)">
+          <select id="chTag">
+            <option value="🎭 Intrigue">🎭 Intrigue</option>
+            <option value="⚔️ Combat">⚔️ Combat</option>
+            <option value="🗺️ Voyage">🗺️ Voyage</option>
+            <option value="💰 Affaire">💰 Affaire</option>
+            <option value="✨ Découverte">✨ Découverte</option>
+          </select>
+        </div>
+        <input type="text" id="chNpcs" placeholder="PNJ / Persos impliqués (ex : Testeur Alpha, Forgeron de Test)" style="margin-top:8px">
+        <textarea id="chDesc" rows="3" placeholder="Résumé des faits marquants, conséquences, indices..." style="margin-top:8px"></textarea>
+        <button type="button" class="primary" id="addChronBtn" style="margin-top:8px;width:100%">📜 Inscrire dans la Chronique</button>
+      </details>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <input type="text" id="chronSearch" placeholder="🔍 Filtrer par événement, lieu ou PNJ impliqué..." style="flex:1;min-width:200px">
+        <select id="chronTagFilter" style="width:auto;min-width:155px">
+          <option value="all">Tous les types</option>
+          <option value="🎭 Intrigue">🎭 Intrigue</option>
+          <option value="⚔️ Combat">⚔️ Combat</option>
+          <option value="🗺️ Voyage">🗺️ Voyage</option>
+          <option value="💰 Affaire">💰 Affaire</option>
+          <option value="✨ Découverte">✨ Découverte</option>
+        </select>
+      </div>
+
+      <div class="timeline-list" id="chronList"></div>
+    </div>
+  </section>
+</div>
+
+<script src="codex_data.js"></script>
+<script src="pwa.js" defer></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+// ---------- ONGLETS PRINCIPAUX ----------
+document.querySelectorAll(".u-tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".u-tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".u-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    $("u-pane-" + btn.dataset.utab).classList.add("active");
+  };
+});
+
+// =========================================================
+// 1. ATELIER INTERACTIF « ART DU TRACÉ »
+// =========================================================
+const ELEMENTS = {
+  feu:     { name: "Feu",     ico: "🔥", color: "#f97316", glow: "#fb923c" },
+  eau:     { name: "Eau",     ico: "💧", color: "#38bdf8", glow: "#7dd3fc" },
+  terre:   { name: "Terre",   ico: "🪨", color: "#a8875a", glow: "#d6b588" },
+  vent:    { name: "Vent",    ico: "🌪️", color: "#5eead4", glow: "#99f6e4" },
+  lumiere: { name: "Lumière", ico: "✨", color: "#fde047", glow: "#fef08a" },
+  ombre:   { name: "Lumière Inversée", ico: "🌑", color: "#a855f7", glow: "#d8b4fe" }
+};
+
+const CANON_SPELLS = {
+  "feu|in|feu":     ["🔥 Boule de Feu", "Maintient la flamme en une sphère dense et autonome prête à exploser."],
+  "feu|in|vent":    ["🔥 Brasier Ardent", "Le vent attise le foyer central et engendre une grande flamme destructrice."],
+  "feu|in|eau":     ["💨 Vapeur Brûlante", "L'eau se vaporise violemment au contact du foyer central dans un nuage brûlant."],
+  "terre|out|vent": ["🪨 Lance de Pierre", "Propulsion balistique d'un éclat rocheux acéré à haute vitesse."],
+  "terre|in|terre": ["🛡️ Rempart de Roche", "Condense la matière minérale en une cuirasse ou un mur de pierre solide."],
+  "eau|out|vent":   ["🌊 Fouet d'Écume", "Projette un jet d'eau sous haute pression capable de renverser une cible."],
+  "eau|in|vent":    ["❄️ Givre Condensé", "Refroidit et fige brutalement l'humidité ambiante en glace coupante."],
+  "vent|out|vent":  ["🌪️ Bourrasque Cinétique", "Onde de choc aérienne repoussant projectiles et adversaires."],
+  "lumiere|out|lumiere": ["✨ Éclat d'Auralis", "Flash céleste aveuglant qui révèle les ombres et dissipe l'obscurité."],
+  "lumiere|in|eau": ["✨ Baume de Clarté", "Lumière douce et fluide apaisant la douleur et purifiant une plaie."],
+  "ombre|in|feu":   ["🌑 Flamme de Corruption", "SACRILÈGE — Magie noire : flamme froide et cendreuse qui ronge la matière."],
+  "ombre|out|vent": ["🌑 Souffle d'Ombre", "SACRILÈGE — Magie noire : onde crépusculaire glaçant le sang (proscrit par l'Auralisme)."]
+};
+
+const TOOL_DESC = {
+  baguette: "Baguette : tracé court et très précis (idéal pour les lancers rapides).",
+  sceptre: "Sceptre : grand arc exigeant, puissance et zone monumentales.",
+  parchemin: "Parchemin : cercle laissé ouvert pour stockage, activable d'un trait du doigt.",
+  gravure: "Gravure / Arme : enchantement durable ou piège de périmètre."
+};
+
+let spCore = "feu", spDir = "in", spArrow = "feu", spTool = "baguette";
+const GRIM_KEY = "sandbox_nevaris_grimoire_v1";
+
+function describeCurrentSpell() {
+  const key = `${spCore}|${spDir}|${spArrow}`;
+  const cEl = ELEMENTS[spCore], aEl = ELEMENTS[spArrow];
+  if (CANON_SPELLS[key]) {
+    const [title, desc] = CANON_SPELLS[key];
+    return { title, desc: `${desc} (${TOOL_DESC[spTool]})`, dark: spCore === "ombre" };
+  }
+  const verb = spDir === "in" ? "Condensation" : "Projection";
+  const prefix = spCore === "ombre" ? "🌑 Sort Noir — " : `${cEl.ico} `;
+  const title = `${prefix}${verb} de ${cEl.name} (${aEl.name})`;
+  const desc = spCore === "ombre"
+    ? `SACRILÈGE — Symbole de Lumière inversé combiné à ${aEl.name} (${spDir === "in" ? "compression sombre" : "décharge corruptrice"}). Strictement interdit par l'Auralisme !`
+    : `Cœur ${cEl.name} ${spDir === "in" ? "concentré et retenu" : "expulsé et projeté"} par des flèches de ${aEl.name}. (${TOOL_DESC[spTool]})`;
+  return { title, desc, dark: spCore === "ombre" };
+}
+
+function updateSpellUI() {
+  const info = describeCurrentSpell();
+  $("spellTitle").textContent = info.title;
+  $("spellDesc").textContent = info.desc;
+  $("canvasWrap").classList.toggle("dark-mode", info.dark);
+  drawBaseRune();
+}
+
+$("coreChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    spCore = b.dataset.el;
+    $("coreChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    updateSpellUI();
+  };
+});
+$("dirChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    spDir = b.dataset.dir;
+    $("dirChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    updateSpellUI();
+  };
+});
+$("arrowChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    spArrow = b.dataset.el;
+    $("arrowChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    updateSpellUI();
+  };
+});
+$("toolChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    spTool = b.dataset.tool;
+    $("toolChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    updateSpellUI();
+  };
+});
+
+// Canvas interactif de fermeture du Cercle
+const canvas = $("traceCanvas");
+const c2d = canvas.getContext("2d");
+let drawing = false, pts = [], particles = [], animId = null, closedGlow = 0;
+
+function drawCoreSymbol(ctx, cx, cy, el) {
+  ctx.save();
+  ctx.strokeStyle = ELEMENTS[el].glow;
+  ctx.fillStyle = ELEMENTS[el].color;
+  ctx.lineWidth = 3;
+  ctx.shadowBlur = 14;
+  ctx.shadowColor = ELEMENTS[el].color;
+  ctx.beginPath();
+  if (el === "feu") {
+    ctx.moveTo(cx, cy - 36); ctx.lineTo(cx + 31, cy + 22); ctx.lineTo(cx - 31, cy + 22); ctx.closePath();
+  } else if (el === "eau") {
+    ctx.moveTo(cx, cy + 36); ctx.lineTo(cx + 31, cy - 22); ctx.lineTo(cx - 31, cy - 22); ctx.closePath();
+  } else if (el === "terre") {
+    ctx.rect(cx - 26, cy - 26, 52, 52);
+  } else if (el === "vent") {
+    ctx.moveTo(cx, cy - 36); ctx.lineTo(cx + 34, cy); ctx.lineTo(cx, cy + 36); ctx.lineTo(cx - 34, cy); ctx.closePath();
+  } else if (el === "lumiere" || el === "ombre") {
+    // Étoile géométrique droite (Lumière) ou inversée tête en bas (Magie Noire)
+    const inv = el === "ombre" ? -1 : 1;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 - (inv * Math.PI) / 2;
+      const r = i % 2 === 0 ? 36 : 16;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawArrows(ctx, cx, cy, dir, el) {
+  ctx.save();
+  ctx.strokeStyle = ELEMENTS[el].color;
+  ctx.lineWidth = 2.6;
+  ctx.shadowBlur = 8;
+  ctx.shadowColor = ELEMENTS[el].color;
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2 + Math.PI / 4;
+    const r1 = dir === "in" ? 112 : 66;
+    const r2 = dir === "in" ? 66 : 112;
+    const x1 = cx + Math.cos(a) * r1, y1 = cy + Math.sin(a) * r1;
+    const x2 = cx + Math.cos(a) * r2, y2 = cy + Math.sin(a) * r2;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    // Pointe de flèche
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - Math.cos(ang - 0.5) * 11, y2 - Math.sin(ang - 0.5) * 11);
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - Math.cos(ang + 0.5) * 11, y2 - Math.sin(ang + 0.5) * 11);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBaseRune() {
+  const w = canvas.width, h = canvas.height, cx = w / 2, cy = h / 2;
+  c2d.clearRect(0, 0, w, h);
+
+  // Guide discret du cercle extérieur
+  c2d.save();
+  c2d.setLineDash([7, 7]);
+  c2d.strokeStyle = "rgba(255,255,255,0.16)";
+  c2d.lineWidth = 2;
+  c2d.beginPath();
+  c2d.arc(cx, cy, 142, 0, Math.PI * 2);
+  c2d.stroke();
+  c2d.restore();
+
+  drawCoreSymbol(c2d, cx, cy, spCore);
+  drawArrows(c2d, cx, cy, spDir, spArrow);
+
+  // Halo quand le cercle vient d'être fermé !
+  if (closedGlow > 0) {
+    c2d.save();
+    c2d.strokeStyle = ELEMENTS[spCore].glow;
+    c2d.lineWidth = 4 + closedGlow * 4;
+    c2d.globalAlpha = Math.min(1, closedGlow);
+    c2d.shadowBlur = 26;
+    c2d.shadowColor = ELEMENTS[spCore].color;
+    c2d.beginPath();
+    c2d.arc(cx, cy, 142, 0, Math.PI * 2);
+    c2d.stroke();
+    c2d.restore();
+  }
+
+  // Tracé de l'utilisateur (sauf en mode Air invisible pendant le dessin)
+  const hideStroke = $("invisibleTraceChk").checked && drawing;
+  if (pts.length > 1 && !hideStroke) {
+    c2d.save();
+    c2d.strokeStyle = ELEMENTS[spCore].glow;
+    c2d.lineWidth = 4;
+    c2d.lineCap = "round";
+    c2d.shadowBlur = 12;
+    c2d.shadowColor = ELEMENTS[spCore].color;
+    c2d.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? c2d.moveTo(p.x, p.y) : c2d.lineTo(p.x, p.y));
+    c2d.stroke();
+    c2d.restore();
+  }
+
+  // Particules élémentaires
+  particles.forEach(p => {
+    c2d.save();
+    c2d.globalAlpha = Math.max(0, p.life);
+    c2d.fillStyle = p.col;
+    c2d.beginPath();
+    c2d.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    c2d.fill();
+    c2d.restore();
+  });
+}
+
+function triggerSpellBurst(precisionPct) {
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const col1 = ELEMENTS[spCore].color, col2 = ELEMENTS[spArrow].glow;
+  closedGlow = 1.4;
+  for (let i = 0; i < 42; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const spd = 1.5 + Math.random() * 4.2;
+    particles.push({
+      x: cx + Math.cos(a) * (40 + Math.random() * 105),
+      y: cy + Math.sin(a) * (40 + Math.random() * 105),
+      vx: Math.cos(a) * spd * (spDir === "in" ? -0.6 : 1),
+      vy: Math.sin(a) * spd * (spDir === "in" ? -0.6 : 1),
+      r: 2.5 + Math.random() * 4,
+      col: i % 2 === 0 ? col1 : col2,
+      life: 1
+    });
+  }
+  $("traceHint").innerHTML = `✨ <strong style="color:var(--ok)">Cercle fermé !</strong> Sort activé — Précision géométrique : <strong>${precisionPct}%</strong>`;
+  if (navigator.vibrate) try { navigator.vibrate([30, 30, 60]); } catch (e) {}
+
+  cancelAnimationFrame(animId);
+  const loop = () => {
+    closedGlow = Math.max(0, closedGlow - 0.03);
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.life -= 0.025; });
+    particles = particles.filter(p => p.life > 0);
+    drawBaseRune();
+    if (closedGlow > 0 || particles.length > 0) animId = requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+function getCanvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - rect.left) * (canvas.width / rect.width),
+    y: (e.clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  drawing = true;
+  pts = [getCanvasPos(e)];
+  canvas.setPointerCapture(e.pointerId);
+  $("traceHint").textContent = $("invisibleTraceChk").checked
+    ? "👁️ Tracé invisible en cours... referme le cercle de mémoire !"
+    : "Continue jusqu'à rejoindre ton point de départ...";
+  drawBaseRune();
+});
+canvas.addEventListener("pointermove", e => {
+  if (!drawing) return;
+  pts.push(getCanvasPos(e));
+  drawBaseRune();
+});
+canvas.addEventListener("pointerup", () => {
+  if (!drawing) return;
+  drawing = false;
+  if (pts.length < 18) {
+    $("traceHint").textContent = "Cercle incomplet (sort encore inerte). Trace tout autour du symbole !";
+    drawBaseRune();
+    return;
+  }
+  const cx = canvas.width / 2, cy = canvas.height / 2;
+  const first = pts[0], last = pts[pts.length - 1];
+  const gap = Math.hypot(first.x - last.x, first.y - last.y);
+  // Vérifier la couverture angulaire autour du centre
+  const buckets = new Set();
+  let radErr = 0;
+  pts.forEach(p => {
+    const a = Math.atan2(p.y - cy, p.x - cx);
+    buckets.add(Math.floor(((a + Math.PI) / (Math.PI * 2)) * 12));
+    radErr += Math.abs(Math.hypot(p.x - cx, p.y - cy) - 142);
+  });
+  const avgErr = radErr / pts.length;
+  if (buckets.size >= 9 && gap < 85) {
+    const prec = Math.max(45, Math.min(100, Math.round(100 - avgErr * 0.65 - gap * 0.25)));
+    triggerSpellBurst(prec);
+  } else {
+    $("traceHint").textContent = `⚠️ Cercle ouvert (couverture ${Math.round((buckets.size / 12) * 100)}%) — le sort reste en sommeil (parchemin) !`;
+    drawBaseRune();
+  }
+});
+
+$("clearTraceBtn").onclick = () => {
+  pts = []; closedGlow = 0; particles = [];
+  $("traceHint").textContent = "Trace un cercle complet autour du symbole central pour déclencher le sort.";
+  drawBaseRune();
+};
+$("castQuickBtn").onclick = () => {
+  pts = [];
+  triggerSpellBurst(100);
+};
+
+// Jet de Magie (d30 : (Dextérité + Culture + Harmonie) / 3) synchronisé avec la table live !
+$("rollMagicBtn").onclick = () => {
+  let prof = "Mage", dex = 10, cul = 10, har = 0;
+  try {
+    const st = JSON.parse(localStorage.getItem("sandbox_state") || "null");
+    if (st && st.profiles && st.cur && st.profiles[st.cur]) {
+      prof = st.cur;
+      const p = st.profiles[st.cur];
+      dex = Number(p["Dextérité"]) || 0;
+      cul = Number(p["Culture"]) || 0;
+      har = Number(p["Harmonie"]) || 0;
+    }
+  } catch (e) {}
+  const seuil = Math.round(((dex + cul + har) / 3) * 100) / 100;
+  const r = Math.floor(Math.random() * 31);
+  const info = describeCurrentSpell();
+  const c = r === 0 ? "crit" : r === 30 ? "fail" : (r <= seuil ? "ok" : "ko");
+  const vd = r === 0 ? "Réussite critique !" : r === 30 ? "Raté critique !" : (r <= seuil ? `Réussite (≤ ${seuil})` : `Raté (> ${seuil})`);
+  $("spellRollOut").style.color = c === "crit" ? "#ffd700" : c === "ok" ? "#5cf58a" : "#ff6b6b";
+  $("spellRollOut").textContent = `🎲 ${prof} — Magie (${info.title}) : ${r}/30 • ${vd}`;
+  triggerSpellBurst(100);
+  if (window.NevarisDiceSync) {
+    window.NevarisDiceSync.publishRoll({
+      profile: prof,
+      nom: `Magie : ${info.title}`,
+      final: r,
+      max: 30,
+      cls: c,
+      detail: `Dex ${dex} + Cul ${cul} + Har ${har} → ${vd}`,
+      phrase: `Jet de Magie — ${info.title} (${prof}) : ${r}/30 (${vd})`
+    });
+  }
+};
+
+// Grimoire sauvegardé
+function getGrimoire() {
+  try { const a = JSON.parse(localStorage.getItem(GRIM_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function saveGrimoire(arr) {
+  localStorage.setItem(GRIM_KEY, JSON.stringify(arr));
+  renderGrimoire();
+}
+function renderGrimoire() {
+  const list = getGrimoire();
+  $("grimoireCount").textContent = `${list.length} sort(s)`;
+  const box = $("grimoireList");
+  box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);font-style:italic">Aucun sort enregistré. Compose un tracé ci-dessus et clique « Sauver au Grimoire ».</div>`;
+    return;
+  }
+  list.forEach((s, idx) => {
+    const d = document.createElement("div");
+    d.className = "mini-card";
+    d.innerHTML = `
+      <div style="font-weight:bold;color:var(--accent)">${esc(s.title)}</div>
+      <div style="font-size:0.78rem;color:var(--muted)">${esc(s.desc)}</div>
+      <div style="display:flex;gap:6px;margin-top:4px">
+        <button type="button" class="small primary" data-load="${idx}">⭕ Charger</button>
+        <button type="button" class="small danger" data-del="${idx}">🗑️</button>
+      </div>
+    `;
+    d.querySelector(`[data-load="${idx}"]`).onclick = () => {
+      spCore = s.core; spDir = s.dir; spArrow = s.arrow; spTool = s.tool || "baguette";
+      $("coreChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.el === spCore));
+      $("dirChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.dir === spDir));
+      $("arrowChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.el === spArrow));
+      $("toolChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x.dataset.tool === spTool));
+      updateSpellUI();
+      triggerSpellBurst(100);
+    };
+    d.querySelector(`[data-del="${idx}"]`).onclick = () => {
+      const a = getGrimoire(); a.splice(idx, 1); saveGrimoire(a);
+    };
+    box.append(d);
+  });
+}
+$("saveSpellBtn").onclick = () => {
+  const info = describeCurrentSpell();
+  const list = getGrimoire();
+  list.unshift({ id: "sp_" + Date.now(), title: info.title, desc: info.desc, core: spCore, dir: spDir, arrow: spArrow, tool: spTool });
+  saveGrimoire(list);
+};
+
+// =========================================================
+// 2. CODEX & LEXIQUE HORS-LIGNE (codex_data.js)
+// =========================================================
+let codexCat = "atlas";
+const CX = window.NEVARIS_CODEX || { cities: [], languages: { meta: {}, vocab: [], phrases: [] }, divinities: [], timeline: [], races: [], systems: {} };
+
+function setupCodexSubFilter() {
+  const sub = $("codexSubFilter");
+  sub.innerHTML = "";
+  if (codexCat === "atlas") {
+    const conts = [...new Set(CX.cities.map(c => c.continent))];
+    sub.innerHTML = `<option value="all">Tous les continents (${conts.length})</option>` + conts.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    sub.style.display = "";
+  } else if (codexCat === "langues") {
+    sub.innerHTML = `<option value="all">Toutes les langues (4)</option>` +
+      Object.entries(CX.languages.meta || {}).map(([k, m]) => `<option value="${k}">${esc(m.name)} (${esc(m.people)})</option>`).join("");
+    sub.style.display = "";
+  } else {
+    sub.style.display = "none";
+  }
+}
+
+function renderCodex() {
+  const q = ($("codexSearch").value || "").toLowerCase().trim();
+  const sf = $("codexSubFilter").value || "all";
+  const box = $("codexContent");
+  const meta = $("codexMetaBar");
+
+  if (codexCat === "atlas") {
+    const list = CX.cities.filter(c => {
+      if (sf !== "all" && c.continent !== sf) return false;
+      if (q && !`${c.name} ${c.kingdom} ${c.continent} ${c.desc}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const shown = list.slice(0, 60);
+    meta.textContent = `${list.length} localité(s) trouvée(s)${list.length > 60 ? " (60 premières affichées — précise ta recherche)" : ""}`;
+    box.innerHTML = `<div class="codex-grid">${shown.map(c => `
+      <div class="mini-card">
+        <div style="font-weight:bold;color:#fff">${esc(c.name)}</div>
+        <div><span class="badge">${esc(c.continent)}</span> <span class="badge">${esc(c.kingdom)}</span></div>
+        <div style="font-size:0.82rem;color:var(--muted)">${esc(c.desc)}</div>
+      </div>
+    `).join("")}</div>`;
+  } else if (codexCat === "langues") {
+    const m = CX.languages.meta || {};
+    let rulesHtml = "";
+    Object.entries(m).forEach(([k, info]) => {
+      if (sf !== "all" && sf !== k) return;
+      rulesHtml += `<div class="lang-rule-box"><strong>${esc(info.name)}</strong> (${esc(info.people)}) — Ordre : <em>${esc(info.order)}</em><br>${esc(info.rules)}</div>`;
+    });
+    const voc = (CX.languages.vocab || []).filter(v => {
+      if (sf !== "all" && v.lang !== sf) return false;
+      if (q && !`${v.fr} ${v.word} ${v.cat}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const phr = (CX.languages.phrases || []).filter(p => {
+      if (sf !== "all" && p.lang !== sf) return false;
+      if (q && !`${p.a} ${p.b} ${p.cat}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    meta.textContent = `${voc.length} mot(s) & ${phr.length} phrase(s) canoniques`;
+    box.innerHTML = rulesHtml +
+      `<div class="codex-grid">${voc.slice(0, 72).map(v => `
+        <div class="mini-card" style="flex-direction:row;justify-content:space-between;align-items:center">
+          <div>
+            <div style="font-weight:bold;color:var(--accent)">${esc(v.word)}</div>
+            <div style="font-size:0.82rem">${esc(v.fr)} <span class="badge">${esc((m[v.lang]||{}).name||v.lang)}</span></div>
+          </div>
+          <button type="button" class="small" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(v.word).replace(/'/g,"\\'")}')">📋</button>
+        </div>
+      `).join("")}</div>` +
+      (phr.length ? `<h2 style="margin-top:14px">💬 Exemples de phrases</h2><div class="codex-grid">${phr.slice(0, 24).map(p => `
+        <div class="mini-card">
+          <div style="font-weight:bold;color:var(--accent)">${esc(p.a)}</div>
+          <div style="font-size:0.82rem">${esc(p.b)}</div>
+          <span class="badge" style="align-self:flex-start">${esc((m[p.lang]||{}).name||p.lang)}</span>
+        </div>
+      `).join("")}</div>` : "");
+  } else if (codexCat === "lore") {
+    const divs = (CX.divinities || []).filter(d => !q || `${d.name} ${d.domain} ${d.note}`.toLowerCase().includes(q));
+    const tl = (CX.timeline || []).filter(t => !q || `${t.date} ${t.title} ${t.desc}`.toLowerCase().includes(q));
+    meta.textContent = `${divs.length} divinité(s) • ${tl.length} grande(s) date(s)`;
+    box.innerHTML = `
+      <div class="codex-grid">${divs.map(d => `
+        <div class="mini-card">
+          <div style="font-weight:bold;color:var(--accent)">✨ ${esc(d.name)}</div>
+          <div style="font-size:0.82rem;font-weight:bold">${esc(d.domain)}</div>
+          <div style="font-size:0.8rem;color:var(--muted)">${esc(d.note)}</div>
+        </div>
+      `).join("")}</div>
+      <h2 style="margin-top:14px">⏳ Grandes Ères de Névaris</h2>
+      <div class="codex-grid">${tl.map(t => `
+        <div class="mini-card">
+          <div><span class="badge">${esc(t.date)}</span> <strong>${esc(t.title)}</strong></div>
+          <div style="font-size:0.8rem;color:var(--muted)">${esc(t.desc)}</div>
+        </div>
+      `).join("")}</div>`;
+  } else if (codexCat === "races") {
+    const list = (CX.races || []).filter(r => !q || `${r.group} ${r.name} ${r.desc} ${r.lang}`.toLowerCase().includes(q));
+    meta.textContent = `${list.length} entrée(s)`;
+    box.innerHTML = `<div class="codex-grid">${list.map(r => `
+      <div class="mini-card">
+        <div style="font-weight:bold;color:var(--accent)">${esc(r.name)}</div>
+        <div><span class="badge">${esc(r.group)}</span> <span class="badge">⏳ ${esc(r.life)}</span> <span class="badge">📏 ${esc(r.size)}</span></div>
+        <div style="font-size:0.82rem;color:var(--muted)">${esc(r.desc)}</div>
+      </div>
+    `).join("")}</div>`;
+  } else if (codexCat === "systemes") {
+    const sys = CX.systems || {};
+    meta.textContent = "Repères officiels : Noblesse, Monnaies, Salaires, Politique & Esclavage";
+    box.innerHTML = `
+      <div class="codex-grid">
+        <div class="mini-card">
+          <div style="font-weight:bold;color:var(--accent)">👑 Échelle de Noblesse (17 rangs)</div>
+          <div style="font-size:0.82rem;line-height:1.5">${(sys.noblesse || []).map(esc).join(" → ")}</div>
+        </div>
+        <div class="mini-card">
+          <div style="font-weight:bold;color:var(--accent)">🪙 Devises de Névaris</div>
+          <div style="font-size:0.8rem;line-height:1.5">${(sys.monnaies || []).map(m => `<strong>${esc(m.name)}</strong> : ${esc(m.val)}`).join("<br>")}</div>
+        </div>
+        <div class="mini-card">
+          <div style="font-weight:bold;color:var(--accent)">💼 Salaires Mensuels (en cuivres)</div>
+          <div style="font-size:0.8rem;line-height:1.5">${(sys.salaires || []).map(s => `<strong>${esc(s.role)}</strong> : ${esc(s.cuivres)}`).join("<br>")}</div>
+        </div>
+        <div class="mini-card">
+          <div style="font-weight:bold;color:var(--accent)">🏛️ Régimes & Lois Esclavagistes</div>
+          <div style="font-size:0.8rem;line-height:1.45">${(sys.regimes || []).map(r => `<strong>${esc(r.name)}</strong> : ${esc(r.desc)}`).join("<br>")}<hr style="border-color:var(--border-soft)"><strong>Esclavage :</strong> ${esc(sys.esclavage || "")}</div>
+        </div>
+      </div>`;
+  }
+}
+
+$("codexCatRow").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    codexCat = b.dataset.ccat;
+    $("codexCatRow").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    setupCodexSubFilter();
+    renderCodex();
+  };
+});
+$("codexSearch").oninput = renderCodex;
+$("codexSubFilter").onchange = renderCodex;
+
+// =========================================================
+// 3. CARNET DE PNJ, FACTIONS & QUÊTES (synchronisé PC <-> Mobile)
+// =========================================================
+const JOURNAL_KEY = "sandbox_nevaris_journal_v1";
+const DEFAULT_JOURNAL = {
+  npcs: [
+    { id: "npc_t1", name: "Forgeron de Test", role: "Artisan Nain", faction: "Bazar de Test", att: "ally", note: "PNJ fictif d'essai. Clique sur son badge d'attitude pour changer sa relation !" },
+    { id: "npc_t2", name: "Capitaine de Test", role: "Garde de la porte", faction: "Garnison Test", att: "wary", note: "Surveille les entrées de la zone de test." }
+  ],
+  quests: [
+    { id: "q_t1", title: "Tester la création d'un sort dans l'Art du Tracé", note: "Essayer le tracé au doigt + mode invisible", status: "open" },
+    { id: "q_t2", title: "Essayer un achat rapide avec marchandage dans Comptes", note: "Appliquer -20% et vérifier la bourse", status: "open" }
+  ]
+};
+let npcAttFilter = "all";
+const ATT_META = {
+  ally:    { label: "💚 Allié",   next: "neutral" },
+  neutral: { label: "⚪ Neutre",  next: "wary" },
+  wary:    { label: "🟡 Méfiant", next: "enemy" },
+  enemy:   { label: "🔴 Ennemi",  next: "ally" }
+};
+
+function getJournal() {
+  try {
+    const j = JSON.parse(localStorage.getItem(JOURNAL_KEY) || "null");
+    if (j && Array.isArray(j.npcs) && Array.isArray(j.quests)) return j;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_JOURNAL));
+}
+function saveJournal(j) {
+  localStorage.setItem(JOURNAL_KEY, JSON.stringify(j));
+  renderJournal();
+}
+
+function renderJournal() {
+  const j = getJournal();
+  const q = ($("npcSearch").value || "").toLowerCase().trim();
+  const npcs = j.npcs.filter(n => {
+    if (npcAttFilter !== "all" && n.att !== npcAttFilter) return false;
+    if (q && !`${n.name} ${n.role} ${n.faction} ${n.note}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $("npcCount").textContent = `${npcs.length}`;
+  const nBox = $("npcList");
+  nBox.innerHTML = "";
+  if (!npcs.length) {
+    nBox.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);font-style:italic">Aucun PNJ dans ce filtre.</div>`;
+  } else {
+    npcs.forEach(n => {
+      const m = ATT_META[n.att] || ATT_META.neutral;
+      const d = document.createElement("div");
+      d.className = "mini-card";
+      d.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+          <strong>${esc(n.name)}</strong>
+          <div style="display:flex;gap:5px;align-items:center">
+            <button type="button" class="badge ${esc(n.att)}" data-cycle="${esc(n.id)}" title="Cliquer pour changer l'attitude" style="cursor:pointer">${m.label}</button>
+            <button type="button" class="small danger" data-delnpc="${esc(n.id)}">🗑️</button>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted)">${esc([n.role, n.faction].filter(Boolean).join(" • "))}</div>
+        ${n.note ? `<div style="font-size:0.82rem;white-space:pre-wrap">${esc(n.note)}</div>` : ""}
+      `;
+      d.querySelector(`[data-cycle="${n.id}"]`).onclick = () => {
+        const cur = getJournal();
+        const item = cur.npcs.find(x => x.id === n.id);
+        if (item) { item.att = (ATT_META[item.att] || ATT_META.neutral).next; saveJournal(cur); }
+      };
+      d.querySelector(`[data-delnpc="${n.id}"]`).onclick = () => {
+        const cur = getJournal();
+        cur.npcs = cur.npcs.filter(x => x.id !== n.id);
+        saveJournal(cur);
+      };
+      nBox.append(d);
+    });
+  }
+
+  $("questCount").textContent = `${j.quests.filter(x => x.status === "open").length} en cours`;
+  const qBox = $("questList");
+  qBox.innerHTML = "";
+  if (!j.quests.length) {
+    qBox.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);font-style:italic">Aucun objectif enregistré.</div>`;
+  } else {
+    j.quests.forEach(qu => {
+      const ico = qu.status === "done" ? "✅" : qu.status === "fail" ? "❌" : "🔥";
+      const d = document.createElement("div");
+      d.className = "mini-card";
+      d.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+          <div style="flex:1;cursor:pointer" data-toggleq="${esc(qu.id)}" title="Cliquer pour changer le statut">
+            <div class="${qu.status !== "open" ? "quest-done" : ""}" style="font-weight:bold">${ico} ${esc(qu.title)}</div>
+            ${qu.note ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">${esc(qu.note)}</div>` : ""}
+          </div>
+          <button type="button" class="small danger" data-delq="${esc(qu.id)}">🗑️</button>
+        </div>
+      `;
+      d.querySelector(`[data-toggleq="${qu.id}"]`).onclick = () => {
+        const cur = getJournal();
+        const it = cur.quests.find(x => x.id === qu.id);
+        if (it) {
+          it.status = it.status === "open" ? "done" : (it.status === "done" ? "fail" : "open");
+          saveJournal(cur);
+        }
+      };
+      d.querySelector(`[data-delq="${qu.id}"]`).onclick = () => {
+        const cur = getJournal();
+        cur.quests = cur.quests.filter(x => x.id !== qu.id);
+        saveJournal(cur);
+      };
+      qBox.append(d);
+    });
+  }
+}
+
+$("addNpcBtn").onclick = () => {
+  const name = $("npcName").value.trim();
+  if (!name) return;
+  const j = getJournal();
+  j.npcs.unshift({
+    id: "npc_" + Date.now(),
+    name,
+    role: $("npcRole").value.trim(),
+    faction: $("npcFaction").value.trim(),
+    att: $("npcAtt").value,
+    note: $("npcNote").value.trim()
+  });
+  $("npcName").value = ""; $("npcRole").value = ""; $("npcFaction").value = ""; $("npcNote").value = "";
+  saveJournal(j);
+};
+$("addQuestBtn").onclick = () => {
+  const title = $("questTitle").value.trim();
+  if (!title) return;
+  const j = getJournal();
+  j.quests.unshift({ id: "q_" + Date.now(), title, note: $("questNote").value.trim(), status: "open" });
+  $("questTitle").value = ""; $("questNote").value = "";
+  saveJournal(j);
+};
+$("npcFilterRow").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    npcAttFilter = b.dataset.att;
+    $("npcFilterRow").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    renderJournal();
+  };
+});
+$("npcSearch").oninput = renderJournal;
+
+// =========================================================
+// 4. TOILE VISUELLE DES RELATIONS (#9)
+// =========================================================
+const LINK_COLORS = {
+  ally: "#5cf58a",
+  love: "#ffd700",
+  neutral: "#94a3b8",
+  wary: "#f59e0b",
+  enemy: "#ff6b6b",
+  secret: "#c084fc"
+};
+let webNodes = [];
+let dragNode = null;
+
+$("jModeListBtn").onclick = () => {
+  $("jModeListBtn").classList.add("primary");
+  $("jModeWebBtn").classList.remove("primary");
+  $("journalListView").style.display = "";
+  $("journalWebView").style.display = "none";
+};
+$("jModeWebBtn").onclick = () => {
+  $("jModeWebBtn").classList.add("primary");
+  $("jModeListBtn").classList.remove("primary");
+  $("journalListView").style.display = "none";
+  $("journalWebView").style.display = "flex";
+  rebuildWebNodes();
+  drawRelationWeb();
+};
+
+function getAllRelationActors() {
+  const actors = [];
+  try {
+    const chDb = JSON.parse(localStorage.getItem("sandbox_nevaris_characters_v1") || "null");
+    if (chDb && Array.isArray(chDb.chars)) {
+      chDb.chars.forEach(c => actors.push({ id: c.id, name: c.name, kind: "pc", sub: c.race || "PJ", att: "pc" }));
+    }
+  } catch (e) {}
+  if (!actors.length) actors.push({ id: "char_test_alpha", name: "Testeur Alpha", kind: "pc", sub: "PJ", att: "pc" });
+  const j = getJournal();
+  (j.npcs || []).forEach(n => actors.push({ id: n.id, name: n.name, kind: "npc", sub: [n.role, n.faction].filter(Boolean).join(" • "), att: n.att || "neutral", note: n.note || "" }));
+  return actors;
+}
+
+function rebuildWebNodes(forceReset = false) {
+  const wrap = $("relCanvasWrap");
+  const cv = $("relCanvas");
+  const w = Math.max(300, wrap.clientWidth || 640);
+  const h = Math.max(360, wrap.clientHeight || 430);
+  cv.width = w; cv.height = h;
+
+  const actors = getAllRelationActors();
+  const prevMap = new Map(webNodes.map(n => [n.id, n]));
+  const cx = w / 2, cy = h / 2;
+  const pcs = actors.filter(a => a.kind === "pc");
+  const npcs = actors.filter(a => a.kind === "npc");
+
+  webNodes = actors.map(a => {
+    const old = !forceReset && prevMap.get(a.id);
+    if (old) return { ...a, x: Math.max(34, Math.min(w - 34, old.x)), y: Math.max(34, Math.min(h - 34, old.y)) };
+    if (a.kind === "pc") {
+      const idx = pcs.indexOf(a);
+      const ang = (idx / Math.max(1, pcs.length)) * Math.PI * 2;
+      const r = pcs.length > 1 ? Math.min(w, h) * 0.14 : 0;
+      return { ...a, x: cx + Math.cos(ang) * r, y: cy + Math.sin(ang) * r };
+    }
+    const idx = npcs.indexOf(a);
+    const ang = (idx / Math.max(1, npcs.length)) * Math.PI * 2 - Math.PI / 2;
+    const rx = Math.min(w * 0.36, 230), ry = Math.min(h * 0.36, 155);
+    return { ...a, x: cx + Math.cos(ang) * rx, y: cy + Math.sin(ang) * ry };
+  });
+
+  // Remplir les selects d'ajout de lien
+  const opts = actors.map(a => `<option value="${esc(a.id)}">${a.kind === "pc" ? "👤 " : "🤝 "}${esc(a.name)}</option>`).join("");
+  $("linkFromSel").innerHTML = opts;
+  $("linkToSel").innerHTML = opts;
+  if (actors.length > 1) $("linkToSel").selectedIndex = 1;
+  renderCustomLinksList();
+}
+
+function renderCustomLinksList() {
+  const j = getJournal();
+  const links = j.links || [];
+  const actors = getAllRelationActors();
+  const nameOf = id => (actors.find(a => a.id === id) || {}).name || id;
+  const box = $("customLinksList");
+  box.innerHTML = "";
+  links.forEach((lk, idx) => {
+    const sp = document.createElement("span");
+    sp.className = "badge";
+    sp.style.borderColor = LINK_COLORS[lk.type] || "#94a3b8";
+    sp.style.color = LINK_COLORS[lk.type] || "#fff";
+    sp.innerHTML = `${esc(nameOf(lk.from))} ↔ ${esc(nameOf(lk.to))}${lk.label ? " (" + esc(lk.label) + ")" : ""} <b style="cursor:pointer;margin-left:4px" data-dl="${idx}">✕</b>`;
+    sp.querySelector(`[data-dl="${idx}"]`).onclick = () => {
+      const cur = getJournal();
+      cur.links = (cur.links || []).filter((_, i) => i !== idx);
+      saveJournal(cur);
+      renderCustomLinksList();
+      drawRelationWeb();
+    };
+    box.append(sp);
+  });
+}
+
+function drawRelationWeb() {
+  const cv = $("relCanvas");
+  if (!cv || $("journalWebView").style.display === "none") return;
+  const ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  const j = getJournal();
+  const nodeById = new Map(webNodes.map(n => [n.id, n]));
+  const links = [];
+
+  // Liens par défaut du premier PJ vers chaque PNJ si aucun lien custom entre eux
+  const customLinks = j.links || [];
+  const mainPc = webNodes.find(n => n.kind === "pc");
+  if (mainPc) {
+    webNodes.filter(n => n.kind === "npc").forEach(npc => {
+      const hasCustom = customLinks.some(l => (l.from === mainPc.id && l.to === npc.id) || (l.from === npc.id && l.to === mainPc.id));
+      if (!hasCustom) links.push({ from: mainPc.id, to: npc.id, type: npc.att, label: "" });
+    });
+  }
+  customLinks.forEach(l => links.push(l));
+
+  // Dessiner les fils colorés
+  links.forEach(l => {
+    const a = nodeById.get(l.from), b = nodeById.get(l.to);
+    if (!a || !b) return;
+    const col = LINK_COLORS[l.type] || "#94a3b8";
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = l.type === "love" || l.type === "secret" ? 3 : 2;
+    if (l.type === "secret") ctx.setLineDash([6, 4]);
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    if (l.label) {
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      ctx.font = "11px Georgia";
+      ctx.fillStyle = col;
+      ctx.textAlign = "center";
+      ctx.fillText(l.label, mx, my - 5);
+    }
+    ctx.restore();
+  });
+
+  // Dessiner les médaillons
+  webNodes.forEach(n => {
+    const r = n.kind === "pc" ? 26 : 21;
+    const ring = n.kind === "pc" ? "#14b8a6" : (LINK_COLORS[n.att] || "#94a3b8");
+    ctx.save();
+    ctx.fillStyle = n.kind === "pc" ? "#123842" : "#0e252b";
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = n.kind === "pc" ? 3.2 : 2.4;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = ring;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = "#fff";
+    ctx.font = n.kind === "pc" ? "bold 14px Georgia" : "bold 12px Georgia";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const initials = (n.name || "?").split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+    ctx.fillText(initials, n.x, n.y);
+
+    ctx.font = "12px Georgia";
+    ctx.fillStyle = "#e8fbff";
+    ctx.fillText(n.name.slice(0, 20), n.x, n.y + r + 13);
+    ctx.restore();
+  });
+}
+
+const relCv = $("relCanvas");
+function relPos(e) {
+  const rect = relCv.getBoundingClientRect();
+  return { x: (e.clientX - rect.left) * (relCv.width / rect.width), y: (e.clientY - rect.top) * (relCv.height / rect.height) };
+}
+relCv.addEventListener("pointerdown", e => {
+  const p = relPos(e);
+  dragNode = webNodes.find(n => Math.hypot(n.x - p.x, n.y - p.y) <= 28) || null;
+  if (dragNode) {
+    relCv.setPointerCapture(e.pointerId);
+    $("relNodeInfo").innerHTML = `<strong>${dragNode.kind === "pc" ? "👤 " : "🤝 "}${esc(dragNode.name)}</strong>${dragNode.sub ? " — " + esc(dragNode.sub) : ""}${dragNode.note ? `<br><em>${esc(dragNode.note)}</em>` : ""}`;
+  }
+});
+relCv.addEventListener("pointermove", e => {
+  if (!dragNode) return;
+  const p = relPos(e);
+  dragNode.x = Math.max(28, Math.min(relCv.width - 28, p.x));
+  dragNode.y = Math.max(28, Math.min(relCv.height - 28, p.y));
+  drawRelationWeb();
+});
+relCv.addEventListener("pointerup", () => { dragNode = null; });
+$("resetWebPosBtn").onclick = () => { rebuildWebNodes(true); drawRelationWeb(); };
+$("addLinkBtn").onclick = () => {
+  const from = $("linkFromSel").value, to = $("linkToSel").value;
+  if (!from || !to || from === to) { alert("Choisis deux personnes différentes."); return; }
+  const cur = getJournal();
+  cur.links = cur.links || [];
+  cur.links.push({ from, to, type: $("linkTypeSel").value, label: $("linkLabelInp").value.trim() });
+  $("linkLabelInp").value = "";
+  saveJournal(cur);
+  renderCustomLinksList();
+  drawRelationWeb();
+};
+
+// =========================================================
+// 5. FRISE CHRONOLOGIQUE DE LA CAMPAGNE (#12)
+// =========================================================
+const CHRON_KEY = "sandbox_nevaris_chronicle_v1";
+const DEFAULT_CHRON = [
+  { id: "ch_t2", date: "An 1079 • Jour 2", title: "Premier essai de l'Art du Tracé", place: "Zone Bac à Sable", tag: "✨ Découverte", npcs: "Testeur Alpha, Forgeron de Test", desc: "Découverte d'une gravure élémentaire incomplète et premiers tests du grimoire." },
+  { id: "ch_t1", date: "An 1079 • Jour 1", title: "Arrivée dans la Base de Tests", place: "Bazar de Test", tag: "🗺️ Voyage", npcs: "Testeur Alpha, Testeur Bêta", desc: "Début de la chronique d'essai. Ajoute tes propres chapitres et événements marquants ici !" }
+];
+
+function getChronicle() {
+  try {
+    const a = JSON.parse(localStorage.getItem(CHRON_KEY) || "null");
+    if (Array.isArray(a)) return a;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_CHRON));
+}
+function saveChronicle(arr) {
+  localStorage.setItem(CHRON_KEY, JSON.stringify(arr));
+  renderChronicle();
+}
+
+function renderChronicle() {
+  const q = ($("chronSearch").value || "").toLowerCase().trim();
+  const tf = $("chronTagFilter").value || "all";
+  const all = getChronicle();
+  const list = all.filter(it => {
+    if (tf !== "all" && it.tag !== tf) return false;
+    if (q && !`${it.date} ${it.title} ${it.place} ${it.npcs} ${it.desc}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $("chronCount").textContent = `${list.length} événement(s)`;
+  const box = $("chronList");
+  box.innerHTML = "";
+  if (!list.length) {
+    box.innerHTML = `<div style="font-size:0.86rem;color:var(--muted);font-style:italic">Aucun événement ne correspond à ce filtre.</div>`;
+    return;
+  }
+  list.forEach(ev => {
+    const d = document.createElement("div");
+    d.className = "tl-card";
+    d.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <div>
+          <span class="badge" style="color:var(--accent);border-color:#9a6b24">${esc(ev.date)}</span>
+          <span class="badge">${esc(ev.tag || "📜")}</span>
+          ${ev.place ? `<span class="badge">📍 ${esc(ev.place)}</span>` : ""}
+        </div>
+        <button type="button" class="small danger" data-delch="${esc(ev.id)}">🗑️</button>
+      </div>
+      <div style="font-size:1rem;font-weight:bold;color:#fff;margin-top:6px">${esc(ev.title)}</div>
+      ${ev.npcs ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">🤝 ${esc(ev.npcs)}</div>` : ""}
+      ${ev.desc ? `<div style="font-size:0.86rem;margin-top:6px;line-height:1.45;white-space:pre-wrap">${esc(ev.desc)}</div>` : ""}
+    `;
+    d.querySelector(`[data-delch="${ev.id}"]`).onclick = () => {
+      saveChronicle(getChronicle().filter(x => x.id !== ev.id));
+    };
+    box.append(d);
+  });
+}
+
+$("addChronBtn").onclick = () => {
+  const title = $("chTitle").value.trim();
+  if (!title) { alert("Indique un titre pour cet événement."); return; }
+  const w = window.NevarisRP ? window.NevarisRP.getWorld() : { year: 1079, day: 1 };
+  const date = $("chDate").value.trim() || `An ${w.year} • Jour ${w.day}`;
+  const list = getChronicle();
+  list.unshift({
+    id: "ch_" + Date.now(),
+    date,
+    title,
+    place: $("chPlace").value.trim(),
+    tag: $("chTag").value,
+    npcs: $("chNpcs").value.trim(),
+    desc: $("chDesc").value.trim()
+  });
+  $("chTitle").value = ""; $("chPlace").value = ""; $("chNpcs").value = ""; $("chDesc").value = "";
+  saveChronicle(list);
+};
+$("chronSearch").oninput = renderChronicle;
+$("chronTagFilter").onchange = renderChronicle;
+
+window.addEventListener("storage", e => {
+  if (e.key === GRIM_KEY) renderGrimoire();
+  if (e.key === JOURNAL_KEY) { renderJournal(); rebuildWebNodes(); drawRelationWeb(); }
+  if (e.key === CHRON_KEY) renderChronicle();
+});
+
+// Initialisation
+updateSpellUI();
+renderGrimoire();
+setupCodexSubFilter();
+renderCodex();
+renderJournal();
+renderChronicle();
+</script>
+</body>
+</html>

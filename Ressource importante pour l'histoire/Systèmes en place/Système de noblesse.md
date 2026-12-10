@@ -1,0 +1,18 @@
+liste des titres de noblesse par ordre de puissance :
+- pauvre
+- paysan
+- écuyer
+- chevalier
+- baron
+- vicomte
+- comte
+- marquis
+- duc
+- grand-duc
+- archiduc
+- prince
+- roi
+- pape
+- empereur
+- demi-dieu
+- dieu

@@ -1,0 +1,2607 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Comptes & Biens – Névaris</title>
+<style>
+  :root {
+    --bg: #0b1f24;
+    --panel: #133038;
+    --panel-dark: #0e252b;
+    --border: #14b8a6;
+    --border-soft: #1f4d57;
+    --accent: #f5b85c;
+    --text: #e8fbff;
+    --muted: #8bc6d1;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 18px;
+  }
+  .topnav {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 0 auto 12px;
+    width: 100%;
+    max-width: 1280px;
+  }
+  .topnav a {
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid #21535e;
+    background: #0e252b;
+    color: #8bc6d1;
+    font-size: .92rem;
+    transition: .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topnav a:hover { border-color: #14b8a6; color: #fff; transform: translateY(-1px); }
+  .topnav a.active { background: #14b8a6; border-color: #14b8a6; color: #fff; font-weight: bold; }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  h1 { margin: 0; font-size: 1.4rem; }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 16px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  #sidebar {
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 28px);
+  }
+  #mainArea { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border-soft);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-family: inherit;
+    font-size: 0.92rem;
+    width: 100%;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border); }
+  textarea { resize: vertical; min-height: 54px; line-height: 1.35; }
+
+  button {
+    padding: 7px 11px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-dark);
+    color: #fff;
+    cursor: pointer;
+    transition: .14s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  button:hover { background: var(--border); transform: translateY(-1px); }
+  button.primary { background: var(--border); font-weight: bold; padding: 9px 13px; }
+  button.primary:hover { background: #9d73ff; }
+  button.accent { border-color: var(--accent); color: var(--accent); }
+  button.accent:hover { background: var(--accent); color: #0b1f24; }
+  button.ok { border-color: var(--ok); color: var(--ok); }
+  button.ok:hover { background: var(--ok); color: #0b1f24; }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.danger:hover { background: var(--danger); color: #fff; }
+  button.small { padding: 4px 8px; font-size: 0.8rem; border-radius: 6px; }
+
+  .status-badge { font-size: 0.78rem; color: var(--ok); opacity: 0; transition: opacity .3s; }
+  .status-badge.show { opacity: 1; }
+  .live-pill {
+    font-size: 0.76rem;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #1d3528;
+    border: 1px solid #2f6e48;
+    color: var(--ok);
+    cursor: pointer;
+    user-select: none;
+    transition: .2s;
+  }
+  .live-pill.flash {
+    background: var(--ok);
+    color: #0b1f24;
+    font-weight: bold;
+    box-shadow: 0 0 12px rgba(92, 245, 138, 0.5);
+  }
+  .live-pill.off {
+    background: #33243f;
+    border-color: var(--border-soft);
+    color: var(--muted);
+  }
+  @keyframes liveGlow {
+    0% { box-shadow: 0 0 0 0 rgba(92, 245, 138, 0.45); }
+    100% { box-shadow: 0 0 0 12px rgba(92, 245, 138, 0); }
+  }
+  .panel.live-updated { animation: liveGlow 0.9s ease-out; }
+
+  /* Liste personnages sidebar */
+  #charList {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .char-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--panel-dark);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: .12s;
+  }
+  .char-item:hover { border-color: var(--border-soft); }
+  .char-item.active { background: #17434d; border-color: var(--accent); }
+  .char-name { font-weight: bold; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-wealth { font-size: 0.78rem; color: var(--accent); margin-top: 2px; }
+  .char-sub { font-size: 0.74rem; color: var(--muted); }
+
+  /* Cartes résumé patrimoine */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi.gold { border-color: var(--accent); }
+  .kpi-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+  .kpi-val { font-size: 1.25rem; font-weight: bold; color: #fff; margin-top: 3px; }
+  .kpi.gold .kpi-val { color: var(--accent); }
+  .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  /* Onglets internes */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border-soft);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--panel-dark);
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .tab-btn.active {
+    background: var(--border);
+    border-color: var(--border);
+    color: #fff;
+    font-weight: bold;
+  }
+  .tab-content { display: none; flex-direction: column; gap: 14px; }
+  .tab-content.active { display: flex; }
+
+  /* Grille des devises */
+  .coin-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 8px;
+  }
+  .coin-card {
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .coin-card.featured { border-color: #7c5c2e; }
+  .coin-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; }
+  .coin-name { font-size: 0.84rem; font-weight: bold; color: var(--text); }
+  .coin-rate { font-size: 0.72rem; color: var(--muted); }
+  .coin-ctrl { display: flex; gap: 4px; align-items: center; }
+  .coin-ctrl input { text-align: center; font-weight: bold; padding: 5px; font-size: 0.98rem; }
+  .coin-ctrl button { padding: 4px 7px; font-size: 0.82rem; min-width: 26px; }
+
+  /* Formulaire rapide */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field span { font-size: 0.78rem; color: var(--muted); }
+
+  /* Filtres catégories biens */
+  .cat-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .cat-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .cat-chip.active, .cat-chip:hover {
+    background: #17434d;
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .subcat-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: -4px 0 10px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--bg);
+    border: 1px dashed var(--border-soft);
+  }
+  .subcat-chip {
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .subcat-chip.active, .subcat-chip:hover {
+    background: var(--border);
+    border-color: var(--border);
+    color: #fff;
+  }
+  .badge.sub { color: #e2c6ff; border-color: #7c5cf5; background: #2c1d4a; }
+
+  /* Modale de transfert */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 6, 18, 0.75);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 16px;
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.6);
+  }
+  .modal-box h3 { margin: 0; font-size: 1.05rem; color: var(--accent); }
+
+  /* Liste des biens */
+  .items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .item-card {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .item-title { font-weight: bold; font-size: 0.98rem; color: #fff; }
+  .item-badges { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .badge {
+    font-size: 0.73rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #163d47;
+    color: var(--muted);
+    border: 1px solid var(--border-soft);
+  }
+  .badge.gold { color: var(--accent); border-color: #7c5c2e; }
+  .badge.ok { color: var(--ok); border-color: #2f6e48; }
+  .badge.danger { color: var(--danger); border-color: #7a2d36; }
+  .item-notes { font-size: 0.84rem; color: #b8eaf5; line-height: 1.35; white-space: pre-wrap; }
+  .item-actions { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+
+  /* Journal & Dettes */
+  .tx-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .tx-item {
+    background: var(--panel-dark);
+    border-left: 3px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+  .tx-item.in { border-left-color: var(--ok); }
+  .tx-item.out { border-left-color: var(--danger); }
+  .tx-amount { font-weight: bold; white-space: nowrap; }
+  .tx-item.in .tx-amount { color: var(--ok); }
+  .tx-item.out .tx-amount { color: var(--danger); }
+
+  details {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 9px;
+    padding: 9px 12px;
+  }
+  summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; }
+
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
+  table.cmp th, table.cmp td { border: 1px solid var(--border-soft); padding: 6px 8px; text-align: left; }
+  table.cmp th { color: var(--muted); background: var(--bg); }
+
+  /* Responsive 1/3 d'écran (~500-650px) et mobile */
+  @media (max-width: 900px) {
+    body { padding: 10px; }
+    h1 { font-size: 1.18rem; }
+    header { margin-bottom: 8px; gap: 6px; }
+    .topnav { gap: 5px; margin-bottom: 8px; }
+    .topnav a { padding: 5px 8px; font-size: 0.78rem; flex: 1; justify-content: center; text-align: center; }
+    #layout { grid-template-columns: 1fr; gap: 10px; }
+    #sidebar { position: static; max-height: none; padding: 10px; gap: 8px; }
+    #charList { max-height: 125px; }
+    .panel { padding: 10px 11px; }
+    .summary-grid { grid-template-columns: 1fr 1fr; gap: 7px; }
+    .kpi { padding: 8px 9px; }
+    .kpi-val { font-size: 1.05rem; }
+    .coin-grid { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); gap: 6px; }
+    .tab-btn { padding: 6px 9px; font-size: 0.8rem; flex: 1; text-align: center; }
+    .form-row { grid-template-columns: 1fr 1fr; gap: 6px; }
+  }
+  @media (max-width: 460px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html" class="active">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+
+<header>
+  <h1>💰 Comptes, Bourses & Patrimoine — Névaris</h1>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <span id="liveIndicator" class="live-pill" title="Synchronisation automatique en direct avec comptes_data.js (cliquer pour vérifier maintenant)">🟢 Direct</span>
+    <span id="saveIndicator" class="status-badge">✓ Sauvegardé</span>
+    <button class="small accent" id="pullCharsBtn" title="Synchroniser la liste avec Fiches Personnages et Lancer de Dé">🔄 Sync Persos</button>
+    <button class="small" id="copyMdBtn" title="Copier le bilan complet en Markdown">📋 Copier Bilan (MD)</button>
+    <button class="small" id="exportBtn" title="Exporter tous les comptes en JSON">💾 Exporter</button>
+    <button class="small" id="importBtn" title="Importer un fichier JSON">📂 Importer</button>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+</header>
+
+<div id="layout">
+  <!-- BARRE LATÉRALE : PERSONNAGES -->
+  <aside id="sidebar" class="panel">
+    <button class="primary" id="newAccBtn">➕ Nouveau Compte Perso</button>
+    <input type="text" id="searchAcc" placeholder="🔍 Filtrer un personnage...">
+    <ul id="charList"></ul>
+    <div style="display:flex;gap:6px;padding-top:6px;border-top:1px solid var(--border-soft)">
+      <button class="small" id="renAccBtn" style="flex:1" title="Renommer ce compte">✏️ Renommer</button>
+      <button class="small danger" id="delAccBtn" title="Supprimer ce compte">🗑️</button>
+    </div>
+  </aside>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="mainArea">
+    <!-- RÉSUMÉ FINANCIER -->
+    <section class="panel">
+      <h2>
+        <span id="activeTitle">Compte de ...</span>
+        <span id="standingBadge" class="badge gold"></span>
+      </h2>
+      <div class="summary-grid" id="kpiGrid"></div>
+    </section>
+
+    <!-- ONGLETS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="bourse">🪙 Bourse & Opérations</button>
+      <button class="tab-btn" data-tab="biens">🏠 Biens, Vêtements & Maisons</button>
+      <button class="tab-btn" data-tab="dettes">📑 Dettes & Revenus</button>
+      <button class="tab-btn" data-tab="global">📊 Vue Globale</button>
+    </div>
+
+    <!-- ONGLET 1 : BOURSE & OPÉRATIONS -->
+    <div id="tab-bourse" class="tab-content active">
+      <!-- Transaction rapide -->
+      <section class="panel">
+        <h2>⚡ Encaisser / Dépenser / Transférer</h2>
+        <div class="form-row">
+          <label class="field">
+            <span>Type</span>
+            <select id="txType">
+              <option value="out">➖ Dépense (-)</option>
+              <option value="in">➕ Gain / Recette (+)</option>
+              <option value="transfer">🔁 Transférer vers un perso</option>
+            </select>
+          </label>
+          <label class="field" id="txTargetWrap" style="display:none">
+            <span>Destinataire</span>
+            <select id="txTarget"></select>
+          </label>
+          <label class="field">
+            <span>Montant</span>
+            <input type="number" id="txAmt" min="0" step="1" placeholder="Ex : 15">
+          </label>
+          <label class="field">
+            <span>Devise</span>
+            <select id="txCurr"></select>
+          </label>
+          <label class="field">
+            <span>Date RP (optionnel)</span>
+            <input type="text" id="txDate" placeholder="Ex : Jour 18">
+          </label>
+        </div>
+        <div class="form-row" style="margin-top:8px;grid-template-columns:1fr auto">
+          <label class="field">
+            <span>Motif / Détail</span>
+            <input type="text" id="txNote" placeholder="Ex : Achat robe velours, transfert vers Lina, capital boutique...">
+          </label>
+          <button class="primary" id="txSubmitBtn">Valider</button>
+        </div>
+      </section>
+
+      <!-- Boutique & Marchandage rapide -->
+      <details id="shopBox" style="margin:0">
+        <summary><strong>🏪 Achat rapide & Marchandage (déduit la bourse + ajoute aux biens)</strong></summary>
+        <div class="form-row" style="margin-top:10px">
+          <label class="field" style="grid-column:span 2">
+            <span>Article à acheter</span>
+            <input type="text" id="shopName" placeholder="Ex : Cape de voyage, Poignard, Potion...">
+          </label>
+          <label class="field">
+            <span>Catégorie</span>
+            <select id="shopCat"></select>
+          </label>
+          <label class="field">
+            <span>Quantité</span>
+            <input type="number" id="shopQty" value="1" min="1">
+          </label>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <label class="field">
+            <span>Prix demandé (unitaire)</span>
+            <input type="number" id="shopPrice" min="0" step="any" placeholder="Ex : 12">
+          </label>
+          <label class="field">
+            <span>Devise</span>
+            <select id="shopCurr"></select>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center" id="shopPctRow">
+          <span style="font-size:0.78rem;color:var(--muted)">Marchandage :</span>
+          <button type="button" class="small" data-pct="-30">−30%</button>
+          <button type="button" class="small" data-pct="-20">−20%</button>
+          <button type="button" class="small" data-pct="-10">−10%</button>
+          <button type="button" class="small accent" data-pct="0">Prix fixe</button>
+          <button type="button" class="small" data-pct="10">+10%</button>
+          <button type="button" class="small" data-pct="20">+20%</button>
+        </div>
+        <div id="shopPreview" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border-soft);font-size:0.84rem;line-height:1.45;color:var(--muted)">
+          Entre un prix pour voir l'équivalent névarisien.
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button type="button" class="primary" id="shopBuyBtn">🛍️ Acheter & ajouter aux biens</button>
+        </div>
+      </details>
+
+      <!-- Partage de Butin Automatique entre Personnages (#16) -->
+      <details id="lootSplitBox" style="margin:0">
+        <summary><strong>⚖️ Partage de Butin Automatique entre Personnages</strong></summary>
+        <div class="form-row" style="margin-top:10px">
+          <label class="field"><span>Cronus à partager</span><input type="number" id="lootCronus" min="0" value="0"></label>
+          <label class="field"><span>Écus de cuivre</span><input type="number" id="lootCuivre" min="0" value="0"></label>
+          <label class="field"><span>Écus de bronze</span><input type="number" id="lootBronze" min="0" value="0"></label>
+          <label class="field"><span>Motif / Source</span><input type="text" id="lootNote" placeholder="Ex : Trésor, prime de groupe..."></label>
+        </div>
+        <div style="margin-top:8px;font-size:0.8rem;color:var(--muted)">Personnages qui se partagent le butin :</div>
+        <div id="lootRecipients" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px"></div>
+        <div id="lootPreview" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--border-soft);font-size:0.84rem;color:var(--muted)">
+          Entre un montant pour calculer la part exacte au bronze près.
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:8px">
+          <button type="button" class="primary" id="lootDistBtn">⚖️ Distribuer à tous</button>
+        </div>
+      </details>
+
+      <!-- Contenu de la bourse -->
+      <section class="panel">
+        <h2>
+          <span>🪙 Pièces & Écus en possession</span>
+          <button class="small accent" id="normalizeBtn" title="Convertir automatiquement les bronzes en cuivres (100 bronze = 1 cuivre) etc.">✨ Faire l'appoint (Bronze → Cuivre)</button>
+        </h2>
+        <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px">Pièces des pays riches & Écus courants (1 écu de cuivre = 1 €) :</div>
+        <div class="coin-grid" id="mainCoins"></div>
+
+        <details style="margin-top:10px">
+          <summary>💎 Écus rares & précieux (Platine, Jade, Améthyste, Rubis, Saphir, Émeraude, Diamant, Mithril)</summary>
+          <div class="coin-grid" id="rareCoins" style="margin-top:8px"></div>
+        </details>
+
+        <details style="margin-top:8px">
+          <summary>🧮 Convertisseur rapide & Repères de Névaris</summary>
+          <div class="form-row" style="margin-top:8px">
+            <label class="field">
+              <span>Montant</span>
+              <input type="number" id="convAmt" value="1" min="0" step="any">
+            </label>
+            <label class="field">
+              <span>De</span>
+              <select id="convFrom"></select>
+            </label>
+            <label class="field">
+              <span>Vers</span>
+              <select id="convTo"></select>
+            </label>
+          </div>
+          <div id="convResult" style="margin-top:8px;font-weight:bold;color:var(--accent);font-size:0.95rem"></div>
+          <div style="margin-top:8px;font-size:0.78rem;color:var(--muted);line-height:1.45">
+            <strong>Repères mensuels (en cuivres) :</strong> Pauvre : 0–30 • Paysan : 400–550 (75 Cronus) • Garde : 500–700 • Soldat : 600–800 • Marchand : 400–50 000 • Noble : 10 000–300 000 • Prince : 500 000 • Roi : 1 000 000.
+          </div>
+        </details>
+      </section>
+
+      <!-- Caches / Lieux de stockage d'argent (notes libres) -->
+      <section class="panel">
+        <h2>🗺️ Répartition & Caches d'argent</h2>
+        <textarea id="moneyNotes" placeholder="Ex : 40 bronzes cousus dans l'ourlet de la tunique, 5 Cronus dans la bourse de cuir, coffre caché sous une latte du Chaudron Percé..."></textarea>
+      </section>
+
+      <!-- Journal des transactions -->
+      <section class="panel">
+        <h2>
+          <span>📜 Journal de caisse</span>
+          <button class="small danger" id="clearTxBtn">Vider l'historique</button>
+        </h2>
+        <ul class="tx-list" id="txList"></ul>
+      </section>
+    </div>
+
+    <!-- ONGLET 2 : BIENS, VÊTEMENTS, MAISONS, ÉQUIPEMENT -->
+    <div id="tab-biens" class="tab-content">
+      <section class="panel">
+        <h2>➕ Ajouter un bien (Maison, Vêtement, Arme, Objet...)</h2>
+        <div class="form-row">
+          <label class="field" style="grid-column: span 2;">
+            <span>Nom du bien</span>
+            <input type="text" id="itName" placeholder="Ex : Maison de ville, Robe en velours émeraude, Canne-épée...">
+          </label>
+          <label class="field">
+            <span>Catégorie</span>
+            <select id="itCat"></select>
+          </label>
+          <label class="field" id="itSubcatWrap" style="display:none">
+            <span>Type de vêtement</span>
+            <select id="itSubcat"></select>
+          </label>
+          <label class="field">
+            <span>Quantité</span>
+            <input type="number" id="itQty" value="1" min="1">
+          </label>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <label class="field">
+            <span>Valeur estimée (unitaire)</span>
+            <input type="number" id="itVal" min="0" step="any" placeholder="0">
+          </label>
+          <label class="field">
+            <span>Devise de la valeur</span>
+            <select id="itCurr">
+              <option value="cronus">Cronus (10 cuivres)</option>
+              <option value="cuivre">Écus de cuivre (1€)</option>
+              <option value="argent">Écus d'argent (1 000)</option>
+              <option value="or">Écus d'or (100 000)</option>
+              <option value="kiro">Kiro (5 cuivres)</option>
+              <option value="rime">Rime (4 cuivres)</option>
+              <option value="smerem">Smerem (6 cuivres)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Lieu / Stockage</span>
+            <input type="text" id="itLoc" list="locSuggestions" placeholder="Ex : Sur soi, Chaudron Percé...">
+            <datalist id="locSuggestions">
+              <option value="Équipé sur soi">
+              <option value="Chambre du Chaudron Percé">
+              <option value="Housses de voyage">
+              <option value="Besace">
+              <option value="Maison / Propriété">
+              <option value="Coffre / Cachette">
+              <option value="Chez Colin & Mélie">
+            </datalist>
+          </label>
+          <label class="field">
+            <span>État / Usure / Statut</span>
+            <input type="text" id="itState" placeholder="Ex : Neuf, Usure 5/100, Loué, Propriété...">
+          </label>
+        </div>
+        <div class="form-row" style="margin-top:8px;grid-template-columns:1fr auto">
+          <label class="field">
+            <span>Détails / Notes (optionnel)</span>
+            <input type="text" id="itNotes" placeholder="Ex : Couleur, matière, loyer mensuel, provenance, effets...">
+          </label>
+          <button class="primary" id="addItemBtn">➕ Ajouter</button>
+        </div>
+      </section>
+
+      <!-- Garde-Robe : Tenues enregistrées (1 clic pour changer de tenue !) -->
+      <details id="wardrobeBox" style="margin:0">
+        <summary><strong>👗 Garde-Robe — Tenues enregistrées (équiper en 1 clic)</strong></summary>
+        <div id="outfitsList" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-soft)">
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:6px">Créer une nouvelle tenue à partir de tes vêtements / équipements :</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <input type="text" id="newOutfitName" placeholder="Ex : Tenue de voyage, Tenue noble..." style="flex:1;min-width:170px">
+            <button type="button" class="small accent" id="saveOutfitBtn">💾 Enregistrer la tenue</button>
+          </div>
+          <div id="outfitItemChecks" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+        </div>
+      </details>
+
+      <section class="panel">
+        <h2>
+          <span>📦 Inventaire & Patrimoine</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="small primary" id="invModeCatBtn">📦 Catégories</button>
+            <button type="button" class="small" id="invModeContBtn">🎒 Contenants</button>
+            <span id="itemsTotalBadge" class="badge gold"></span>
+          </div>
+        </h2>
+        <div id="catViewControls">
+          <div class="cat-bar" id="catFilterBar"></div>
+          <div class="subcat-bar" id="subcatFilterBar" style="display:none"></div>
+          <div class="form-row" style="margin-bottom:10px">
+            <input type="text" id="searchItem" placeholder="🔍 Rechercher un bien, vêtement, lieu, note...">
+            <div style="display:flex;gap:6px">
+              <input type="text" id="newCatInput" placeholder="Nouvelle catégorie / type...">
+              <button class="small" id="addCatBtn">➕ Catégorie</button>
+              <button class="small accent" id="addSubcatBtn" title="Ajouter une sous-catégorie de vêtement">➕ Type vêt.</button>
+            </div>
+          </div>
+          <div class="items-list" id="itemsList"></div>
+        </div>
+        <div id="containerView" style="display:none;flex-direction:column;gap:10px"></div>
+      </section>
+    </div>
+
+    <!-- ONGLET 3 : DETTES, PRÊTS & REVENUS RÉCURRENTS -->
+    <div id="tab-dettes" class="tab-content">
+      <section class="panel">
+        <h2>➕ Ajouter une dette, créance ou revenu régulier</h2>
+        <div class="form-row">
+          <label class="field">
+            <span>Type</span>
+            <select id="obType">
+              <option value="debt">🔴 Dette (Je dois)</option>
+              <option value="credit">🟢 Créance (On me doit)</option>
+              <option value="income">🪙 Revenu régulier (+)</option>
+              <option value="expense">🏠 Loyer / Charge régulière (-)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Personne / Source</span>
+            <input type="text" id="obTarget" placeholder="Ex : Bram, Loyer maison, Échoppe...">
+          </label>
+          <label class="field">
+            <span>Montant</span>
+            <input type="number" id="obAmt" min="0" step="any" placeholder="Ex : 20">
+          </label>
+          <label class="field">
+            <span>Devise</span>
+            <select id="obCurr">
+              <option value="cronus">Cronus</option>
+              <option value="cuivre">Écus de cuivre</option>
+              <option value="argent">Écus d'argent</option>
+              <option value="or">Écus d'or</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row" style="margin-top:8px;grid-template-columns:1fr auto">
+          <label class="field">
+            <span>Échéance / Note</span>
+            <input type="text" id="obNote" placeholder="Ex : Par mois, à rembourser avant l'hiver, contrat...">
+          </label>
+          <button class="primary" id="addObBtn">➕ Enregistrer</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>📑 Suivi des dettes, créances & loyers</h2>
+        <div class="items-list" id="obList"></div>
+      </section>
+    </div>
+
+    <!-- ONGLET 4 : VUE GLOBALE DE TOUS LES PERSONNAGES -->
+    <div id="tab-global" class="tab-content">
+      <section class="panel">
+        <h2>📊 Comparatif de tous tes personnages</h2>
+        <div style="overflow-x:auto">
+          <table class="cmp" id="globalTable"></table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- MODALE DE TRANSFERT DE BIEN ENTRE PERSONNAGES -->
+<div id="transferModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3>🔁 Transférer un bien</h3>
+    <div id="trItemLabel" style="font-size:0.9rem;color:#fff;font-weight:bold"></div>
+    <label class="field">
+      <span>Personnage destinataire</span>
+      <select id="trTarget"></select>
+    </label>
+    <div class="form-row">
+      <label class="field">
+        <span>Quantité à transférer</span>
+        <input type="number" id="trQty" min="1" value="1">
+      </label>
+      <label class="field">
+        <span>Nouveau lieu (optionnel)</span>
+        <input type="text" id="trLoc" list="locSuggestions" placeholder="Laisser vide pour garder">
+      </label>
+    </div>
+    <label class="field">
+      <span>Note de transfert (optionnel)</span>
+      <input type="text" id="trNote" placeholder="Ex : Offert par Vierbreena, prêté pour la soirée...">
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+      <button class="small" id="trCancelBtn">Annuler</button>
+      <button class="primary" id="trConfirmBtn">🔁 Transférer</button>
+    </div>
+  </div>
+</div>
+
+<script src="comptes_data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// Système financier exact de Névaris (Système financier.md)
+// Valeur de référence : 1 écu de cuivre = 1
+const CURRENCIES = [
+  { id: "cronus",    label: "Cronus",       rate: 10,             group: "main", featured: true,  desc: "10 cuivres (Aethelgard)" },
+  { id: "cuivre",    label: "Écu Cuivre",   rate: 1,              group: "main", featured: true,  desc: "1 cuivre (= 1€)" },
+  { id: "bronze",    label: "Écu Bronze",   rate: 0.01,           group: "main", featured: true,  desc: "0,01 cuivre" },
+  { id: "fer",       label: "Écu Fer",      rate: 10,             group: "main", featured: false, desc: "10 cuivres" },
+  { id: "etain",     label: "Écu Étain",    rate: 100,            group: "main", featured: false, desc: "100 cuivres" },
+  { id: "argent",    label: "Écu Argent",   rate: 1000,           group: "main", featured: false, desc: "1 000 cuivres" },
+  { id: "electrum",  label: "Écu Électrum", rate: 10000,          group: "main", featured: false, desc: "10 000 cuivres" },
+  { id: "or",        label: "Écu Or",       rate: 100000,         group: "main", featured: false, desc: "100 000 cuivres" },
+  { id: "kiro",      label: "Kiro",         rate: 5,              group: "main", featured: false, desc: "5 cuivres" },
+  { id: "rime",      label: "Rime",         rate: 4,              group: "main", featured: false, desc: "4 cuivres" },
+  { id: "smerem",    label: "Smerem",       rate: 6,              group: "main", featured: false, desc: "6 cuivres" },
+  { id: "platine",   label: "Écu Platine",  rate: 1e6,            group: "rare", featured: false, desc: "1 000 000 cuivres" },
+  { id: "jade",      label: "Écu Jade",     rate: 1e7,            group: "rare", featured: false, desc: "10M cuivres" },
+  { id: "amethyste", label: "Écu Améthyste",rate: 1e8,            group: "rare", featured: false, desc: "100M cuivres" },
+  { id: "rubis",     label: "Écu Rubis",    rate: 1e9,            group: "rare", featured: false, desc: "1Md cuivres" },
+  { id: "saphir",    label: "Écu Saphir",   rate: 1e10,           group: "rare", featured: false, desc: "10Md cuivres" },
+  { id: "emeraude",  label: "Écu Émeraude", rate: 1e11,           group: "rare", featured: false, desc: "100Md cuivres" },
+  { id: "diamant",   label: "Écu Diamant",  rate: 1e12,           group: "rare", featured: false, desc: "1 000Md cuivres" },
+  { id: "mithril",   label: "Écu Mithril",  rate: 1e13,           group: "rare", featured: false, desc: "10 000Md cuivres" }
+];
+
+const CURR_MAP = Object.fromEntries(CURRENCIES.map(c => [c.id, c]));
+
+const DEFAULT_CATS = [
+  "🏠 Maisons & Immobilier",
+  "👗 Vêtements & Tenues",
+  "⚔️ Armes & Équipement",
+  "💎 Objets de Valeur & Butin",
+  "🐾 Montures & Personnel",
+  "🎒 Consommables & Outils",
+  "📦 Autres Biens"
+];
+
+const DEFAULT_CLOTHING_SUBCATS = [
+  "👗 Robe",
+  "🧥 Manteau / Cape",
+  "👕 Chemise / Tunique",
+  "👖 Pantalon / Jupe",
+  "👢 Chaussures / Bottes",
+  "👙 Sous-vêtements / Lingerie",
+  "🎩 Chapeau / Coiffe",
+  "💍 Accessoire / Bijou de corps",
+  "🌙 Tenue de nuit",
+  "🎭 Ensemble / Garde-robe",
+  "🧣 Autre vêtement"
+];
+
+function isClothingCat(cat) {
+  const s = (cat || "").toLowerCase();
+  return s.includes("vêtement") || s.includes("vetement") || s.includes("tenue");
+}
+
+function inferClothingSubcat(it) {
+  if (!it || !isClothingCat(it.cat)) return "";
+  if (it.subcat) return it.subcat;
+  const txt = `${it.name || ""} ${it.notes || ""}`.toLowerCase();
+  if (/garde-robe|ensemble.*complet|tenue quasi|tenue bourgeoise|tenues bourgeoises|tenue gris/.test(txt)) return "🎭 Ensemble / Garde-robe";
+  if (/botte|bottine|chaussure|soulier|sandale/.test(txt)) return "👢 Chaussures / Bottes";
+  if (/chaînette|chainette|bijou|gant|ceinture|écharpe|echarpe|châle|chale/.test(txt)) return "💍 Accessoire / Bijou de corps";
+  if (/chapeau|capuche|coiffe|voilette|béret|beret|couronne|casquette/.test(txt)) return "🎩 Chapeau / Coiffe";
+  if (/robe de nuit|chemise de nuit|nuisette|pyjama/.test(txt)) return "🌙 Tenue de nuit";
+  if (/sous-vêtement|culotte|lingerie|dentelle|voile de soie|sexy|nuit de velours|soutien|corset/.test(txt)) return "👙 Sous-vêtements / Lingerie";
+  if (/manteau|cape|pardessus|veste|pelisse/.test(txt)) return "🧥 Manteau / Cape";
+  if (/pantalon|braie|jupe|short|legging/.test(txt)) return "👖 Pantalon / Jupe";
+  if (/chemise|tunique|blouse|corsage|pourpoint|gilet/.test(txt)) return "👕 Chemise / Tunique";
+  if (/robe/.test(txt)) return "👗 Robe";
+  return "🧣 Autre vêtement";
+}
+
+function emptyAccount(name, id = null) {
+  return {
+    id: id || "acc_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+    name,
+    coins: { cronus: 0, cuivre: 0, bronze: 0 },
+    moneyNotes: "",
+    items: [],
+    transactions: [],
+    obligations: []
+  };
+}
+
+// Comptes chargés dynamiquement depuis comptes_data.js (et mis à jour en direct sans recharger la page)
+function deepClone(x) { return JSON.parse(JSON.stringify(x)); }
+
+function stripTransientFields(acc) {
+  return {
+    id: acc.id,
+    name: acc.name,
+    coins: acc.coins || {},
+    moneyNotes: acc.moneyNotes || "",
+    items: acc.items || [],
+    transactions: (acc.transactions || []).map(t => ({
+      id: t.id, type: t.type, amt: t.amt, curr: t.curr, date: t.date || "", note: t.note || ""
+    })),
+    obligations: acc.obligations || []
+  };
+}
+
+function computeAccountSig(acc) {
+  return JSON.stringify(stripTransientFields(acc));
+}
+
+function computePayloadSig(payload) {
+  return JSON.stringify({
+    seedVersion: payload.seedVersion || 0,
+    accounts: (payload.accounts || []).map(stripTransientFields)
+  });
+}
+
+const INITIAL_PAYLOAD = window.__NEVARIS_COMPTES_PAYLOAD__ || {
+  seedVersion: 1,
+  accounts: [emptyAccount("Vierbreena « La Cendreuse »", "char_vierbreena")]
+};
+
+let STORE = {
+  seedVersion: INITIAL_PAYLOAD.seedVersion || 1,
+  lastFileSig: "",
+  lastFileAccounts: [],
+  accounts: deepClone(INITIAL_PAYLOAD.accounts),
+  currentId: (INITIAL_PAYLOAD.accounts[0] && INITIAL_PAYLOAD.accounts[0].id) || "char_vierbreena",
+  categories: [...DEFAULT_CATS],
+  clothingSubcats: [...DEFAULT_CLOTHING_SUBCATS]
+};
+
+try {
+  const raw = JSON.parse(localStorage.getItem("sandbox_nevaris_accounts_v1"));
+  if (raw && Array.isArray(raw.accounts) && raw.accounts.length) {
+    STORE = raw;
+    if (!Array.isArray(STORE.categories) || !STORE.categories.length) STORE.categories = [...DEFAULT_CATS];
+    if (!Array.isArray(STORE.clothingSubcats) || !STORE.clothingSubcats.length) STORE.clothingSubcats = [...DEFAULT_CLOTHING_SUBCATS];
+  }
+} catch (e) {}
+
+function findAccountMatch(list, ref) {
+  const baseRef = (ref.name || "").split("«")[0].trim().toLowerCase();
+  return (list || []).find(a =>
+    a.id === ref.id ||
+    (a.name || "").toLowerCase() === (ref.name || "").toLowerCase() ||
+    (a.name || "").split("«")[0].trim().toLowerCase() === baseRef
+  );
+}
+
+function mergeListById(curList, nextFileList, prevFileList, forceOverwrite) {
+  const result = Array.isArray(curList) ? curList.slice() : [];
+  const nextIds = new Set((nextFileList || []).map(x => x.id));
+  const prevIds = new Set((prevFileList || []).map(x => x.id));
+
+  // Supprimer les entrées qui venaient du fichier précédent et qui ont été retirées du nouveau fichier
+  const filtered = result.filter(x => !(prevIds.has(x.id) && !nextIds.has(x.id)));
+
+  // Mettre à jour ou insérer chaque entrée du nouveau fichier
+  (nextFileList || []).forEach(nItem => {
+    const idx = filtered.findIndex(x => x.id === nItem.id);
+    if (idx === -1) {
+      filtered.unshift(deepClone(nItem));
+    } else if (forceOverwrite || !prevIds.has(nItem.id) || JSON.stringify(prevFileList.find(p => p.id === nItem.id)) !== JSON.stringify(nItem)) {
+      filtered[idx] = deepClone(nItem);
+    }
+  });
+  return filtered;
+}
+
+let liveFlashTimer;
+function flashLiveUpdated() {
+  const pill = $("liveIndicator");
+  if (pill) {
+    pill.textContent = "✨ Mis à jour !";
+    pill.classList.add("flash");
+    clearTimeout(liveFlashTimer);
+    liveFlashTimer = setTimeout(() => {
+      pill.textContent = "🟢 Direct";
+      pill.classList.remove("flash");
+    }, 2200);
+  }
+  const kpiPanel = $("kpiGrid") && $("kpiGrid").closest(".panel");
+  if (kpiPanel) {
+    kpiPanel.classList.remove("live-updated");
+    void kpiPanel.offsetWidth;
+    kpiPanel.classList.add("live-updated");
+  }
+}
+
+function applyLivePayload(payload, isLivePoll = false) {
+  if (!payload || !Array.isArray(payload.accounts) || !payload.accounts.length) return false;
+  const sig = computePayloadSig(payload);
+  const prevVersion = STORE.seedVersion || 0;
+  const nextVersion = payload.seedVersion || 0;
+
+  if (STORE.lastFileSig === sig && prevVersion >= nextVersion) {
+    return false;
+  }
+
+  const prevFileAccounts = Array.isArray(STORE.lastFileAccounts) ? STORE.lastFileAccounts : [];
+  const isFirstSnapshot = !STORE.lastFileSig;
+  const versionBumped = nextVersion > prevVersion;
+  let anyChanged = false;
+
+  payload.accounts.forEach(st => {
+    let acc = findAccountMatch(STORE.accounts, st);
+    const prevSnap = findAccountMatch(prevFileAccounts, st);
+
+    if (!acc) {
+      STORE.accounts.push(deepClone(st));
+      anyChanged = true;
+      return;
+    }
+
+    const fileChangedForAcc = !prevSnap || computeAccountSig(prevSnap) !== computeAccountSig(st);
+    const isEmptyStub = calcCashCuivre(acc) === 0 && !(acc.items || []).length && !(acc.transactions || []).length;
+
+    if (!fileChangedForAcc && !versionBumped && !isEmptyStub) return;
+
+    const shouldApplyCore = !isFirstSnapshot || versionBumped || isEmptyStub;
+
+    if (shouldApplyCore) {
+      if (!prevSnap || JSON.stringify(prevSnap.coins || {}) !== JSON.stringify(st.coins || {}) || versionBumped || isEmptyStub) {
+        acc.coins = deepClone(st.coins || { cronus: 0, cuivre: 0, bronze: 0 });
+      }
+      if (!prevSnap || (prevSnap.moneyNotes || "") !== (st.moneyNotes || "") || versionBumped || isEmptyStub) {
+        acc.moneyNotes = st.moneyNotes || "";
+      }
+      acc.items = mergeListById(acc.items, st.items, prevSnap ? prevSnap.items : [], versionBumped || isEmptyStub);
+      acc.transactions = mergeListById(acc.transactions, st.transactions, prevSnap ? prevSnap.transactions : [], versionBumped || isEmptyStub);
+      acc.obligations = mergeListById(acc.obligations, st.obligations, prevSnap ? prevSnap.obligations : [], versionBumped || isEmptyStub);
+
+      // Ajouter automatiquement toute nouvelle catégorie ou sous-catégorie vêtement présente dans le fichier
+      (acc.items || []).forEach(it => {
+        if (it.cat && !STORE.categories.includes(it.cat)) STORE.categories.push(it.cat);
+        if (it.subcat && isClothingCat(it.cat) && !STORE.clothingSubcats.includes(it.subcat)) {
+          STORE.clothingSubcats.push(it.subcat);
+        }
+      });
+      anyChanged = true;
+    }
+  });
+
+  STORE.seedVersion = Math.max(prevVersion, nextVersion);
+  STORE.lastFileSig = sig;
+  STORE.lastFileAccounts = deepClone(payload.accounts);
+
+  saveStore(false);
+  STORE.accounts.forEach(a => syncBourseToPersonnages(a));
+
+  if (anyChanged && isLivePoll) {
+    renderAll();
+    flashLiveUpdated();
+  }
+  return anyChanged;
+}
+
+// Réception directe quand comptes_data.js est ré-injecté
+window.__onNevarisComptesLive = function (payload) {
+  applyLivePayload(payload, true);
+};
+
+let livePollingBusy = false;
+function pollLiveData() {
+  if (livePollingBusy) return;
+  livePollingBusy = true;
+  const s = document.createElement("script");
+  s.src = "comptes_data.js?t=" + Date.now();
+  s.async = true;
+  const done = () => {
+    livePollingBusy = false;
+    if (s.parentNode) s.parentNode.removeChild(s);
+  };
+  s.onload = done;
+  s.onerror = done;
+  document.head.appendChild(s);
+}
+
+let activeCatFilter = "ALL";
+let activeSubcatFilter = "ALL";
+let pendingTransferItemId = null;
+let saveTimer;
+
+function getCur() {
+  return STORE.accounts.find(a => a.id === STORE.currentId) || STORE.accounts[0];
+}
+
+function saveStore(syncMoneyToChars = false) {
+  localStorage.setItem("sandbox_nevaris_accounts_v1", JSON.stringify(STORE));
+  if (syncMoneyToChars) syncBourseToPersonnages(getCur());
+  const ind = $("saveIndicator");
+  ind.classList.add("show");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => ind.classList.remove("show"), 1200);
+}
+
+// Synchroniser la liste des comptes avec personnages.html et lancer_de_dé.html
+function pullFromOtherPages(notify = false) {
+  let added = 0;
+  const knownNames = [];
+
+  try {
+    const pDB = JSON.parse(localStorage.getItem("sandbox_nevaris_characters_v1"));
+    if (pDB && Array.isArray(pDB.chars)) {
+      pDB.chars.forEach(c => {
+        if (c && c.name) knownNames.push({ id: c.id, name: c.name.trim() });
+      });
+    }
+  } catch (e) {}
+
+  try {
+    const dDB = JSON.parse(localStorage.getItem("sandbox_state"));
+    if (dDB && dDB.profiles) {
+      Object.keys(dDB.profiles).forEach(pName => {
+        const clean = pName.trim();
+        if (clean && clean.toLowerCase() !== "joueur") {
+          knownNames.push({ id: null, name: clean });
+        }
+      });
+    }
+  } catch (e) {}
+
+  knownNames.forEach(entry => {
+    const base = entry.name.split("«")[0].trim().toLowerCase();
+    const exists = STORE.accounts.some(a =>
+      (entry.id && a.id === entry.id) ||
+      a.name.toLowerCase() === entry.name.toLowerCase() ||
+      a.name.split("«")[0].trim().toLowerCase() === base
+    );
+    if (!exists) {
+      STORE.accounts.push(emptyAccount(entry.name, entry.id));
+      added++;
+    }
+  });
+
+  saveStore(false);
+  renderAll();
+  if (notify) {
+    const btn = $("pullCharsBtn");
+    const old = btn.textContent;
+    btn.textContent = added ? `✅ +${added} ajouté(s)` : "✅ Déjà à jour";
+    setTimeout(() => btn.textContent = old, 1800);
+  }
+}
+
+// Met à jour automatiquement le champ "Bourse" dans personnages.html si le perso y existe
+function syncBourseToPersonnages(acc) {
+  if (!acc) return;
+  try {
+    const pDB = JSON.parse(localStorage.getItem("sandbox_nevaris_characters_v1"));
+    if (!pDB || !Array.isArray(pDB.chars)) return;
+    const base = acc.name.split("«")[0].trim().toLowerCase();
+    const target = pDB.chars.find(c =>
+      c.id === acc.id ||
+      c.name.toLowerCase() === acc.name.toLowerCase() ||
+      c.name.split("«")[0].trim().toLowerCase() === base
+    );
+    if (target) {
+      target.money = formatBourseShort(acc);
+      localStorage.setItem("sandbox_nevaris_characters_v1", JSON.stringify(pDB));
+    }
+  } catch (e) {}
+}
+
+// ---------- CALCULS FINANCIERS ----------
+function calcCashCuivre(acc) {
+  let total = 0;
+  for (const [k, v] of Object.entries(acc.coins || {})) {
+    const c = CURR_MAP[k];
+    if (c && Number(v)) total += Number(v) * c.rate;
+  }
+  return Math.round(total * 100) / 100;
+}
+
+function calcItemsCuivre(acc) {
+  let total = 0;
+  (acc.items || []).forEach(it => {
+    const c = CURR_MAP[it.curr] || CURR_MAP.cuivre;
+    total += (Number(it.val) || 0) * (Number(it.qty) || 1) * c.rate;
+  });
+  return Math.round(total * 100) / 100;
+}
+
+function calcNetDebtsCuivre(acc) {
+  let net = 0;
+  (acc.obligations || []).forEach(o => {
+    const c = CURR_MAP[o.curr] || CURR_MAP.cuivre;
+    const v = (Number(o.amt) || 0) * c.rate;
+    if (o.type === "credit") net += v;
+    else if (o.type === "debt") net -= v;
+  });
+  return Math.round(net * 100) / 100;
+}
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString("fr-FR", { maximumFractionDigits: 2 });
+}
+
+function formatBourseShort(acc) {
+  const parts = [];
+  CURRENCIES.forEach(c => {
+    const q = Number((acc.coins || {})[c.id]) || 0;
+    if (q !== 0) parts.push(`${fmtNum(q)} ${c.label}${Math.abs(q) > 1 && !c.label.endsWith("s") ? "s" : ""}`);
+  });
+  return parts.length ? parts.join(", ") : "0 cuivre";
+}
+
+function getStandingLabel(cuivres) {
+  if (cuivres < 30) return "Rang : Pauvre (< 30 cuivres)";
+  if (cuivres < 400) return "Rang : Modeste";
+  if (cuivres < 1000) return "Rang : Paysan / Garde";
+  if (cuivres < 10000) return "Rang : Marchand / Aisé";
+  if (cuivres < 300000) return "Rang : Riche / Noble";
+  if (cuivres < 1000000) return "Rang : Princier";
+  return "Rang : Royal";
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// ---------- RENDU ----------
+function renderSidebar() {
+  const q = ($("searchAcc").value || "").toLowerCase().trim();
+  const ul = $("charList");
+  ul.innerHTML = "";
+  STORE.accounts.forEach(a => {
+    if (q && !a.name.toLowerCase().includes(q)) return;
+    const cash = calcCashCuivre(a);
+    const assets = calcItemsCuivre(a);
+    const li = document.createElement("li");
+    li.className = "char-item" + (a.id === STORE.currentId ? " active" : "");
+    li.innerHTML = `
+      <div class="char-name">${escapeHtml(a.name)}</div>
+      <div class="char-wealth">🪙 ${fmtNum(cash)} cuivres (${fmtNum(cash / 10)} Cr)</div>
+      <div class="char-sub">📦 ${(a.items || []).length} bien(s) • Total : ${fmtNum(cash + assets)} cuivres</div>
+    `;
+    li.onclick = () => {
+      STORE.currentId = a.id;
+      saveStore(false);
+      renderAll();
+    };
+    ul.append(li);
+  });
+}
+
+function renderKPIs() {
+  const acc = getCur();
+  const cash = calcCashCuivre(acc);
+  const assets = calcItemsCuivre(acc);
+  const total = cash + assets;
+  const debtsNet = calcNetDebtsCuivre(acc);
+
+  $("activeTitle").textContent = `💰 ${acc.name}`;
+  $("standingBadge").textContent = getStandingLabel(total);
+
+  const housesCount = (acc.items || []).filter(i => i.cat.includes("Maison")).length;
+  const clothesCount = (acc.items || []).filter(i => i.cat.includes("Vêtement")).reduce((s, i) => s + (Number(i.qty) || 1), 0);
+
+  $("kpiGrid").innerHTML = `
+    <div class="kpi gold">
+      <div class="kpi-label">Argent Liquide</div>
+      <div class="kpi-val">${fmtNum(cash)} cuivres</div>
+      <div class="kpi-sub">≈ ${fmtNum(cash / 10)} Cronus (${formatBourseShort(acc)})</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Valeur des Biens</div>
+      <div class="kpi-val">${fmtNum(assets)} cuivres</div>
+      <div class="kpi-sub">≈ ${fmtNum(assets / 10)} Cronus • ${(acc.items || []).length} entrées</div>
+    </div>
+    <div class="kpi gold">
+      <div class="kpi-label">Patrimoine Total</div>
+      <div class="kpi-val">${fmtNum(total)} cuivres</div>
+      <div class="kpi-sub">≈ ${fmtNum(total / 10)} Cronus</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Logements / Tenues / Dettes</div>
+      <div class="kpi-val">🏠 ${housesCount} • 👗 ${clothesCount}</div>
+      <div class="kpi-sub">Solde dettes/créances : ${debtsNet >= 0 ? "+" : ""}${fmtNum(debtsNet)} cuivres</div>
+    </div>
+  `;
+}
+
+function renderCoins() {
+  const acc = getCur();
+  const mainBox = $("mainCoins");
+  const rareBox = $("rareCoins");
+  mainBox.innerHTML = "";
+  rareBox.innerHTML = "";
+
+  CURRENCIES.forEach(c => {
+    const val = Number((acc.coins || {})[c.id]) || 0;
+    const card = document.createElement("div");
+    card.className = "coin-card" + (c.featured ? " featured" : "");
+    card.innerHTML = `
+      <div class="coin-head">
+        <span class="coin-name">${c.label}</span>
+        <span class="coin-rate">${c.desc}</span>
+      </div>
+      <div class="coin-ctrl">
+        <button class="small" data-d="-1">−</button>
+        <input type="number" step="1" value="${val}">
+        <button class="small" data-d="1">+</button>
+      </div>
+    `;
+    const inp = card.querySelector("input");
+    const updateVal = nv => {
+      acc.coins = acc.coins || {};
+      acc.coins[c.id] = Number(nv) || 0;
+      inp.value = acc.coins[c.id];
+      saveStore(true);
+      renderKPIs();
+      renderSidebar();
+      renderGlobalTable();
+    };
+    inp.oninput = () => updateVal(inp.value);
+    card.querySelectorAll("button").forEach(b => {
+      b.onclick = () => updateVal((Number(acc.coins[c.id]) || 0) + Number(b.dataset.d));
+    });
+
+    (c.group === "main" ? mainBox : rareBox).append(card);
+  });
+
+  if (document.activeElement !== $("moneyNotes")) {
+    $("moneyNotes").value = acc.moneyNotes || "";
+  }
+}
+
+function renderTransactions() {
+  const acc = getCur();
+  const ul = $("txList");
+  ul.innerHTML = "";
+  const list = acc.transactions || [];
+  if (!list.length) {
+    ul.innerHTML = `<li style="color:var(--muted);font-style:italic;font-size:0.86rem">Aucune transaction enregistrée.</li>`;
+    return;
+  }
+  list.forEach((t, idx) => {
+    const c = CURR_MAP[t.curr] || CURR_MAP.cuivre;
+    const li = document.createElement("li");
+    li.className = "tx-item " + (t.type === "in" ? "in" : "out");
+    li.innerHTML = `
+      <div style="min-width:0;flex:1">
+        <div><strong>${escapeHtml(t.note || (t.type === "in" ? "Gain" : "Dépense"))}</strong></div>
+        <div style="font-size:0.75rem;color:var(--muted)">${t.date ? escapeHtml(t.date) + " • " : ""}≈ ${fmtNum(t.amt * c.rate)} cuivres</div>
+      </div>
+      <span class="tx-amount">${t.type === "in" ? "+" : "−"} ${fmtNum(t.amt)} ${c.label}</span>
+      <button class="small danger" title="Supprimer cette ligne">✕</button>
+    `;
+    li.querySelector("button").onclick = () => {
+      acc.transactions.splice(idx, 1);
+      saveStore(false);
+      renderTransactions();
+    };
+    ul.append(li);
+  });
+}
+
+function renderTransferTargets() {
+  const cur = getCur();
+  const others = STORE.accounts.filter(a => a.id !== cur.id);
+  const sel = $("txTarget");
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = "";
+  if (!others.length) {
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = "(Aucun autre perso)";
+    sel.append(o);
+  } else {
+    others.forEach(a => {
+      const o = document.createElement("option");
+      o.value = a.id; o.textContent = a.name;
+      sel.append(o);
+    });
+    if (prev && others.some(a => a.id === prev)) sel.value = prev;
+  }
+  $("txTargetWrap").style.display = $("txType").value === "transfer" ? "" : "none";
+}
+
+function updateItSubcatVisibility() {
+  const show = isClothingCat($("itCat").value);
+  $("itSubcatWrap").style.display = show ? "" : "none";
+}
+
+function renderCategories() {
+  const sel = $("itCat");
+  const prev = sel.value;
+  sel.innerHTML = "";
+  STORE.categories.forEach(cat => {
+    const o = document.createElement("option");
+    o.value = cat; o.textContent = cat;
+    sel.append(o);
+  });
+  if (prev && STORE.categories.includes(prev)) sel.value = prev;
+
+  const subSel = $("itSubcat");
+  const prevSub = subSel.value;
+  subSel.innerHTML = "";
+  (STORE.clothingSubcats || DEFAULT_CLOTHING_SUBCATS).forEach(sc => {
+    const o = document.createElement("option");
+    o.value = sc; o.textContent = sc;
+    subSel.append(o);
+  });
+  if (prevSub && (STORE.clothingSubcats || []).includes(prevSub)) subSel.value = prevSub;
+  updateItSubcatVisibility();
+
+  const bar = $("catFilterBar");
+  bar.innerHTML = "";
+  const acc = getCur();
+  const makeChip = (val, label) => {
+    const sp = document.createElement("span");
+    sp.className = "cat-chip" + (activeCatFilter === val ? " active" : "");
+    sp.textContent = label;
+    sp.onclick = () => {
+      activeCatFilter = val;
+      if (!isClothingCat(val)) activeSubcatFilter = "ALL";
+      renderCategories();
+      renderItems();
+    };
+    bar.append(sp);
+  };
+  makeChip("ALL", `Tout (${(acc.items || []).length})`);
+  STORE.categories.forEach(cat => {
+    const cnt = (acc.items || []).filter(i => i.cat === cat).length;
+    makeChip(cat, `${cat} (${cnt})`);
+  });
+
+  // Sous-catégories de vêtements affichées dès qu'on filtre sur Vêtements & Tenues
+  const subBar = $("subcatFilterBar");
+  if (isClothingCat(activeCatFilter)) {
+    const clothingItems = (acc.items || []).filter(i => i.cat === activeCatFilter);
+    subBar.style.display = "flex";
+    subBar.innerHTML = "";
+    const makeSubChip = (val, label) => {
+      const sp = document.createElement("span");
+      sp.className = "subcat-chip" + (activeSubcatFilter === val ? " active" : "");
+      sp.textContent = label;
+      sp.onclick = () => { activeSubcatFilter = val; renderCategories(); renderItems(); };
+      subBar.append(sp);
+    };
+    makeSubChip("ALL", `Tous les vêtements (${clothingItems.length})`);
+    (STORE.clothingSubcats || DEFAULT_CLOTHING_SUBCATS).forEach(sc => {
+      const cnt = clothingItems.filter(i => inferClothingSubcat(i) === sc).length;
+      if (cnt > 0 || activeSubcatFilter === sc) {
+        makeSubChip(sc, `${sc} (${cnt})`);
+      }
+    });
+  } else {
+    subBar.style.display = "none";
+  }
+}
+
+function openTransferModal(it) {
+  const cur = getCur();
+  const others = STORE.accounts.filter(a => a.id !== cur.id);
+  if (!others.length) {
+    alert("Crée d'abord au moins un autre personnage pour transférer ce bien.");
+    return;
+  }
+  pendingTransferItemId = it.id;
+  $("trItemLabel").textContent = `${it.name}${it.qty > 1 ? ` (×${it.qty} disponibles)` : ""}`;
+  const sel = $("trTarget");
+  sel.innerHTML = "";
+  others.forEach(a => {
+    const o = document.createElement("option");
+    o.value = a.id; o.textContent = a.name;
+    sel.append(o);
+  });
+  const qtyInp = $("trQty");
+  qtyInp.max = Number(it.qty) || 1;
+  qtyInp.value = Number(it.qty) || 1;
+  $("trLoc").value = "";
+  $("trNote").value = "";
+  $("transferModal").classList.add("open");
+}
+
+function renderItems() {
+  const acc = getCur();
+  const q = ($("searchItem").value || "").toLowerCase().trim();
+  const box = $("itemsList");
+  box.innerHTML = "";
+
+  const filtered = (acc.items || []).filter(it => {
+    if (activeCatFilter !== "ALL" && it.cat !== activeCatFilter) return false;
+    if (isClothingCat(activeCatFilter) && activeSubcatFilter !== "ALL") {
+      if (inferClothingSubcat(it) !== activeSubcatFilter) return false;
+    }
+    if (q) {
+      const sc = inferClothingSubcat(it);
+      const hay = `${it.name} ${it.cat} ${sc} ${it.loc} ${it.state} ${it.notes}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const filteredVal = filtered.reduce((s, it) => s + (Number(it.val) || 0) * (Number(it.qty) || 1) * ((CURR_MAP[it.curr] || CURR_MAP.cuivre).rate), 0);
+  $("itemsTotalBadge").textContent = `${filtered.length} bien(s) • ${fmtNum(filteredVal)} cuivres`;
+
+  if (!filtered.length) {
+    box.innerHTML = `<div style="color:var(--muted);font-style:italic;font-size:0.88rem">Aucun bien dans cette catégorie.</div>`;
+    return;
+  }
+
+  filtered.forEach(it => {
+    const c = CURR_MAP[it.curr] || CURR_MAP.cuivre;
+    const totCuivre = (Number(it.val) || 0) * (Number(it.qty) || 1) * c.rate;
+    const subcat = inferClothingSubcat(it);
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-title">${escapeHtml(it.name)} ${it.qty > 1 ? `<span style="color:var(--accent)">×${it.qty}</span>` : ""}</div>
+          <div class="item-badges" style="margin-top:4px">
+            <span class="badge">${escapeHtml(it.cat)}</span>
+            ${subcat ? `<span class="badge sub">${escapeHtml(subcat)}</span>` : ""}
+            ${it.loc ? `<span class="badge">📍 ${escapeHtml(it.loc)}</span>` : ""}
+            ${it.state ? `<span class="badge ok">${escapeHtml(it.state)}</span>` : ""}
+            ${totCuivre > 0 ? `<span class="badge gold">≈ ${fmtNum(totCuivre)} cuivres (${fmtNum(it.val)} ${c.label}/u)</span>` : ""}
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="small" data-act="minus" title="Quantité -1">−1</button>
+          <button class="small" data-act="plus" title="Quantité +1">+1</button>
+          <button class="small accent" data-act="transfer" title="Transférer ce bien vers un autre personnage">🔁 Transférer</button>
+          <button class="small ok" data-act="sell" title="Vendre et encaisser dans la bourse">🏷️ Vendre</button>
+          <button class="small" data-act="edit" title="Modifier">✏️</button>
+          <button class="small danger" data-act="del" title="Supprimer">🗑️</button>
+        </div>
+      </div>
+      ${it.notes ? `<div class="item-notes">${escapeHtml(it.notes)}</div>` : ""}
+    `;
+
+    card.querySelector('[data-act="plus"]').onclick = () => {
+      it.qty = (Number(it.qty) || 1) + 1;
+      saveStore(false); renderAll();
+    };
+    card.querySelector('[data-act="minus"]').onclick = () => {
+      if ((Number(it.qty) || 1) > 1) {
+        it.qty -= 1;
+        saveStore(false); renderAll();
+      } else if (confirm(`Retirer « ${it.name} » de l'inventaire ?`)) {
+        acc.items = acc.items.filter(x => x.id !== it.id);
+        saveStore(false); renderAll();
+      }
+    };
+    card.querySelector('[data-act="transfer"]').onclick = () => openTransferModal(it);
+    card.querySelector('[data-act="sell"]').onclick = () => {
+      const defPrice = (Number(it.val) || 0);
+      const ans = prompt(`Prix de vente unitaire pour « ${it.name} » (en ${c.label}) :`, defPrice);
+      if (ans === null) return;
+      const price = Number(ans);
+      if (isNaN(price) || price < 0) return;
+      acc.coins = acc.coins || {};
+      acc.coins[c.id] = (Number(acc.coins[c.id]) || 0) + price;
+      acc.transactions = acc.transactions || [];
+      acc.transactions.unshift({
+        id: "tx_" + Date.now(),
+        type: "in",
+        amt: price,
+        curr: c.id,
+        date: "",
+        note: `Vente : ${it.name}`,
+        ts: Date.now()
+      });
+      if ((Number(it.qty) || 1) > 1) it.qty -= 1;
+      else acc.items = acc.items.filter(x => x.id !== it.id);
+      saveStore(true);
+      renderAll();
+    };
+    card.querySelector('[data-act="edit"]').onclick = () => {
+      $("itName").value = it.name || "";
+      $("itCat").value = it.cat || STORE.categories[0];
+      updateItSubcatVisibility();
+      if (isClothingCat(it.cat)) $("itSubcat").value = inferClothingSubcat(it);
+      $("itQty").value = it.qty || 1;
+      $("itVal").value = it.val || 0;
+      $("itCurr").value = it.curr || "cronus";
+      $("itLoc").value = it.loc || "";
+      $("itState").value = it.state || "";
+      $("itNotes").value = it.notes || "";
+      acc.items = acc.items.filter(x => x.id !== it.id);
+      saveStore(false);
+      renderAll();
+      $("itName").focus();
+    };
+    card.querySelector('[data-act="del"]').onclick = () => {
+      if (!confirm(`Supprimer « ${it.name} » ?`)) return;
+      acc.items = acc.items.filter(x => x.id !== it.id);
+      saveStore(false); renderAll();
+    };
+
+    box.append(card);
+  });
+}
+
+function renderObligations() {
+  const acc = getCur();
+  const box = $("obList");
+  box.innerHTML = "";
+  const list = acc.obligations || [];
+  if (!list.length) {
+    box.innerHTML = `<div style="color:var(--muted);font-style:italic;font-size:0.88rem">Aucune dette, créance ou revenu régulier enregistré.</div>`;
+    return;
+  }
+  const labels = {
+    debt: { tag: "🔴 Dette (Je dois)", cls: "danger" },
+    credit: { tag: "🟢 Créance (On me doit)", cls: "ok" },
+    income: { tag: "🪙 Revenu régulier", cls: "ok" },
+    expense: { tag: "🏠 Loyer / Charge", cls: "danger" }
+  };
+  list.forEach((o, idx) => {
+    const c = CURR_MAP[o.curr] || CURR_MAP.cuivre;
+    const meta = labels[o.type] || labels.debt;
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div class="item-top">
+        <div>
+          <div class="item-title">${escapeHtml(o.target)} — <span style="color:var(--accent)">${fmtNum(o.amt)} ${c.label}</span></div>
+          <div class="item-badges" style="margin-top:4px">
+            <span class="badge ${meta.cls}">${meta.tag}</span>
+            <span class="badge gold">≈ ${fmtNum(o.amt * c.rate)} cuivres</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="small ok" data-act="apply" title="Appliquer ce montant à la bourse">⚡ Appliquer</button>
+          <button class="small danger" data-act="del" title="Solder / Supprimer">✓ Solder</button>
+        </div>
+      </div>
+      ${o.note ? `<div class="item-notes">${escapeHtml(o.note)}</div>` : ""}
+    `;
+    card.querySelector('[data-act="apply"]').onclick = () => {
+      const isIn = o.type === "credit" || o.type === "income";
+      acc.coins = acc.coins || {};
+      acc.coins[c.id] = (Number(acc.coins[c.id]) || 0) + (isIn ? Number(o.amt) : -Number(o.amt));
+      acc.transactions = acc.transactions || [];
+      acc.transactions.unshift({
+        id: "tx_" + Date.now(),
+        type: isIn ? "in" : "out",
+        amt: Number(o.amt),
+        curr: c.id,
+        date: "",
+        note: `${meta.tag.slice(3)} : ${o.target}`,
+        ts: Date.now()
+      });
+      if ((o.type === "debt" || o.type === "credit") && confirm("Retirer cette dette/créance maintenant qu'elle est réglée ?")) {
+        acc.obligations.splice(idx, 1);
+      }
+      saveStore(true);
+      renderAll();
+    };
+    card.querySelector('[data-act="del"]').onclick = () => {
+      acc.obligations.splice(idx, 1);
+      saveStore(false);
+      renderAll();
+    };
+    box.append(card);
+  });
+}
+
+function renderGlobalTable() {
+  const tb = $("globalTable");
+  tb.innerHTML = `
+    <tr>
+      <th>Personnage</th>
+      <th>Liquide (Cuivres)</th>
+      <th>Biens (Cuivres)</th>
+      <th>Total</th>
+      <th>Bourse</th>
+    </tr>
+  `;
+  let grandCash = 0, grandAssets = 0;
+  STORE.accounts.forEach(a => {
+    const cash = calcCashCuivre(a);
+    const assets = calcItemsCuivre(a);
+    grandCash += cash;
+    grandAssets += assets;
+    const tr = document.createElement("tr");
+    tr.style.cursor = "pointer";
+    if (a.id === STORE.currentId) tr.style.background = "#163d47";
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(a.name)}</strong></td>
+      <td>${fmtNum(cash)} <span style="color:var(--muted)">(${fmtNum(cash/10)} Cr)</span></td>
+      <td>${fmtNum(assets)}</td>
+      <td style="color:var(--accent);font-weight:bold">${fmtNum(cash + assets)}</td>
+      <td style="font-size:0.78rem;color:var(--muted)">${escapeHtml(formatBourseShort(a))}</td>
+    `;
+    tr.onclick = () => { STORE.currentId = a.id; saveStore(false); renderAll(); };
+    tb.append(tr);
+  });
+  const trTot = document.createElement("tr");
+  trTot.innerHTML = `
+    <td><strong>TOTAL CUMULÉ</strong></td>
+    <td><strong>${fmtNum(grandCash)}</strong></td>
+    <td><strong>${fmtNum(grandAssets)}</strong></td>
+    <td style="color:var(--ok);font-weight:bold">${fmtNum(grandCash + grandAssets)}</td>
+    <td>≈ ${fmtNum((grandCash + grandAssets) / 10)} Cronus</td>
+  `;
+  tb.append(trTot);
+}
+
+function renderAll() {
+  renderSidebar();
+  renderKPIs();
+  renderTransferTargets();
+  renderCoins();
+  renderTransactions();
+  renderCategories();
+  renderItems();
+  renderContainerView();
+  renderWardrobe();
+  renderLootRecipients();
+  renderObligations();
+  renderGlobalTable();
+}
+
+// ---------- INVENTAIRE VISUEL PAR CONTENANT (#14) ----------
+let invViewMode = "cat";
+const CONTAINERS_DEF = [
+  { id: "self",   title: "🧍 Équipé sur soi",          defLoc: "Équipé sur soi",    match: l => l.includes("équipé") || l.includes("sur soi") || l.includes("porté") },
+  { id: "bag",    title: "🎒 Besace / Sac sur soi",     defLoc: "Besace",            match: l => l.includes("besace") || l.includes("sac") || l.includes("housse") },
+  { id: "room",   title: "🏠 Chambre / Maison / Armoire", defLoc: "Armoire / Chambre", match: l => l.includes("chambre") || l.includes("maison") || l.includes("armoire") || l.includes("zone") || l.includes("propriété") },
+  { id: "stash",  title: "🗝️ Coffre / Cachette",        defLoc: "Coffre / Cachette", match: l => l.includes("coffre") || l.includes("cache") },
+  { id: "other",  title: "📦 Autres lieux",             defLoc: "Autre lieu",        match: () => true }
+];
+
+function classifyContainer(loc) {
+  const low = String(loc || "").toLowerCase();
+  for (let i = 0; i < CONTAINERS_DEF.length - 1; i++) {
+    if (CONTAINERS_DEF[i].match(low)) return CONTAINERS_DEF[i].id;
+  }
+  return "other";
+}
+
+$("invModeCatBtn").onclick = () => {
+  invViewMode = "cat";
+  $("invModeCatBtn").classList.add("primary");
+  $("invModeContBtn").classList.remove("primary");
+  $("catViewControls").style.display = "";
+  $("containerView").style.display = "none";
+};
+$("invModeContBtn").onclick = () => {
+  invViewMode = "cont";
+  $("invModeContBtn").classList.add("primary");
+  $("invModeCatBtn").classList.remove("primary");
+  $("catViewControls").style.display = "none";
+  $("containerView").style.display = "flex";
+  renderContainerView();
+};
+
+function renderContainerView() {
+  const box = $("containerView");
+  if (!box || invViewMode !== "cont") return;
+  const acc = getCur();
+  const items = acc.items || [];
+  const buckets = Object.fromEntries(CONTAINERS_DEF.map(c => [c.id, []]));
+  items.forEach(it => buckets[classifyContainer(it.loc)].push(it));
+
+  // Calcul encombrement sur soi + besace (hors immobilier)
+  const carried = [...buckets.self, ...buckets.bag]
+    .filter(i => !(i.cat || "").includes("Maison"))
+    .reduce((s, i) => s + (Number(i.qty) || 1), 0);
+  const maxLoad = 15;
+  const pct = Math.min(100, Math.round((carried / maxLoad) * 100));
+  const loadStatus = carried > maxLoad ? "🔴 Encombré (ralenti)" : carried >= 10 ? "🟡 Chargé" : "🟢 Léger & mobile";
+  const barCol = carried > maxLoad ? "#ef4444" : carried >= 10 ? "#f5b85c" : "#22c55e";
+
+  box.innerHTML = `
+    <div style="background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;padding:10px 12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;margin-bottom:6px">
+        <strong>⚖️ Encombrement porté (Sur soi + Besace) : ${carried} objet(s)</strong>
+        <span style="font-weight:bold;color:${barCol}">${loadStatus}</span>
+      </div>
+      <div style="height:10px;background:var(--panel-dark);border:1px solid var(--border-soft);border-radius:999px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${barCol};transition:width .2s"></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--muted);margin-top:5px">Utile en cas de fouille : tout ce qui est dans 🧍 Équipé sur soi ou 🎒 Besace est directement sur ton personnage.</div>
+    </div>
+  `;
+
+  CONTAINERS_DEF.forEach(cDef => {
+    const arr = buckets[cDef.id];
+    const card = document.createElement("div");
+    card.className = "item-card";
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="color:var(--accent);font-size:0.94rem">${cDef.title}</strong>
+        <span class="badge">${arr.length} entrée(s)</span>
+      </div>
+    `;
+    if (!arr.length) {
+      const empty = document.createElement("div");
+      empty.style.cssText = "font-size:0.8rem;color:var(--muted);font-style:italic";
+      empty.textContent = "Rien stocké ici.";
+      card.append(empty);
+    } else {
+      arr.forEach(it => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;background:var(--bg);border:1px solid var(--border-soft);border-radius:8px";
+        const moveOpts = CONTAINERS_DEF.slice(0, 4)
+          .map(x => `<option value="${escapeHtml(x.defLoc)}" ${x.id === cDef.id ? "selected" : ""}>→ ${escapeHtml(x.defLoc)}</option>`)
+          .join("");
+        row.innerHTML = `
+          <div style="min-width:0;flex:1">
+            <strong>${escapeHtml(it.name)}</strong>${it.qty > 1 ? ` <span style="color:var(--accent)">×${it.qty}</span>` : ""}
+            <div style="font-size:0.74rem;color:var(--muted)">${escapeHtml(it.cat)}${it.loc ? " • " + escapeHtml(it.loc) : ""}</div>
+          </div>
+          <select style="width:auto;min-width:150px;padding:4px 7px;font-size:0.78rem" aria-label="Déplacer cet objet">${moveOpts}</select>
+        `;
+        row.querySelector("select").onchange = e => {
+          it.loc = e.target.value;
+          saveStore(false);
+          renderAll();
+        };
+        card.append(row);
+      });
+    }
+    box.append(card);
+  });
+}
+
+// ---------- PARTAGE DE BUTIN AUTOMATIQUE (#16) ----------
+function renderLootRecipients() {
+  const box = $("lootRecipients");
+  if (!box) return;
+  const prevChecked = new Set([...box.querySelectorAll("input:checked")].map(x => x.value));
+  const hadAny = box.children.length > 0;
+  box.innerHTML = "";
+  STORE.accounts.forEach(a => {
+    const lbl = document.createElement("label");
+    lbl.className = "badge";
+    lbl.style.cssText = "cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:5px 10px";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.value = a.id;
+    cb.checked = hadAny ? prevChecked.has(a.id) : true;
+    cb.style.cssText = "width:auto;min-height:auto";
+    cb.onchange = updateLootPreview;
+    lbl.append(cb, document.createTextNode(a.name));
+    box.append(lbl);
+  });
+  updateLootPreview();
+}
+
+function updateLootPreview() {
+  const cr = Math.max(0, Math.floor(Number($("lootCronus").value) || 0));
+  const cu = Math.max(0, Math.floor(Number($("lootCuivre").value) || 0));
+  const br = Math.max(0, Math.floor(Number($("lootBronze").value) || 0));
+  const totalBr = cr * 1000 + cu * 100 + br;
+  const ids = [...$("lootRecipients").querySelectorAll("input:checked")].map(x => x.value);
+  if (totalBr <= 0 || !ids.length) {
+    $("lootPreview").textContent = "Entre un montant et coche au moins un personnage.";
+    return;
+  }
+  const shareBr = Math.floor(totalBr / ids.length);
+  const remBr = totalBr % ids.length;
+  const sCr = Math.floor(shareBr / 1000);
+  const sCu = Math.floor((shareBr % 1000) / 100);
+  const sBr = shareBr % 100;
+  $("lootPreview").innerHTML = `
+    <strong>Part par personnage (÷ ${ids.length}) :</strong>
+    <span style="color:var(--ok);font-weight:bold">${sCr} Cronus, ${sCu} cuivre(s), ${sBr} bronze(s)</span>
+    ${remBr > 0 ? `<br><span style="font-size:0.76rem;color:var(--accent)">Reste indivisible : ${remBr} bronze(s) (attribué au premier coché).</span>` : ""}
+  `;
+}
+
+["lootCronus", "lootCuivre", "lootBronze"].forEach(id => $(id).oninput = updateLootPreview);
+
+$("lootDistBtn").onclick = () => {
+  const cr = Math.max(0, Math.floor(Number($("lootCronus").value) || 0));
+  const cu = Math.max(0, Math.floor(Number($("lootCuivre").value) || 0));
+  const br = Math.max(0, Math.floor(Number($("lootBronze").value) || 0));
+  const totalBr = cr * 1000 + cu * 100 + br;
+  const ids = [...$("lootRecipients").querySelectorAll("input:checked")].map(x => x.value);
+  if (totalBr <= 0) { alert("Entre un montant de butin à partager."); return; }
+  if (!ids.length) { alert("Coche au moins un personnage."); return; }
+
+  const shareBr = Math.floor(totalBr / ids.length);
+  const remBr = totalBr % ids.length;
+  const note = $("lootNote").value.trim() || "Partage de butin de groupe";
+  const now = Date.now();
+
+  ids.forEach((accId, idx) => {
+    const acc = STORE.accounts.find(a => a.id === accId);
+    if (!acc) return;
+    const gotBr = shareBr + (idx === 0 ? remBr : 0);
+    const gCr = Math.floor(gotBr / 1000);
+    const gCu = Math.floor((gotBr % 1000) / 100);
+    const gBr = gotBr % 100;
+    acc.coins = acc.coins || {};
+    acc.coins.cronus = (Number(acc.coins.cronus) || 0) + gCr;
+    acc.coins.cuivre = (Number(acc.coins.cuivre) || 0) + gCu;
+    acc.coins.bronze = (Number(acc.coins.bronze) || 0) + gBr;
+    acc.transactions = acc.transactions || [];
+    acc.transactions.unshift({
+      id: `tx_loot_${now}_${idx}`,
+      type: "in",
+      amt: Math.round((gotBr / 100) * 100) / 100,
+      curr: "cuivre",
+      date: "",
+      note: `⚖️ ${note} (${gCr} Cr, ${gCu} c, ${gBr} br)`,
+      ts: now
+    });
+    syncBourseToPersonnages(acc);
+  });
+
+  $("lootCronus").value = "0"; $("lootCuivre").value = "0"; $("lootBronze").value = "0"; $("lootNote").value = "";
+  if (window.NevarisAudio) window.NevarisAudio.playCoin();
+  saveStore(true);
+  renderAll();
+};
+
+// ---------- GARDE-ROBE : TENUES ENREGISTRÉES ----------
+function renderWardrobe() {
+  const acc = getCur();
+  const listEl = $("outfitsList");
+  const checksEl = $("outfitItemChecks");
+  if (!listEl || !checksEl) return;
+
+  const outfits = acc.outfits || [];
+  const wearable = (acc.items || []).filter(i =>
+    isClothingCat(i.cat) || (i.cat || "").includes("Armes") || (i.cat || "").includes("Valeur")
+  );
+
+  // Liste des tenues sauvegardées
+  listEl.innerHTML = "";
+  if (!outfits.length) {
+    listEl.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);font-style:italic">Aucune tenue enregistrée. Coche tes vêtements ci-dessous pour en créer une !</div>`;
+  } else {
+    outfits.forEach((of, idx) => {
+      const linked = (of.itemIds || []).map(id => (acc.items || []).find(x => x.id === id)).filter(Boolean);
+      const allEquipped = linked.length > 0 && linked.every(it => (it.loc || "").toLowerCase().includes("équipé"));
+      const div = document.createElement("div");
+      div.className = "item-card";
+      div.innerHTML = `
+        <div class="item-top">
+          <div>
+            <div class="item-title">👗 ${escapeHtml(of.name)} ${allEquipped ? '<span class="badge ok">✓ Portée</span>' : ""}</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:3px">${linked.length ? linked.map(x => escapeHtml(x.name)).join(" • ") : "Aucun vêtement lié"}</div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="small ok" data-wear="${idx}">✨ Équiper</button>
+            <button type="button" class="small danger" data-delof="${idx}">🗑️</button>
+          </div>
+        </div>
+      `;
+      div.querySelector(`[data-wear="${idx}"]`).onclick = () => {
+        const ids = new Set(of.itemIds || []);
+        (acc.items || []).forEach(it => {
+          if (ids.has(it.id)) {
+            it.loc = "Équipé sur soi";
+          } else if (isClothingCat(it.cat) && (it.loc || "").toLowerCase().includes("équipé")) {
+            it.loc = "Armoire / Chambre";
+          }
+        });
+        saveStore(false);
+        renderAll();
+      };
+      div.querySelector(`[data-delof="${idx}"]`).onclick = () => {
+        acc.outfits.splice(idx, 1);
+        saveStore(false);
+        renderWardrobe();
+      };
+      listEl.append(div);
+    });
+  }
+
+  // Cases à cocher pour créer une tenue
+  const checkedPrev = new Set([...checksEl.querySelectorAll("input:checked")].map(x => x.value));
+  checksEl.innerHTML = "";
+  if (!wearable.length) {
+    checksEl.innerHTML = `<span style="font-size:0.8rem;color:var(--muted)">Ajoute d'abord des vêtements dans l'inventaire.</span>`;
+  } else {
+    wearable.forEach(it => {
+      const lbl = document.createElement("label");
+      lbl.className = "badge";
+      lbl.style.cssText = "cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 9px";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = it.id;
+      cb.checked = checkedPrev.has(it.id);
+      cb.style.width = "auto";
+      cb.style.minHeight = "auto";
+      lbl.append(cb, document.createTextNode(it.name));
+      checksEl.append(lbl);
+    });
+  }
+}
+
+$("saveOutfitBtn").onclick = () => {
+  const name = $("newOutfitName").value.trim();
+  const ids = [...$("outfitItemChecks").querySelectorAll("input:checked")].map(x => x.value);
+  if (!name) { alert("Donne un nom à la tenue (ex : Tenue de voyage)."); return; }
+  if (!ids.length) { alert("Coche au moins un vêtement ou équipement."); return; }
+  const acc = getCur();
+  acc.outfits = acc.outfits || [];
+  acc.outfits.push({ id: "of_" + Date.now(), name, itemIds: ids });
+  $("newOutfitName").value = "";
+  $("outfitItemChecks").querySelectorAll("input:checked").forEach(x => x.checked = false);
+  saveStore(false);
+  renderWardrobe();
+};
+
+// ---------- BOUTIQUE & MARCHANDAGE RAPIDE ----------
+let shopPct = 0;
+function updateShopPreview() {
+  const rawPrice = Number($("shopPrice").value) || 0;
+  const qty = Math.max(1, Number($("shopQty").value) || 1);
+  const curr = CURR_MAP[$("shopCurr").value] || CURR_MAP.cronus;
+  const finalUnit = Math.max(0, Math.round(rawPrice * (1 + shopPct / 100) * 100) / 100);
+  const totalUnitCurr = Math.round(finalUnit * qty * 100) / 100;
+  const totalCuivre = Math.round(totalUnitCurr * curr.rate * 100) / 100;
+
+  if (rawPrice <= 0) {
+    $("shopPreview").textContent = "Entre un prix pour voir l'équivalent névarisien.";
+    return;
+  }
+  let ref = "";
+  if (totalCuivre < 15) ref = "≈ un repas simple / menu quotidien";
+  else if (totalCuivre < 500) ref = `≈ ${Math.max(1, Math.round((totalCuivre / 475) * 30))} jour(s) de salaire d'un paysan`;
+  else if (totalCuivre < 5000) ref = `≈ ${(totalCuivre / 600).toFixed(1)} mois de salaire d'un garde`;
+  else ref = `≈ ${(totalCuivre / 10000).toFixed(1)}× le revenu mensuel d'un petit noble`;
+
+  const pctLbl = shopPct === 0 ? "prix fixe" : `${shopPct > 0 ? "+" : ""}${shopPct}%`;
+  $("shopPreview").innerHTML = `
+    <strong>Total négocié (${pctLbl}) : ${fmtNum(totalUnitCurr)} ${curr.label}</strong>
+    <span style="color:var(--accent)"> (≈ ${fmtNum(totalCuivre)} cuivres)</span><br>
+    <span>📊 Repère Névaris : ${ref}</span>
+  `;
+}
+
+$("shopPctRow").querySelectorAll("button[data-pct]").forEach(b => {
+  b.onclick = () => {
+    shopPct = Number(b.dataset.pct) || 0;
+    $("shopPctRow").querySelectorAll("button[data-pct]").forEach(x => x.classList.toggle("accent", x === b));
+    updateShopPreview();
+  };
+});
+["shopPrice", "shopQty", "shopCurr"].forEach(id => $(id).oninput = updateShopPreview);
+
+$("shopBuyBtn").onclick = () => {
+  const name = $("shopName").value.trim();
+  const rawPrice = Number($("shopPrice").value) || 0;
+  const qty = Math.max(1, Math.floor(Number($("shopQty").value)) || 1);
+  const currId = $("shopCurr").value || "cronus";
+  const curr = CURR_MAP[currId] || CURR_MAP.cronus;
+  const cat = $("shopCat").value || DEFAULT_CATS[0];
+  if (!name) { alert("Indique le nom de l'article à acheter."); return; }
+  if (rawPrice <= 0) { alert("Indique un prix valide."); return; }
+
+  const finalUnit = Math.max(0, Math.round(rawPrice * (1 + shopPct / 100) * 100) / 100);
+  const totalCostCuivre = finalUnit * qty * curr.rate;
+  const acc = getCur();
+  const totalCash = calcCashCuivre(acc);
+
+  if (totalCash < totalCostCuivre && !confirm(`Coût (${fmtNum(totalCostCuivre)} cuivres) supérieur à ta bourse (${fmtNum(totalCash)} cuivres). Acheter quand même ?`)) {
+    return;
+  }
+
+  // Déduire proprement (sur la devise si suffisant, sinon appoint Cronus/Cuivre/Bronze)
+  acc.coins = acc.coins || {};
+  const needExact = finalUnit * qty;
+  if ((Number(acc.coins[currId]) || 0) >= needExact && Number.isInteger(needExact)) {
+    acc.coins[currId] = (Number(acc.coins[currId]) || 0) - needExact;
+  } else {
+    const remainingBronze = Math.round((totalCash - totalCostCuivre) * 100);
+    if (remainingBronze >= 0) {
+      const cronus = Math.floor(remainingBronze / 1000);
+      const r1 = remainingBronze % 1000;
+      acc.coins = { cronus, cuivre: Math.floor(r1 / 100), bronze: r1 % 100 };
+    } else {
+      acc.coins[currId] = (Number(acc.coins[currId]) || 0) - needExact;
+    }
+  }
+
+  acc.items = acc.items || [];
+  acc.items.unshift({
+    id: "it_" + Date.now(),
+    name,
+    cat,
+    subcat: isClothingCat(cat) ? DEFAULT_CLOTHING_SUBCATS[0] : "",
+    qty,
+    val: finalUnit,
+    curr: currId,
+    loc: "Besace",
+    state: "Neuf",
+    notes: shopPct !== 0 ? `Acheté après marchandage (${shopPct > 0 ? "+" : ""}${shopPct}%)` : "Acheté en boutique"
+  });
+  acc.transactions = acc.transactions || [];
+  acc.transactions.unshift({
+    id: "tx_shop_" + Date.now(),
+    type: "out",
+    amt: Math.round(needExact * 100) / 100,
+    curr: currId,
+    date: "",
+    note: `Achat : ${name}${qty > 1 ? " ×" + qty : ""}${shopPct !== 0 ? ` (${shopPct > 0 ? "+" : ""}${shopPct}%)` : ""}`,
+    ts: Date.now()
+  });
+
+  $("shopName").value = "";
+  $("shopPrice").value = "";
+  $("shopQty").value = "1";
+  updateShopPreview();
+  if (window.NevarisAudio) window.NevarisAudio.playCoin();
+  saveStore(true);
+  renderAll();
+};
+
+// ---------- INITIALISATION DES SELECTS DE DEVISES ----------
+function initCurrencySelects() {
+  ["txCurr", "convFrom", "convTo", "shopCurr"].forEach(id => {
+    const sel = $(id);
+    if (!sel) return;
+    sel.innerHTML = "";
+    CURRENCIES.forEach(c => {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = `${c.label} (${c.desc})`;
+      sel.append(o);
+    });
+  });
+  $("txCurr").value = "cronus";
+  $("shopCurr").value = "cronus";
+  $("convFrom").value = "cronus";
+  $("convTo").value = "cuivre";
+  const sc = $("shopCat");
+  if (sc) {
+    sc.innerHTML = "";
+    DEFAULT_CATS.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; sc.append(o); });
+  }
+  updateConverter();
+}
+
+function updateConverter() {
+  const amt = Number($("convAmt").value) || 0;
+  const from = CURR_MAP[$("convFrom").value];
+  const to = CURR_MAP[$("convTo").value];
+  if (!from || !to) return;
+  const res = (amt * from.rate) / to.rate;
+  $("convResult").textContent = `${fmtNum(amt)} ${from.label} = ${fmtNum(res)} ${to.label} (soit ${fmtNum(amt * from.rate)} écus de cuivre)`;
+}
+
+["convAmt", "convFrom", "convTo"].forEach(id => $(id).oninput = updateConverter);
+
+// ---------- ÉVÉNEMENTS ----------
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+$("searchAcc").oninput = renderSidebar;
+$("searchItem").oninput = renderItems;
+
+$("moneyNotes").oninput = e => {
+  getCur().moneyNotes = e.target.value;
+  saveStore(false);
+};
+
+$("txType").onchange = renderTransferTargets;
+$("itCat").onchange = updateItSubcatVisibility;
+
+// Modale transfert de bien
+$("trCancelBtn").onclick = () => {
+  pendingTransferItemId = null;
+  $("transferModal").classList.remove("open");
+};
+$("transferModal").onclick = e => {
+  if (e.target === $("transferModal")) {
+    pendingTransferItemId = null;
+    $("transferModal").classList.remove("open");
+  }
+};
+$("trConfirmBtn").onclick = () => {
+  const fromAcc = getCur();
+  const it = (fromAcc.items || []).find(x => x.id === pendingTransferItemId);
+  const toAcc = STORE.accounts.find(a => a.id === $("trTarget").value);
+  if (!it || !toAcc || toAcc.id === fromAcc.id) {
+    $("transferModal").classList.remove("open");
+    return;
+  }
+  const avail = Number(it.qty) || 1;
+  const qty = Math.min(avail, Math.max(1, Math.floor(Number($("trQty").value) || 1)));
+  const newLoc = $("trLoc").value.trim();
+  const note = $("trNote").value.trim();
+
+  const moved = deepClone(it);
+  moved.qty = qty;
+  if (qty < avail) {
+    moved.id = "it_tr_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    it.qty = avail - qty;
+  } else {
+    fromAcc.items = fromAcc.items.filter(x => x.id !== it.id);
+  }
+  if (newLoc) moved.loc = newLoc;
+  const transferInfo = note
+    ? `Transféré depuis ${fromAcc.name} : ${note}`
+    : `Transféré depuis ${fromAcc.name}`;
+  moved.notes = moved.notes ? `${moved.notes}\n• ${transferInfo}` : transferInfo;
+
+  toAcc.items = toAcc.items || [];
+  toAcc.items.unshift(moved);
+
+  pendingTransferItemId = null;
+  $("transferModal").classList.remove("open");
+  saveStore(false);
+  renderAll();
+};
+
+// Validation transaction rapide (dépense, gain ou transfert vers un autre personnage)
+$("txSubmitBtn").onclick = () => {
+  const type = $("txType").value;
+  const amt = Number($("txAmt").value);
+  const curr = $("txCurr").value;
+  const date = $("txDate").value.trim();
+  const note = $("txNote").value.trim();
+  if (!amt || amt <= 0) { alert("Entre un montant positif."); return; }
+
+  const acc = getCur();
+  acc.coins = acc.coins || {};
+  const curBal = Number(acc.coins[curr]) || 0;
+
+  let targetAcc = null;
+  if (type === "transfer") {
+    targetAcc = STORE.accounts.find(a => a.id === $("txTarget").value);
+    if (!targetAcc || targetAcc.id === acc.id) {
+      alert("Choisis un personnage destinataire valide.");
+      return;
+    }
+  }
+
+  if (type === "in") {
+    acc.coins[curr] = curBal + amt;
+  } else {
+    if (curBal >= amt) {
+      acc.coins[curr] = curBal - amt;
+    } else {
+      // Si pas assez dans cette devise exacte, on propose de déduire en convertissant via Cronus/Cuivre/Bronze
+      const costCuivre = amt * CURR_MAP[curr].rate;
+      const totalCash = calcCashCuivre(acc);
+      if (totalCash >= costCuivre && confirm(`Tu n'as que ${curBal} ${CURR_MAP[curr].label}, mais ${fmtNum(totalCash)} cuivres au total. Faire la monnaie automatiquement sur Cronus / Cuivre / Bronze ?`)) {
+        const remaining = Math.round((totalCash - costCuivre) * 100); // en bronzes
+        const cronus = Math.floor(remaining / 1000);
+        const rem1 = remaining % 1000;
+        const cuivres = Math.floor(rem1 / 100);
+        const bronzes = rem1 % 100;
+        acc.coins = { cronus, cuivre: cuivres, bronze: bronzes };
+      } else {
+        acc.coins[curr] = curBal - amt;
+      }
+    }
+  }
+
+  acc.transactions = acc.transactions || [];
+  if (type === "transfer" && targetAcc) {
+    targetAcc.coins = targetAcc.coins || {};
+    targetAcc.coins[curr] = (Number(targetAcc.coins[curr]) || 0) + amt;
+
+    const now = Date.now();
+    acc.transactions.unshift({
+      id: "tx_tr_out_" + now,
+      type: "out",
+      amt,
+      curr,
+      date,
+      note: `Transfert vers ${targetAcc.name}${note ? " — " + note : ""}`,
+      ts: now
+    });
+    targetAcc.transactions = targetAcc.transactions || [];
+    targetAcc.transactions.unshift({
+      id: "tx_tr_in_" + now,
+      type: "in",
+      amt,
+      curr,
+      date,
+      note: `Reçu de ${acc.name}${note ? " — " + note : ""}`,
+      ts: now
+    });
+    syncBourseToPersonnages(targetAcc);
+  } else {
+    acc.transactions.unshift({
+      id: "tx_" + Date.now(),
+      type, amt, curr, date, note, ts: Date.now()
+    });
+  }
+
+  $("txAmt").value = "";
+  $("txNote").value = "";
+  if (window.NevarisAudio) window.NevarisAudio.playCoin();
+  saveStore(true);
+  renderAll();
+};
+
+// Faire l'appoint sur Bronze / Cuivre / Cronus
+$("normalizeBtn").onclick = () => {
+  const acc = getCur();
+  const c = acc.coins || {};
+  let totalBronzes = Math.round(((Number(c.cronus) || 0) * 1000) + ((Number(c.cuivre) || 0) * 100) + (Number(c.bronze) || 0));
+  if (totalBronzes < 0) return;
+  c.cronus = Math.floor(totalBronzes / 1000);
+  totalBronzes %= 1000;
+  c.cuivre = Math.floor(totalBronzes / 100);
+  c.bronze = totalBronzes % 100;
+  saveStore(true);
+  renderAll();
+};
+
+$("clearTxBtn").onclick = () => {
+  const acc = getCur();
+  if (!(acc.transactions || []).length) return;
+  if (!confirm("Effacer tout le journal de caisse de ce personnage ?")) return;
+  acc.transactions = [];
+  saveStore(false);
+  renderTransactions();
+};
+
+// Ajouter un bien
+$("addItemBtn").onclick = () => {
+  const name = $("itName").value.trim();
+  if (!name) { alert("Donne un nom au bien."); return; }
+  const acc = getCur();
+  const cat = $("itCat").value;
+  acc.items = acc.items || [];
+  const item = {
+    id: "it_" + Date.now(),
+    name,
+    cat,
+    qty: Math.max(1, Number($("itQty").value) || 1),
+    val: Math.max(0, Number($("itVal").value) || 0),
+    curr: $("itCurr").value,
+    loc: $("itLoc").value.trim(),
+    state: $("itState").value.trim(),
+    notes: $("itNotes").value.trim()
+  };
+  if (isClothingCat(cat)) item.subcat = $("itSubcat").value;
+  acc.items.unshift(item);
+  $("itName").value = "";
+  $("itQty").value = 1;
+  $("itVal").value = "";
+  $("itState").value = "";
+  $("itNotes").value = "";
+  saveStore(false);
+  renderAll();
+};
+
+// Ajouter une catégorie personnalisée
+$("addCatBtn").onclick = () => {
+  const cat = $("newCatInput").value.trim();
+  if (!cat) return;
+  if (!STORE.categories.includes(cat)) {
+    STORE.categories.push(cat);
+    saveStore(false);
+    renderCategories();
+  }
+  $("newCatInput").value = "";
+};
+
+// Ajouter une sous-catégorie de vêtement personnalisée
+$("addSubcatBtn").onclick = () => {
+  const sc = $("newCatInput").value.trim();
+  if (!sc) return;
+  STORE.clothingSubcats = STORE.clothingSubcats || [...DEFAULT_CLOTHING_SUBCATS];
+  if (!STORE.clothingSubcats.includes(sc)) {
+    STORE.clothingSubcats.push(sc);
+    saveStore(false);
+    renderCategories();
+  }
+  $("newCatInput").value = "";
+};
+
+// Ajouter une dette / revenu
+$("addObBtn").onclick = () => {
+  const target = $("obTarget").value.trim();
+  const amt = Number($("obAmt").value);
+  if (!target || !amt || amt <= 0) { alert("Renseigne la personne/source et le montant."); return; }
+  const acc = getCur();
+  acc.obligations = acc.obligations || [];
+  acc.obligations.unshift({
+    id: "ob_" + Date.now(),
+    type: $("obType").value,
+    target,
+    amt,
+    curr: $("obCurr").value,
+    note: $("obNote").value.trim()
+  });
+  $("obTarget").value = "";
+  $("obAmt").value = "";
+  $("obNote").value = "";
+  saveStore(false);
+  renderAll();
+};
+
+// Gestion des comptes personnages
+$("newAccBtn").onclick = () => {
+  const n = (prompt("Nom du personnage :") || "").trim();
+  if (!n) return;
+  const acc = emptyAccount(n);
+  STORE.accounts.unshift(acc);
+  STORE.currentId = acc.id;
+  saveStore(false);
+  renderAll();
+};
+
+$("renAccBtn").onclick = () => {
+  const acc = getCur();
+  const n = (prompt("Nouveau nom du compte :", acc.name) || "").trim();
+  if (!n) return;
+  acc.name = n;
+  saveStore(false);
+  renderAll();
+};
+
+$("delAccBtn").onclick = () => {
+  if (STORE.accounts.length <= 1) { alert("Tu dois garder au moins un compte."); return; }
+  const acc = getCur();
+  if (!confirm(`Supprimer le compte et tous les biens de « ${acc.name} » ?`)) return;
+  STORE.accounts = STORE.accounts.filter(a => a.id !== acc.id);
+  STORE.currentId = STORE.accounts[0].id;
+  saveStore(false);
+  renderAll();
+};
+
+$("pullCharsBtn").onclick = () => pullFromOtherPages(true);
+
+// Copier bilan Markdown
+$("copyMdBtn").onclick = () => {
+  const acc = getCur();
+  const cash = calcCashCuivre(acc);
+  const assets = calcItemsCuivre(acc);
+  let md = `# Bilan Financier & Biens — ${acc.name}\n\n`;
+  md += `- **Argent liquide** : ${formatBourseShort(acc)} (**${fmtNum(cash)} écus de cuivre** ≈ ${fmtNum(cash / 10)} Cronus)\n`;
+  md += `- **Valeur estimée des biens** : ${fmtNum(assets)} écus de cuivre\n`;
+  md += `- **Patrimoine total** : **${fmtNum(cash + assets)} écus de cuivre** (${getStandingLabel(cash + assets)})\n`;
+  if (acc.moneyNotes) md += `\n### Répartition de l'argent\n${acc.moneyNotes}\n`;
+
+  STORE.categories.forEach(cat => {
+    const its = (acc.items || []).filter(i => i.cat === cat);
+    if (!its.length) return;
+    md += `\n### ${cat}\n`;
+    its.forEach(i => {
+      const c = CURR_MAP[i.curr] || CURR_MAP.cuivre;
+      const sc = inferClothingSubcat(i);
+      md += `- ${sc ? `[${sc}] ` : ""}**${i.name}**${i.qty > 1 ? ` (×${i.qty})` : ""}`;
+      if (i.val > 0) md += ` — ~${fmtNum(i.val * i.qty)} ${c.label}`;
+      if (i.loc) md += ` | 📍 ${i.loc}`;
+      if (i.state) md += ` | ${i.state}`;
+      if (i.notes) md += ` — *${i.notes}*`;
+      md += `\n`;
+    });
+  });
+
+  if ((acc.obligations || []).length) {
+    md += `\n### Dettes, Créances & Loyers\n`;
+    acc.obligations.forEach(o => {
+      const c = CURR_MAP[o.curr] || CURR_MAP.cuivre;
+      md += `- [${o.type}] **${o.target}** : ${fmtNum(o.amt)} ${c.label}${o.note ? ` (${o.note})` : ""}\n`;
+    });
+  }
+
+  navigator.clipboard.writeText(md).then(() => {
+    const b = $("copyMdBtn");
+    const old = b.textContent;
+    b.textContent = "✅ Bilan copié !";
+    setTimeout(() => b.textContent = old, 1500);
+  });
+};
+
+// Export / Import JSON
+$("exportBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify(STORE, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "comptes_nevaris.json";
+  a.click();
+};
+$("importBtn").onclick = () => $("importFile").click();
+$("importFile").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data && Array.isArray(data.accounts)) {
+        STORE = data;
+        if (!Array.isArray(STORE.categories)) STORE.categories = [...DEFAULT_CATS];
+        if (!Array.isArray(STORE.clothingSubcats)) STORE.clothingSubcats = [...DEFAULT_CLOTHING_SUBCATS];
+        saveStore(false);
+        renderAll();
+      } else alert("Fichier JSON invalide.");
+    } catch (err) { alert("Erreur de lecture."); }
+  };
+  r.readAsText(f);
+};
+
+initCurrencySelects();
+applyLivePayload(INITIAL_PAYLOAD, false);
+pullFromOtherPages(false);
+renderAll();
+
+// Synchronisation en direct toutes les 1,5 s (sans recharger la page)
+$("liveIndicator").onclick = () => {
+  pollLiveData();
+  flashLiveUpdated();
+};
+
+setInterval(() => {
+  if (document.visibilityState === "visible") pollLiveData();
+}, 1500);
+
+window.addEventListener("focus", pollLiveData);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") pollLiveData();
+});
+
+// Synchro instantanée entre onglets ouverts du navigateur
+window.addEventListener("storage", e => {
+  if (e.key === "sandbox_nevaris_accounts_v1" && e.newValue) {
+    try {
+      const next = JSON.parse(e.newValue);
+      if (next && Array.isArray(next.accounts) && next.accounts.length) {
+        const curId = STORE.currentId;
+        STORE = next;
+        if (STORE.accounts.some(a => a.id === curId)) STORE.currentId = curId;
+        renderAll();
+        flashLiveUpdated();
+      }
+    } catch (err) {}
+  }
+});
+</script>
+<script src="pwa.js" defer></script>
+<script src="pwa.js" defer></script>
+</body>
+</html>

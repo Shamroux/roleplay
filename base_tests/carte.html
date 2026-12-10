@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Carte Interactive & Atlas Google Maps — Névaris</title>
+<style>
+  :root {
+    --bg: #0b1f24;
+    --panel: #133038;
+    --panel-dark: #0e252b;
+    --border: #14b8a6;
+    --border-soft: #1f4d57;
+    --accent: #f5b85c;
+    --text: #e8fbff;
+    --muted: #8bc6d1;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    padding: 12px 14px 40px;
+  }
+  .topnav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 auto 10px; width:100%; max-width:1360px; }
+  .topnav a { text-decoration:none; padding:7px 14px; border-radius:8px; border:1px solid var(--border-soft); background:var(--panel-dark); color:var(--muted); font-size:.92rem; transition:.15s; display:inline-flex; align-items:center; gap:6px; }
+  .topnav a:hover { border-color:var(--border); color:#fff; transform:translateY(-1px); }
+  .topnav a.active { background:var(--border); border-color:var(--border); color:#fff; font-weight:bold; }
+
+  #studioWrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Barre d'outils de dessin compacte & intuitive */
+  .tool-bar {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 7px 9px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  html.nevaris-mobile .tool-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  html.nevaris-mobile .tool-bar::-webkit-scrollbar { display: none; }
+  html.nevaris-mobile .tool-bar button { flex-shrink: 0; }
+
+  .tool-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--border-soft);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  button {
+    font-family: inherit;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--panel-dark);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.83rem;
+    transition: .14s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  button:hover { border-color: var(--border); filter: brightness(1.1); }
+  button.primary, button.active-tool {
+    background: var(--border);
+    border-color: #5eead4;
+    color: #fff;
+    font-weight: bold;
+    box-shadow: 0 0 0 1.5px rgba(245, 184, 92, 0.75);
+  }
+  button.accent { border-color: var(--accent); color: var(--accent); }
+  button.ok { border-color: var(--ok); color: var(--ok); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.small { padding: 5px 8px; font-size: 0.78rem; }
+
+  /* Sous-barre d'options (Recherche Google Maps + Calques + Pinceaux) */
+  .sub-bar {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 6px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .biome-dot {
+    width: 14px; height: 14px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.65);
+    display: inline-block;
+  }
+
+  /* Disposition Carte + Panneau Compagnon (Voyage/Lieux/Rumeurs) */
+  #mainStageGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  #mainStageGrid.with-side {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 390px);
+  }
+  @media (max-width: 920px) {
+    #mainStageGrid.with-side { grid-template-columns: 1fr; }
+  }
+
+  /* Canvas vectoriel zoom infini */
+  #mapViewport {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 235px);
+    min-height: 450px;
+    max-height: 820px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #071b24;
+    border: 2px solid var(--border-soft);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+  html.nevaris-mobile #mapViewport {
+    height: calc(100vh - 285px);
+    min-height: 360px;
+  }
+  #mapViewport.fullscreen {
+    position: fixed;
+    inset: 8px;
+    z-index: 2200;
+    height: calc(100vh - 16px) !important;
+    max-height: none !important;
+    border-color: var(--border);
+  }
+  #mapCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }
+  #mapCanvas.draw-cursor { cursor: crosshair; }
+  #mapCanvas.erase-cursor { cursor: not-allowed; }
+  #mapCanvas.panning { cursor: grabbing; }
+
+  /* Barre de recherche flottante façon Google Maps (haut gauche) */
+  .gmaps-search-wrap {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: min(335px, calc(100% - 145px));
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .gmaps-search-box {
+    display: flex;
+    align-items: center;
+    background: rgba(9, 25, 31, 0.93);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    border-radius: 999px;
+    padding: 3px 10px 3px 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    gap: 6px;
+  }
+  .gmaps-search-box input {
+    background: transparent !important;
+    border: none !important;
+    outline: none;
+    color: #fff;
+    padding: 4px 2px !important;
+    font-size: 0.84rem !important;
+    min-height: 28px !important;
+  }
+  .gmaps-search-box input::placeholder { color: #8bc6d1; opacity: 0.85; }
+  .gmaps-search-clear {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 2px 5px;
+    font-size: 0.82rem;
+    min-height: auto !important;
+    display: none;
+  }
+  #searchResults {
+    display: none;
+    background: rgba(9, 25, 31, 0.97);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(94, 234, 212, 0.45);
+    border-radius: 12px;
+    max-height: 260px;
+    overflow-y: auto;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+  }
+  #searchResults.open { display: block; }
+  .sr-item {
+    padding: 8px 11px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(31, 77, 87, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+  .sr-item:last-child { border-bottom: none; }
+  .sr-item:hover { background: rgba(20, 184, 166, 0.22); }
+  .sr-sub { font-size: 0.72rem; color: var(--muted); display: block; }
+  .sr-tag { font-size: 0.68rem; padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border-soft); color: var(--accent); white-space: nowrap; }
+
+  .hud-pill {
+    pointer-events: none;
+    background: rgba(9, 25, 31, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(94, 234, 212, 0.35);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+    color: #d6f4fa;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    width: fit-content;
+  }
+  .hud-tr {
+    position: absolute;
+    top: 10px; right: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: flex-end;
+    z-index: 5;
+  }
+  .hud-zoom-group {
+    display: flex;
+    gap: 4px;
+    background: rgba(9, 25, 31, 0.92);
+    border: 1px solid rgba(94, 234, 212, 0.4);
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .hud-zoom-group button {
+    min-width: 34px;
+    min-height: 32px !important;
+    padding: 4px 8px !important;
+    justify-content: center;
+    font-weight: bold;
+  }
+  .hud-bl {
+    position: absolute;
+    bottom: 12px; left: 12px;
+    background: rgba(9, 25, 31, 0.9);
+    border: 1px solid rgba(245, 184, 92, 0.45);
+    border-radius: 9px;
+    padding: 5px 10px;
+    font-size: 0.76rem;
+    color: #f5b85c;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 4;
+  }
+  #scaleBarLine {
+    height: 6px;
+    width: 72px;
+    border-left: 2px solid #f5b85c;
+    border-right: 2px solid #f5b85c;
+    border-bottom: 2px solid #f5b85c;
+  }
+  #fsExitBtn { display: none; }
+  #mapViewport.fullscreen #fsExitBtn { display: inline-flex; }
+
+  /* Fiche Info Google Maps (bas droite / centre au clic sur un lieu ou royaume) */
+  #placeInfoCard {
+    position: absolute;
+    bottom: 48px;
+    left: 12px;
+    width: min(355px, calc(100% - 24px));
+    background: rgba(9, 26, 32, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 13px;
+    z-index: 6;
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    font-size: 0.82rem;
+  }
+  #placeInfoCard.open { display: flex; }
+  .pic-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .pic-title { font-size: 1rem; font-weight: bold; color: #fff; line-height: 1.25; }
+  .pic-meta { font-size: 0.76rem; color: var(--accent); }
+  .pic-desc { font-size: 0.81rem; color: #d4f0f5; line-height: 1.4; }
+  .pic-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+  /* Modale légère pour poser un Lieu ou un Texte */
+  #mapInputModal {
+    position: fixed;
+    inset: 0;
+    z-index: 2600;
+    background: rgba(5, 16, 20, 0.76);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  #mapInputModal.open { display: flex; }
+  .mim-box {
+    width: min(94vw, 390px);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.7);
+  }
+  .mim-box h3 { margin: 0; font-size: 1rem; color: var(--accent); }
+  .mim-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+  /* Panneau Compagnon (Voyage / Lieux / Rumeurs) */
+  #sidePanel {
+    display: none;
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 12px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #mainStageGrid.with-side #sidePanel { display: flex; }
+
+  .side-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .side-tabs button { justify-content: center; padding: 7px 4px; font-size: 0.8rem; color: var(--muted); }
+  .side-tabs button.active { background: var(--border); border-color: var(--border); color: #fff; font-weight: bold; }
+  .side-pane { display: none; flex-direction: column; gap: 9px; }
+  .side-pane.active { display: flex; }
+
+  input, select {
+    font-family: inherit;
+    font-size: 0.88rem;
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .info-box {
+    background: var(--panel-dark);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+  .kpi-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .kpi-tile { background: var(--bg); border: 1px solid var(--border-soft); border-radius: 8px; padding: 7px; text-align: center; }
+  .kpi-tile .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+  .kpi-tile .val { font-size: 0.96rem; font-weight: bold; color: var(--accent); margin-top: 2px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { padding: 5px 9px; border-radius: 999px; border: 1px solid var(--border-soft); background: var(--bg); color: var(--muted); font-size: 0.77rem; cursor: pointer; }
+  .chip.active { background: var(--border); border-color: var(--border); color: #fff; font-weight: bold; }
+  .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:0.72rem; border:1px solid var(--border-soft); color:var(--muted); }
+  .badge.gold { color:var(--accent); border-color:#9a6b24; }
+  .badge.ok { color:var(--ok); border-color:#2f6e48; }
+  .badge.danger { color:var(--danger); border-color:#7a2d36; }
+  .rumor-card { background: linear-gradient(155deg, var(--panel-dark), var(--bg)); border: 2px solid var(--accent); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
+  .rumor-card.lvl-danger { border-color: var(--danger); }
+  .rumor-card.lvl-calme { border-color: var(--ok); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html" class="active">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+
+<div id="studioWrap">
+  <!-- BARRE PRINCIPALE DES OUTILS DE NAVIGATION & CARTOGRAPHIE -->
+  <div class="tool-bar" id="toolBar">
+    <button type="button" class="active-tool" data-tool="pan" title="Explorer la carte façon Google Maps (cliquer sur un lieu/royaume pour voir sa fiche)">✋ Explorer</button>
+    <div class="tool-sep"></div>
+    <button type="button" data-tool="land" title="Trace un contour ou même une simple ligne droite → île/continent aux côtes fractales">🏝️ Terre</button>
+    <button type="button" data-tool="river" title="Trace même une ligne droite → rivière sinueuse qui s'élargit">🌊 Rivière</button>
+    <button type="button" data-tool="mountain" title="Trace une ligne droite → chaîne de pics dessinée à l'encre">⛰️ Montagnes</button>
+    <button type="button" data-tool="forest" title="Trace une ligne droite → massif forestier ombré">🌲 Forêt</button>
+    <button type="button" data-tool="road" title="Trace une ligne droite → route marchande sinueuse">🛣️ Route</button>
+    <button type="button" data-tool="border" title="Trace une frontière de royaume">🚩 Frontière</button>
+    <button type="button" data-tool="ink" title="Tracé net à l'encre (idéal très zoomé pour rues, murs, bâtiments)">✒️ Encre</button>
+    <button type="button" data-tool="pin" title="Poser une ville, taverne, donjon... à l'échelle du zoom actuel">📍 Lieu</button>
+    <button type="button" data-tool="text" title="Écrire un nom calligraphié sur la carte">🔤 Texte</button>
+    <div class="tool-sep"></div>
+    <button type="button" data-tool="route" title="Cliquer 2 points sur la carte pour mesurer et planifier un voyage">🧭 Trajet</button>
+    <button type="button" data-tool="erase" title="Cliquer sur un tracé ou marqueur pour le supprimer">🧽 Gomme</button>
+    <div class="tool-sep"></div>
+    <button type="button" class="small" id="undoBtn" title="Annuler (Ctrl+Z)">↩️</button>
+    <button type="button" class="small" id="redoBtn" title="Rétablir">↪️</button>
+    <button type="button" class="small accent" id="toggleSideBtn" title="Ouvrir Voyage, Générateur de Lieux & Rumeurs">🧭 Voyage & Outils</button>
+    <button type="button" class="small" id="fsBtn" title="Plein écran">⛶</button>
+    <button type="button" class="small" id="exportPngBtn" title="Télécharger la vue actuelle en image PNG HD">📸 PNG</button>
+    <button type="button" class="small" id="resetNevarisBtn" title="Recharger la carte complète de Névaris (82 royaumes & 583 lieux)">🌍 Névaris</button>
+    <button type="button" class="small danger" id="clearMapBtn" title="Tout effacer pour partir d'un océan vierge">🧹 Vierge</button>
+  </div>
+
+  <!-- SOUS-BARRE CONTEXTUELLE (Biome / Marqueur / Calques Google Maps / Taille) -->
+  <div class="sub-bar" id="subBar">
+    <div id="biomePicker" style="display:none;align-items:center;gap:5px;flex-wrap:wrap">
+      <span>Biome :</span>
+      <button type="button" class="small active-tool" data-biome="plain"><span class="biome-dot" style="background:#5c7a4d"></span> Plaines</button>
+      <button type="button" class="small" data-biome="forest"><span class="biome-dot" style="background:#245940"></span> Sylvarène</button>
+      <button type="button" class="small" data-biome="volcano"><span class="biome-dot" style="background:#5c342b"></span> Drakmor</button>
+      <button type="button" class="small" data-biome="desert"><span class="biome-dot" style="background:#b08948"></span> Désert</button>
+      <button type="button" class="small" data-biome="snow"><span class="biome-dot" style="background:#8aa9ba"></span> Caeloria</button>
+      <button type="button" class="small" data-biome="parchment"><span class="biome-dot" style="background:#c9b386"></span> Parchemin</button>
+    </div>
+
+    <div id="pinPicker" style="display:none;align-items:center;gap:5px;flex-wrap:wrap">
+      <span>Symbole :</span>
+      <button type="button" class="small active-tool" data-pin="👑">👑 Capitale</button>
+      <button type="button" class="small" data-pin="🏰">🏰 Cité</button>
+      <button type="button" class="small" data-pin="🏘️">🏘️ Village</button>
+      <button type="button" class="small" data-pin="⚓">⚓ Port</button>
+      <button type="button" class="small" data-pin="🍺">🍺 Taverne</button>
+      <button type="button" class="small" data-pin="🛡️">🛡️ Fort</button>
+      <button type="button" class="small" data-pin="💀">💀 Ruines</button>
+    </div>
+
+    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Afficher/masquer les frontières et teintes des 82 royaumes">
+      <input type="checkbox" id="showBordersChk" checked style="width:auto;min-height:auto">
+      <span>🚩 Frontières</span>
+    </label>
+
+    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Afficher/masquer les villes, bourgs et villages de l'Atlas">
+      <input type="checkbox" id="showPlacesChk" checked style="width:auto;min-height:auto">
+      <span>🏘️ Villes & Villages</span>
+    </label>
+
+    <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer" title="Embellit automatiquement tes lignes droites en côtes, rivières, montagnes ou routes">
+      <input type="checkbox" id="beautifyChk" checked style="width:auto;min-height:auto">
+      <span>✨ Embellir</span>
+    </label>
+
+    <label style="display:inline-flex;align-items:center;gap:5px;margin-left:auto">
+      <span>Taille :</span>
+      <input type="range" id="sizeSlider" min="0.5" max="2.5" step="0.1" value="1" style="width:76px;min-height:auto;padding:0">
+    </label>
+  </div>
+
+  <!-- ZONE PRINCIPALE : CARTE VECTORIELLE GOOGLE MAPS INFINIE + PANNEAU COMPAGNON -->
+  <div id="mainStageGrid">
+    <div id="mapViewport">
+      <canvas id="mapCanvas"></canvas>
+
+      <!-- Recherche Google Maps + statut -->
+      <div class="gmaps-search-wrap">
+        <div class="gmaps-search-box">
+          <span>🔍</span>
+          <input type="text" id="mapSearchInput" placeholder="Rechercher un royaume, ville, village..." autocomplete="off">
+          <button type="button" class="gmaps-search-clear" id="mapSearchClear">✕</button>
+        </div>
+        <div id="searchResults"></div>
+        <span class="hud-pill" id="hudStatus">✋ Glisse & zoome (façon Google Maps) • Clique un pinceau pour dessiner</span>
+      </div>
+
+      <!-- Contrôles zoom + niveau sémantique -->
+      <div class="hud-tr">
+        <button type="button" class="small danger" id="fsExitBtn">✕ Quitter plein écran</button>
+        <div class="hud-zoom-group">
+          <button type="button" id="zoomOutBtn" title="Dézoomer">−</button>
+          <button type="button" id="zoomResetBtn" title="Vue Monde entier">🎯</button>
+          <button type="button" id="zoomInBtn" title="Zoomer">＋</button>
+        </div>
+        <span class="hud-pill" id="zoomHud">🔍 1.0× • Monde</span>
+      </div>
+
+      <!-- Fiche info flottante au clic (façon Google Maps) -->
+      <div id="placeInfoCard">
+        <div class="pic-head">
+          <div>
+            <div class="pic-title" id="picTitle">—</div>
+            <div class="pic-meta" id="picMeta">—</div>
+          </div>
+          <button type="button" class="small" id="picCloseBtn" style="padding:2px 7px">✕</button>
+        </div>
+        <div class="pic-desc" id="picDesc"></div>
+        <div class="pic-actions">
+          <button type="button" class="small primary" id="picZoomBtn">🔍 Zoomer ici</button>
+          <button type="button" class="small accent" id="picRouteBtn">🧭 Trajet</button>
+          <button type="button" class="small" id="picNoteBtn">📌 Note RP</button>
+        </div>
+      </div>
+
+      <div class="hud-bl">
+        <div id="scaleBarLine"></div>
+        <span id="scaleBarTxt">500 km</span>
+      </div>
+    </div>
+
+    <!-- PANNEAU COMPAGNON : VOYAGE (#1) / LIEUX (#2) / RUMEURS (#3) -->
+    <aside id="sidePanel">
+      <div class="side-tabs">
+        <button type="button" class="active" data-stab="voyage">🧭 Voyage</button>
+        <button type="button" data-stab="lieu">🍺 Lieux</button>
+        <button type="button" data-stab="rumeur">🃏 Rumeurs</button>
+      </div>
+
+      <div id="sp-voyage" class="side-pane active">
+        <div class="info-box" style="font-size:0.8rem">
+          Utilise <strong>🧭 Trajet</strong> (ou le bouton <strong>🧭 Trajet</strong> d'une ville) pour sélectionner 2 points sur la carte et calculer la durée & le coût exact.
+        </div>
+        <div class="chip-row" id="transportChips">
+          <button type="button" class="chip active" data-tr="foot">🚶 À pied</button>
+          <button type="button" class="chip" data-tr="horse">🐎 À cheval</button>
+          <button type="button" class="chip" data-tr="cart">🛒 Chariot</button>
+          <button type="button" class="chip" data-tr="ship">⛵ Navire</button>
+        </div>
+        <div class="kpi-mini">
+          <div class="kpi-tile"><div class="lbl">Distance</div><div class="val" id="tkDist">—</div></div>
+          <div class="kpi-tile"><div class="lbl">Durée</div><div class="val" id="tkTime">—</div></div>
+          <div class="kpi-tile"><div class="lbl">Vivres & Auberge</div><div class="val" id="tkCost">—</div></div>
+          <div class="kpi-tile"><div class="lbl">Échelle</div><div class="val" id="tkScale">—</div></div>
+        </div>
+        <div id="travelSummary" class="info-box" style="font-size:0.8rem;color:var(--muted)">Aucun trajet tracé sur la carte.</div>
+        <button type="button" class="primary" id="advanceClockBtn">⏳ Avancer l'Horloge RP de ce trajet</button>
+        <button type="button" class="small" id="clearRouteBtn">🧹 Effacer le trajet mesuré</button>
+      </div>
+
+      <div id="sp-lieu" class="side-pane">
+        <div class="chip-row" id="placeTypeChips">
+          <button type="button" class="chip active" data-pt="taverne">🍺 Taverne</button>
+          <button type="button" class="chip" data-pt="echoppe">🏪 Échoppe</button>
+          <button type="button" class="chip" data-pt="ruelle">🌑 Ruelle</button>
+          <button type="button" class="chip" data-pt="sanctuaire">🏛️ Sanctuaire</button>
+        </div>
+        <button type="button" class="primary" id="genPlaceBtn">🎲 Générer un établissement</button>
+        <div id="placeCard" class="info-box"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="small ok" id="pinPlaceOnMapBtn" style="flex:1">📍 Poser au centre de la carte</button>
+          <button type="button" class="small" id="addPatronNpcBtn">🤝 Patron → PNJ</button>
+        </div>
+      </div>
+
+      <div id="sp-rumeur" class="side-pane">
+        <div class="chip-row" id="zoneChips">
+          <button type="button" class="chip active" data-z="bas_fonds">🌑 Bas-fonds</button>
+          <button type="button" class="chip" data-z="noble">👑 Noble</button>
+          <button type="button" class="chip" data-z="route">🛣️ Route</button>
+          <button type="button" class="chip" data-z="foret">🌿 Forêt</button>
+          <button type="button" class="chip" data-z="port">⚓ Port</button>
+          <button type="button" class="chip" data-z="taverne">🍺 Taverne</button>
+        </div>
+        <button type="button" class="primary" id="drawRumorBtn">🃏 Tirer une carte</button>
+        <div id="rumorSlot"></div>
+        <button type="button" class="small accent" id="sendRumorNoteBtn" style="display:none">📌 Envoyer aux Notes RP</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- MODALE INLINE POUR POSER UN LIEU OU TEXTE -->
+<div id="mapInputModal">
+  <div class="mim-box">
+    <h3 id="mimTitle">📍 Nouveau lieu</h3>
+    <input type="text" id="mimField" placeholder="Nom du lieu ou texte...">
+    <div class="mim-actions">
+      <button type="button" id="mimCancel">Annuler</button>
+      <button type="button" class="primary" id="mimOk">Poser sur la carte</button>
+    </div>
+  </div>
+</div>
+
+<script src="nevaris_atlas_geo.js"></script>
+<script src="pwa.js" defer></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const normTxt = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+// =========================================================
+// MOTEUR VECTORIEL INFINI + ATLAS GOOGLE MAPS DE NÉVARIS
+// (6 Continents • 82 Royaumes & Frontières • 583 Capitales/Villes/Villages)
+// =========================================================
+const WORLD_W = 10000, WORLD_H = 6000;
+const MAP_KEY = "sandbox_nevaris_map_v1";
+const ATLAS = window.NEVARIS_ATLAS_GEO || { continents: [], kingdoms: [], borders: [], settlements: [], roads: [], features: [] };
+
+const BIOMES = {
+  plain:     { fill: "#486b49", edge: "#1f3622", hi: "#78a674" },
+  forest:    { fill: "#1f543d", edge: "#0c291c", hi: "#37966b" },
+  volcano:   { fill: "#543129", edge: "#29120d", hi: "#944f3e" },
+  desert:    { fill: "#a88346", edge: "#5c421a", hi: "#d6b16b" },
+  snow:      { fill: "#7a9cb0", edge: "#314e61", hi: "#bedbf0" },
+  parchment: { fill: "#bda579", edge: "#544226", hi: "#e5d3ad" }
+};
+
+// Hash 32 bits déterministe sans débordement (détail fractal infini !)
+function mixSeed(seed, salt) {
+  let x = ((seed >>> 0) ^ Math.imul((salt | 0) + 1, 0x9e3779b1)) >>> 0;
+  x ^= x >>> 16;
+  x = Math.imul(x, 0x85ebca6b) >>> 0;
+  x ^= x >>> 13;
+  x = Math.imul(x, 0xc2b2ae35) >>> 0;
+  x ^= x >>> 16;
+  return x >>> 0;
+}
+function hash01(seed, idx) {
+  return mixSeed(seed, idx) / 4294967295;
+}
+function smoothAlpha(z, in0, in1, out0, out1) {
+  if (z <= in0 || z >= out1) return 0;
+  let a = 1;
+  if (z < in1) a = Math.min(a, (z - in0) / Math.max(1e-6, in1 - in0));
+  if (z > out0) a = Math.min(a, (out1 - z) / Math.max(1e-6, out1 - out0));
+  return Math.max(0, Math.min(1, a));
+}
+
+// Pré-indexation rapide par continent et tri par priorité Google Maps (Capitales -> Cités -> Bourgs -> Villages)
+const KINGDOMS_BY_CONT = new Map();
+ATLAS.kingdoms.forEach(k => {
+  if (!KINGDOMS_BY_CONT.has(k.contId)) KINGDOMS_BY_CONT.set(k.contId, []);
+  KINGDOMS_BY_CONT.get(k.contId).push(k);
+});
+const BORDERS_BY_CONT = new Map();
+ATLAS.borders.forEach(b => {
+  if (!BORDERS_BY_CONT.has(b.cont)) BORDERS_BY_CONT.set(b.cont, []);
+  BORDERS_BY_CONT.get(b.cont).push(b);
+});
+const TIER_RANK = { capital: 1, major_city: 2, city: 3, town: 4, village: 5 };
+const TIER_LABEL = {
+  capital: "👑 Capitale",
+  major_city: "🏛️ Métropole",
+  city: "🏰 Cité",
+  town: "🏘️ Bourg",
+  village: "🏡 Village"
+};
+const SORTED_SETTLEMENTS = [...ATLAS.settlements].sort((a, b) => {
+  if (!!b.major !== !!a.major) return b.major ? 1 : -1;
+  return (TIER_RANK[a.tier] || 9) - (TIER_RANK[b.tier] || 9);
+});
+
+// État utilisateur persistant (couche Atlas Google Maps + dessins personnels par-dessus !)
+const OLD_V1_DEFAULT_IDS = new Set([
+  "c_drak","c_sylv","c_aelt","c_vald","c_cael","c_nhal",
+  "m_drak","f_sylv","r_aelt","rd_aelt",
+  "p_vdr","p_sol","p_drk","p_syl","p_nha","p_cae",
+  "t_aelt","t_sylv","t_drak","t_vald","t_nhal","t_cael"
+]);
+
+function defaultMapState() {
+  return { version: 2, atlasEnabled: true, hiddenAtlasIds: [], items: [] };
+}
+
+let mapData = defaultMapState();
+try {
+  const saved = JSON.parse(localStorage.getItem(MAP_KEY) || "null");
+  if (saved && Array.isArray(saved.items)) {
+    if ((saved.version || 1) < 2) {
+      // Migration automatique v1 -> v2 : conserve les créations perso du joueur et active le nouvel Atlas Google Maps !
+      const customItems = saved.items.filter(it => !OLD_V1_DEFAULT_IDS.has(it.id));
+      mapData = { version: 2, atlasEnabled: true, hiddenAtlasIds: [], items: customItems };
+      localStorage.setItem(MAP_KEY, JSON.stringify(mapData));
+    } else {
+      mapData = {
+        version: 2,
+        atlasEnabled: saved.atlasEnabled !== false,
+        hiddenAtlasIds: Array.isArray(saved.hiddenAtlasIds) ? saved.hiddenAtlasIds : [],
+        items: saved.items
+      };
+    }
+  }
+} catch (e) {}
+
+const undoStack = [];
+const redoStack = [];
+function pushUndo() {
+  undoStack.push(JSON.stringify(mapData));
+  if (undoStack.length > 40) undoStack.shift();
+  redoStack.length = 0;
+}
+function saveMap() {
+  localStorage.setItem(MAP_KEY, JSON.stringify(mapData));
+}
+
+// Caméra & animation flyTo façon Google Maps
+const cam = { x: WORLD_W / 2, y: WORLD_H / 2, zoom: 0.1 };
+const MIN_ZOOM = 0.035;
+const MAX_ZOOM = 100000.0;
+let flyAnim = null;
+
+let activeTool = "pan";
+let activeBiome = "plain";
+let activePinIcon = "👑";
+let brushSize = 1.0;
+let spaceDown = false;
+let selectedPlace = null; // { name, meta, desc, x, y, flyZoom }
+
+const canvas = $("mapCanvas");
+const ctx = canvas.getContext("2d");
+let viewW = 900, viewH = 540, dpr = 1;
+const activePointers = new Map();
+let isPanning = false, panLast = null, panStartPos = null, panMoved = false, pinchStart = null;
+let draftItem = null;
+let travelPts = [];
+let activeTransport = "foot";
+let lastTravelHours = 0;
+let rafNeeded = false;
+
+function baseWorldZoom() {
+  return Math.min(viewW / (WORLD_W * 1.04), viewH / (WORLD_H * 1.04));
+}
+function getRelZoom() {
+  return cam.zoom / Math.max(1e-6, baseWorldZoom());
+}
+function screenToWorld(sx, sy) {
+  return {
+    x: (sx - viewW / 2) / cam.zoom + cam.x,
+    y: (sy - viewH / 2) / cam.zoom + cam.y
+  };
+}
+function worldToScreen(wx, wy) {
+  return {
+    x: (wx - cam.x) * cam.zoom + viewW / 2,
+    y: (wy - cam.y) * cam.zoom + viewH / 2
+  };
+}
+
+function fitWorldView() {
+  flyAnim = null;
+  cam.x = WORLD_W / 2;
+  cam.y = WORLD_H / 2;
+  cam.zoom = baseWorldZoom();
+  requestRender();
+}
+
+function flyTo(wx, wy, targetRelZoom) {
+  const targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, baseWorldZoom() * targetRelZoom));
+  flyAnim = {
+    t0: performance.now(),
+    dur: 560,
+    x0: cam.x, y0: cam.y, lz0: Math.log(cam.zoom),
+    x1: wx,    y1: wy,    lz1: Math.log(targetZoom)
+  };
+  requestRender();
+}
+
+function zoomAt(screenX, screenY, factor) {
+  flyAnim = null;
+  const before = screenToWorld(screenX, screenY);
+  cam.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.zoom * factor));
+  const after = screenToWorld(screenX, screenY);
+  cam.x += before.x - after.x;
+  cam.y += before.y - after.y;
+  requestRender();
+}
+
+function resizeCanvas() {
+  const rect = $("mapViewport").getBoundingClientRect();
+  viewW = Math.max(260, rect.width || window.innerWidth - 28);
+  viewH = Math.max(260, rect.height || 460);
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const wPx = Math.round(viewW * dpr);
+  const hPx = Math.round(viewH * dpr);
+  if (canvas.width !== wPx || canvas.height !== hPx) {
+    canvas.width = wPx;
+    canvas.height = hPx;
+  }
+  requestRender();
+}
+
+// =========================================================
+// GÉOMÉTRIE : SIMPLIFICATION RDP, GONFLAGE D'ÎLES, FRACTALES INFINIES
+// =========================================================
+function perpDistToSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const l2 = dx * dx + dy * dy;
+  if (l2 < 1e-12) return Math.hypot(p[0] - a[0], p[1] - a[1]);
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2));
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+}
+
+function simplifyRDP(pts, tol) {
+  if (!pts || pts.length <= 2 || tol <= 0) return pts ? pts.slice() : [];
+  let maxD = -1, idx = 0;
+  const first = pts[0], last = pts[pts.length - 1];
+  for (let i = 1; i < pts.length - 1; i++) {
+    const d = perpDistToSeg(pts[i], first, last);
+    if (d > maxD) { maxD = d; idx = i; }
+  }
+  if (maxD > tol) {
+    const left = simplifyRDP(pts.slice(0, idx + 1), tol);
+    const right = simplifyRDP(pts.slice(idx), tol);
+    return left.slice(0, -1).concat(right);
+  }
+  return [first, last];
+}
+
+function polygonSignedArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    a += p[0] * q[1] - q[0] * p[1];
+  }
+  return a * 0.5;
+}
+
+function closedPerimeter(pts) {
+  let perim = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[(i + 1) % pts.length];
+    perim += Math.hypot(q[0] - p[0], q[1] - p[1]);
+  }
+  return perim;
+}
+
+function pointInPoly(wx, wy, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    const inter = ((yi > wy) !== (yj > wy)) && (wx < ((xj - xi) * (wy - yi)) / ((yj - yi) || 1e-12) + xi);
+    if (inter) inside = !inside;
+  }
+  return inside;
+}
+
+function resolveLandPolygon(rawPts, seed, size, createdZoom, beautify) {
+  if (!rawPts || !rawPts.length) return [];
+  const cz = Math.max(0.03, createdZoom || cam.zoom || 0.1);
+  const s = size || 1;
+  if (rawPts.length === 1) {
+    const r = (24 * s) / cz;
+    const poly = [];
+    for (let k = 0; k < 7; k++) {
+      const a = (k / 7) * Math.PI * 2;
+      const mod = 0.78 + hash01(seed, k + 10) * 0.44;
+      poly.push([rawPts[0][0] + Math.cos(a) * r * mod, rawPts[0][1] + Math.sin(a) * r * mod]);
+    }
+    return poly;
+  }
+  const pts = beautify ? simplifyRDP(rawPts, 18 / cz) : rawPts;
+  const perim = closedPerimeter(pts);
+  const area = Math.abs(polygonSignedArea(pts));
+  const compactness = perim > 1e-6 ? area / (perim * perim) : 0;
+  if (pts.length >= 4 && compactness >= 0.014) return pts;
+
+  const a = pts[0], b = pts[pts.length - 1];
+  const chord = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (chord * cz < 8) {
+    const r = (24 * s) / cz;
+    const poly = [];
+    for (let k = 0; k < 7; k++) {
+      const ang = (k / 7) * Math.PI * 2;
+      const mod = 0.78 + hash01(seed, k + 20) * 0.44;
+      poly.push([a[0] + Math.cos(ang) * r * mod, a[1] + Math.sin(ang) * r * mod]);
+    }
+    return poly;
+  }
+  if (pts.length <= 2) {
+    const cx = (a[0] + b[0]) * 0.5, cy = (a[1] + b[1]) * 0.5;
+    const rx = chord * 0.56;
+    const ry = Math.max(chord * 0.28, (26 * s) / cz) * (0.72 + 0.28 * s);
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const cosA = Math.cos(ang), sinA = Math.sin(ang);
+    const poly = [];
+    for (let k = 0; k < 8; k++) {
+      const th = (k / 8) * Math.PI * 2;
+      const jitter = 0.82 + hash01(seed, k + 31) * 0.36;
+      const lx = Math.cos(th) * rx * jitter;
+      const ly = Math.sin(th) * ry * jitter;
+      poly.push([cx + lx * cosA - ly * sinA, cy + lx * sinA + ly * cosA]);
+    }
+    return poly;
+  }
+  let spineLen = 0;
+  for (let i = 1; i < pts.length; i++) spineLen += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  const hw = Math.max(spineLen * 0.16, (26 * s) / cz) * (0.75 + 0.25 * s);
+  const leftSide = [], rightSide = [];
+  for (let i = 0; i < pts.length; i++) {
+    const pPrev = pts[Math.max(0, i - 1)];
+    const pNext = pts[Math.min(pts.length - 1, i + 1)];
+    const tx = pNext[0] - pPrev[0], ty = pNext[1] - pPrev[1];
+    const tl = Math.hypot(tx, ty) || 1;
+    const nx = -ty / tl, ny = tx / tl;
+    const t = i / (pts.length - 1);
+    const taper = 0.45 + 0.65 * Math.sin(t * Math.PI);
+    const wL = hw * taper * (0.8 + hash01(seed, i * 2 + 5) * 0.4);
+    const wR = hw * taper * (0.8 + hash01(seed, i * 2 + 6) * 0.4);
+    leftSide.push([pts[i][0] + nx * wL, pts[i][1] + ny * wL]);
+    rightSide.push([pts[i][0] - nx * wR, pts[i][1] - ny * wR]);
+  }
+  return leftSide.concat(rightSide.reverse());
+}
+
+function subdivideSegment(ax, ay, bx, by, seed, depth, maxDepth, rough, vr, out, budget) {
+  if (out.length >= budget) { out.push(bx, by); return; }
+  const dx = bx - ax, dy = by - ay;
+  const lenW = Math.hypot(dx, dy);
+  const lenPx = lenW * cam.zoom;
+  if (depth >= maxDepth || lenPx < 8 || lenW < 1e-8) {
+    out.push(bx, by);
+    return;
+  }
+  const pad = lenW * rough * 0.75;
+  if (Math.max(ax, bx) + pad < vr.minX || Math.min(ax, bx) - pad > vr.maxX ||
+      Math.max(ay, by) + pad < vr.minY || Math.min(ay, by) - pad > vr.maxY) {
+    out.push(bx, by);
+    return;
+  }
+  const h = (seed >>> 0) / 4294967295;
+  const off = (h - 0.5) * lenW * rough;
+  const nx = -dy / lenW, ny = dx / lenW;
+  const mx = (ax + bx) * 0.5 + nx * off;
+  const my = (ay + by) * 0.5 + ny * off;
+  const nextRough = rough * 0.70;
+  subdivideSegment(ax, ay, mx, my, mixSeed(seed, 1), depth + 1, maxDepth, nextRough, vr, out, budget);
+  subdivideSegment(mx, my, bx, by, mixSeed(seed, 2), depth + 1, maxDepth, nextRough, vr, out, budget);
+}
+
+function buildFractalPoints(pts, closed, seed, rough, vr, maxDepth = 24) {
+  if (!pts || pts.length < 2) return [];
+  const out = [pts[0][0], pts[0][1]];
+  const count = closed ? pts.length : pts.length - 1;
+  const budget = 10000;
+  for (let i = 0; i < count; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (rough <= 0.001) out.push(b[0], b[1]);
+    else subdivideSegment(a[0], a[1], b[0], b[1], mixSeed(seed, i + 7), 0, maxDepth, rough, vr, out, budget);
+  }
+  return out;
+}
+
+function sampleAlongFlat(flat, spacing) {
+  const res = [];
+  if (flat.length < 4 || spacing <= 0) return res;
+  let dist = 0, nextD = spacing * 0.4;
+  for (let i = 2; i < flat.length; i += 2) {
+    const x0 = flat[i - 2], y0 = flat[i - 1], x1 = flat[i], y1 = flat[i + 1];
+    const seg = Math.hypot(x1 - x0, y1 - y0);
+    if (seg < 1e-8) continue;
+    while (dist + seg >= nextD) {
+      const t = (nextD - dist) / seg;
+      res.push({ x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t, tTotal: nextD });
+      nextD += spacing;
+      if (res.length > 600) return res;
+    }
+    dist += seg;
+  }
+  return res;
+}
+
+function getBBox(pts, pad = 0) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const p of pts) {
+    if (p[0] < minX) minX = p[0];
+    if (p[1] < minY) minY = p[1];
+    if (p[0] > maxX) maxX = p[0];
+    if (p[1] > maxY) maxY = p[1];
+  }
+  const span = Math.max(maxX - minX, maxY - minY);
+  const finalPad = Math.max(pad, span * 0.35);
+  return { minX: minX - finalPad, minY: minY - finalPad, maxX: maxX + finalPad, maxY: maxY + finalPad };
+}
+function intersects(a, b) {
+  return !(a.maxX < b.minX || a.minX > b.maxX || a.maxY < b.minY || a.minY > b.maxY);
+}
+
+// =========================================================
+// RENDU VECTORIEL & GOOGLE MAPS SÉMANTIQUE
+// =========================================================
+function formatZoomLabel(relZoom) {
+  const zTxt = relZoom >= 1e6 ? `${(relZoom / 1e6).toFixed(1)}M×`
+    : relZoom >= 1000 ? `${(relZoom / 1000).toFixed(relZoom >= 10000 ? 0 : 1)}k×`
+    : relZoom >= 100 ? `${Math.round(relZoom)}×`
+    : `${relZoom.toFixed(1)}×`;
+  const lvl = relZoom < 1.8 ? "Monde"
+    : relZoom < 6.8 ? "Royaumes"
+    : relZoom < 14 ? "Cités"
+    : relZoom < 40 ? "Villages"
+    : "Quartiers & Rues";
+  return `🔍 ${zTxt} • ${lvl}`;
+}
+
+function formatScaleLabel(barKm) {
+  if (barKm >= 1) return `${barKm >= 10 ? Math.round(barKm) : barKm.toFixed(1)} km`;
+  const m = barKm * 1000;
+  if (m >= 1) return `${m >= 10 ? Math.round(m) : m.toFixed(1)} m`;
+  return `${Math.max(1, Math.round(m * 100))} cm`;
+}
+
+function drawOceanAndGrid(vr, relZoom) {
+  const grad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.45, 40, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.78);
+  grad.addColorStop(0, "#103a4d");
+  grad.addColorStop(0.68, "#081f2b");
+  grad.addColorStop(1, "#041016");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, viewW, viewH);
+
+  const targetWorldStep = 95 / cam.zoom;
+  const pow10 = Math.pow(10, Math.floor(Math.log10(Math.max(1e-7, targetWorldStep))));
+  let step = pow10;
+  if (targetWorldStep / pow10 >= 5) step = pow10 * 5;
+  else if (targetWorldStep / pow10 >= 2) step = pow10 * 2;
+
+  ctx.strokeStyle = "rgba(139, 198, 209, 0.08)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const xStart = Math.floor(vr.minX / step) * step;
+  for (let i = 0; i < 60; i++) {
+    const wx = xStart + i * step;
+    if (wx > vr.maxX + step) break;
+    const sx = (wx - cam.x) * cam.zoom + viewW / 2;
+    ctx.moveTo(sx, 0); ctx.lineTo(sx, viewH);
+  }
+  const yStart = Math.floor(vr.minY / step) * step;
+  for (let i = 0; i < 60; i++) {
+    const wy = yStart + i * step;
+    if (wy > vr.maxY + step) break;
+    const sy = (wy - cam.y) * cam.zoom + viewH / 2;
+    ctx.moveTo(0, sy); ctx.lineTo(viewW, sy);
+  }
+  ctx.stroke();
+
+  const barPx = Math.max(36, Math.min(130, step * cam.zoom));
+  $("scaleBarLine").style.width = Math.round(barPx) + "px";
+  $("scaleBarTxt").textContent = formatScaleLabel(step);
+  $("zoomHud").textContent = formatZoomLabel(relZoom);
+}
+
+function traceFlatToScreen(flat, closed) {
+  ctx.beginPath();
+  for (let i = 0; i < flat.length; i += 2) {
+    const sx = (flat[i] - cam.x) * cam.zoom + viewW / 2;
+    const sy = (flat[i + 1] - cam.y) * cam.zoom + viewH / 2;
+    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+  }
+  if (closed) ctx.closePath();
+}
+
+function drawAtlasContinentsAndBorders(vr, relZoom, hiddenSet) {
+  const showBorders = $("showBordersChk").checked;
+  const tintAlpha = showBorders ? 0.24 * smoothAlpha(relZoom, 0.35, 1.1, 6.2, 12.5) : 0;
+  const borderAlpha = showBorders ? Math.max(0.28, 0.85 * smoothAlpha(relZoom, 0.2, 1.4, 35, 180)) : 0;
+
+  for (const cont of ATLAS.continents) {
+    if (hiddenSet.has(cont.id)) continue;
+    const bb = getBBox(cont.pts, 320);
+    if (!intersects(bb, vr)) continue;
+
+    const b = BIOMES[cont.biome] || BIOMES.plain;
+    const flat = buildFractalPoints(cont.pts, true, cont.seed, cont.rough, vr, 24);
+    if (flat.length < 6) continue;
+
+    ctx.save();
+    traceFlatToScreen(flat, true);
+    ctx.lineJoin = "round";
+
+    // 1. Eaux peu profondes + ride côtière
+    ctx.strokeStyle = "rgba(45, 212, 191, 0.14)";
+    ctx.lineWidth = 22;
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.22)";
+    ctx.lineWidth = 8;
+    ctx.stroke();
+
+    // 2. Remplissage biome du continent
+    ctx.fillStyle = b.fill;
+    ctx.fill();
+
+    // 3. CLIPPER strictement au contour fractal du continent pour les teintes & frontières de royaumes !
+    if (showBorders) {
+      ctx.save();
+      traceFlatToScreen(flat, true);
+      ctx.clip();
+
+      // 3a. Teintes politiques douces des royaumes (disparaissent doucement quand on zoome fort !)
+      if (tintAlpha > 0.01) {
+        const ks = KINGDOMS_BY_CONT.get(cont.id) || [];
+        ctx.globalAlpha = tintAlpha;
+        for (const k of ks) {
+          if (!k.cell || k.cell.length < 3) continue;
+          const kbb = getBBox(k.cell, 20);
+          if (!intersects(kbb, vr)) continue;
+          ctx.beginPath();
+          for (let i = 0; i < k.cell.length; i++) {
+            const sx = (k.cell[i][0] - cam.x) * cam.zoom + viewW / 2;
+            const sy = (k.cell[i][1] - cam.y) * cam.zoom + viewH / 2;
+            if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+          }
+          ctx.closePath();
+          ctx.fillStyle = k.tint;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 3b. Frontières fractales partagées entre royaumes (crisp à tous les zooms !)
+      const bs = BORDERS_BY_CONT.get(cont.id) || [];
+      const bw = Math.max(1.0, Math.min(2.4, 1.0 + Math.log2(Math.max(1, relZoom)) * 0.22));
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const seg of bs) {
+        const sbb = getBBox([seg.a, seg.b], 60);
+        if (!intersects(sbb, vr)) continue;
+        const bflat = buildFractalPoints([seg.a, seg.b], false, seg.seed, 0.13, vr, 16);
+        if (bflat.length < 4) continue;
+        traceFlatToScreen(bflat, false);
+        ctx.strokeStyle = `rgba(12, 24, 28, ${(borderAlpha * 0.55).toFixed(2)})`;
+        ctx.lineWidth = bw + 1.8;
+        ctx.setLineDash([]);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(252, 211, 145, ${borderAlpha.toFixed(2)})`;
+        ctx.lineWidth = bw;
+        ctx.setLineDash(relZoom > 12 ? [6, 5] : [8, 5]);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // 4. Contour côte encre net par-dessus
+    traceFlatToScreen(flat, true);
+    ctx.strokeStyle = b.hi;
+    ctx.lineWidth = 3.5;
+    ctx.globalAlpha = 0.32;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = b.edge;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawAtlasRoads(vr, relZoom) {
+  const alpha = smoothAlpha(relZoom, 1.5, 3.0, 900, 2000);
+  if (alpha <= 0.01) return;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const w = Math.max(1.1, Math.min(3.0, 0.9 + Math.log2(Math.max(1, relZoom)) * 0.35));
+  for (const r of ATLAS.roads) {
+    const bb = getBBox(r.pts, 80);
+    if (!intersects(bb, vr)) continue;
+    const flat = buildFractalPoints(r.pts, false, r.seed, 0.14, vr, 14);
+    if (flat.length < 4) continue;
+    traceFlatToScreen(flat, false);
+    ctx.strokeStyle = `rgba(54, 36, 16, ${(alpha * 0.55).toFixed(2)})`;
+    ctx.lineWidth = w + 1.4;
+    ctx.setLineDash([]);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(235, 198, 134, ${(alpha * 0.78).toFixed(2)})`;
+    ctx.lineWidth = w;
+    ctx.setLineDash([6, 4]);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// Plan urbain vectoriel qui se révèle façon Google Maps quand on zoome fort (>= 38x) sur une ville/capitale !
+function drawProceduralCityPlan(st, relZoom) {
+  const alpha = smoothAlpha(relZoom, 28, 52, 999999, 1000000);
+  if (alpha <= 0.01) return;
+  const radiusKm = st.tier === "capital" ? 4.4 : st.tier === "major_city" ? 3.5 : st.tier === "city" ? 2.6 : st.tier === "town" ? 1.5 : 0.85;
+  const sc = worldToScreen(st.x, st.y);
+  const rPx = radiusKm * cam.zoom;
+  if (rPx < 10 || sc.x + rPx * 1.6 < 0 || sc.x - rPx * 1.6 > viewW || sc.y + rPx * 1.6 < 0 || sc.y - rPx * 1.6 > viewH) return;
+
+  const seed = mixSeed(st.name.length * 7919 + Math.round(st.x), Math.round(st.y));
+  const isWalled = ["capital", "major_city", "city"].includes(st.tier);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Emprise urbaine polygonale (remparts ou hameau)
+  const sides = isWalled ? 8 : 6;
+  ctx.beginPath();
+  for (let i = 0; i < sides; i++) {
+    const ang = (i / sides) * Math.PI * 2 + hash01(seed, i) * 0.2;
+    const rr = rPx * (0.82 + hash01(seed, i + 20) * 0.32);
+    const px = sc.x + Math.cos(ang) * rr, py = sc.y + Math.sin(ang) * rr;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = isWalled ? "rgba(218, 198, 160, 0.22)" : "rgba(196, 176, 138, 0.18)";
+  ctx.fill();
+  ctx.strokeStyle = isWalled ? "#d4b88c" : "rgba(212, 184, 140, 0.55)";
+  ctx.lineWidth = isWalled ? Math.max(2, Math.min(5, rPx * 0.025)) : 1.5;
+  ctx.stroke();
+
+  // Rues principales en croix + rocade intérieure
+  ctx.strokeStyle = "rgba(245, 222, 179, 0.52)";
+  ctx.lineWidth = Math.max(1.2, Math.min(4, rPx * 0.022));
+  ctx.beginPath();
+  ctx.moveTo(sc.x - rPx * 0.92, sc.y); ctx.lineTo(sc.x + rPx * 0.92, sc.y);
+  ctx.moveTo(sc.x, sc.y - rPx * 0.92); ctx.lineTo(sc.x, sc.y + rPx * 0.92);
+  if (isWalled) {
+    ctx.moveTo(sc.x + rPx * 0.48, sc.y);
+    ctx.arc(sc.x, sc.y, rPx * 0.48, 0, Math.PI * 2);
+  }
+  ctx.stroke();
+
+  // Îlots de bâtiments stylisés si assez grand à l'écran
+  if (rPx > 28) {
+    const blocks = isWalled ? 18 : 8;
+    ctx.fillStyle = "rgba(176, 136, 92, 0.42)";
+    ctx.strokeStyle = "rgba(42, 28, 16, 0.55)";
+    ctx.lineWidth = 1;
+    for (let i = 0; i < blocks; i++) {
+      const ang = hash01(seed, 50 + i * 3) * Math.PI * 2;
+      const dist = rPx * (0.2 + hash01(seed, 51 + i * 3) * 0.55);
+      const bw = rPx * (0.06 + hash01(seed, 52 + i * 3) * 0.07);
+      const bh = bw * (0.65 + hash01(seed, 53 + i * 3) * 0.65);
+      const bx = sc.x + Math.cos(ang) * dist - bw / 2;
+      const by = sc.y + Math.sin(ang) * dist - bh / 2;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+    }
+  }
+
+  // Noms de quartiers au très fort zoom (rPx > 52)
+  if (rPx > 52 && isWalled) {
+    const districts = st.tier === "capital"
+      ? [["Citadelle Royale", 0, -0.35], ["Grand Marché", 0.42, 0.18], ["Sanctuaire d'Auralis", -0.42, -0.12], ["Faubourgs", -0.1, 0.55]]
+      : [["Place du Marché", 0.32, 0.15], ["Quartier Artisans", -0.35, -0.15], ["Portes", 0, 0.52]];
+    ctx.font = "italic 11.5px Georgia";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const [dname, ox, oy] of districts) {
+      const dx = sc.x + ox * rPx, dy = sc.y + oy * rPx;
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(6, 18, 22, 0.85)";
+      ctx.strokeText(dname, dx, dy);
+      ctx.fillStyle = "#e8d5a8";
+      ctx.fillText(dname, dx, dy);
+    }
+  }
+  ctx.restore();
+}
+
+// =========================================================
+// ÉTIQUETTES GOOGLE MAPS (Disparition douce au zoom + Anti-collision 2D !)
+// =========================================================
+function boxesOverlap(a, b) {
+  return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+}
+
+function drawGoogleMapsLabelsAndSettlements(vr, relZoom, hiddenSet) {
+  const showPlaces = $("showPlacesChk").checked;
+  const placedBoxes = [];
+
+  // 1) VILLES, CAPITALES, BOURGS & VILLAGES (triés par importance — anti-collision Google Maps !)
+  if (showPlaces) {
+    for (const st of SORTED_SETTLEMENTS) {
+      if (hiddenSet.has(st.id)) continue;
+      if (st.x < vr.minX - 180 / cam.zoom || st.x > vr.maxX + 180 / cam.zoom ||
+          st.y < vr.minY - 180 / cam.zoom || st.y > vr.maxY + 180 / cam.zoom) continue;
+
+      // Plan urbain vectoriel quand on zoome vraiment dedans !
+      if (relZoom >= 28) drawProceduralCityPlan(st, relZoom);
+
+      // Courbe d'apparition Google Maps selon le rang de la localité
+      let alpha = 0;
+      if (st.major) {
+        alpha = smoothAlpha(relZoom, 0.55, 0.95, 1e6, 2e6);
+      } else if (st.tier === "capital") {
+        alpha = smoothAlpha(relZoom, 1.55, 2.35, 1e6, 2e6);
+      } else if (st.tier === "major_city" || st.tier === "city") {
+        alpha = smoothAlpha(relZoom, 3.6, 5.2, 1e6, 2e6);
+      } else if (st.tier === "town") {
+        alpha = smoothAlpha(relZoom, 7.2, 10.2, 1e6, 2e6);
+      } else {
+        alpha = smoothAlpha(relZoom, 12.0, 16.5, 1e6, 2e6);
+      }
+      if (alpha <= 0.02) continue;
+
+      const sc = worldToScreen(st.x, st.y);
+      const isCap = st.tier === "capital";
+      const isCity = st.tier === "major_city" || st.tier === "city";
+      const isTown = st.tier === "town";
+
+      const dotR = isCap ? 5.2 : isCity ? 4.0 : isTown ? 3.2 : 2.5;
+      const fontSize = isCap ? (st.major && relZoom < 2.5 ? 12.5 : 12) : isCity ? 11 : isTown ? 10.5 : 10;
+      const fontWeight = isCap ? "bold " : isCity ? "bold " : "";
+      ctx.font = `${fontWeight}${fontSize}px Georgia`;
+      const tw = ctx.measureText(st.name).width;
+      const labelY = sc.y + dotR + 10;
+      const box = { x1: sc.x - tw / 2 - 5, y1: sc.y - dotR - 3, x2: sc.x + tw / 2 + 5, y2: labelY + 7 };
+
+      // Si collision avec une ville plus importante déjà affichée, on dessine juste le petit point discret (ou on attend de zoomer un peu plus !)
+      const collides = placedBoxes.some(b => boxesOverlap(box, b));
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      // Marqueur circulaire net façon Google Maps
+      if (isCap) {
+        ctx.beginPath();
+        ctx.arc(sc.x, sc.y, dotR + 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(8, 22, 28, 0.88)";
+        ctx.fill();
+        ctx.strokeStyle = "#f5b85c";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(sc.x, sc.y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = "#f5b85c";
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(sc.x, sc.y, dotR, 0, Math.PI * 2);
+        ctx.fillStyle = isCity ? "#fff" : isTown ? "#d5f5f0" : "#9bd1db";
+        ctx.fill();
+        ctx.strokeStyle = "#081c24";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      if (!collides) {
+        placedBoxes.push(box);
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 3.2;
+        ctx.strokeStyle = "rgba(5, 16, 20, 0.92)";
+        ctx.strokeText(st.name, sc.x, labelY);
+        ctx.fillStyle = isCap ? "#fff8e1" : isCity ? "#ffffff" : isTown ? "#d7f2f7" : "#b8dde6";
+        ctx.fillText(st.name, sc.x, labelY);
+      }
+      ctx.restore();
+    }
+  }
+
+  // 2) NOMS DES 82 ROYAUMES — apparaissent au zoom continental et DISPARAISSENT DOUCEMENT quand tu zoomes dans les régions !
+  if ($("showBordersChk").checked) {
+    for (const k of ATLAS.kingdoms) {
+      if (hiddenSet.has(k.contId)) continue;
+      if (k.cx < vr.minX - 400 || k.cx > vr.maxX + 400 || k.cy < vr.minY - 300 || k.cy > vr.maxY + 300) continue;
+
+      // Les très grands royaumes (ex: Aethelgard) apparaissent un peu plus tôt et disparaissent un peu plus tard
+      const sizeFactor = Math.max(0.75, Math.min(1.5, (k.rad || 300) / 310));
+      const in0 = 1.35 / Math.sqrt(sizeFactor);
+      const in1 = 2.15 / Math.sqrt(sizeFactor);
+      const out0 = 5.4 * sizeFactor;
+      const out1 = 8.4 * sizeFactor;
+      const alpha = smoothAlpha(relZoom, in0, in1, out0, out1);
+      if (alpha <= 0.02) continue;
+
+      const sc = worldToScreen(k.cx, k.cy);
+      const px = Math.max(10.5, Math.min(20, 10 + relZoom * 1.45 * Math.sqrt(sizeFactor)));
+      const label = k.name.toUpperCase();
+
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.92;
+      ctx.font = `bold ${px.toFixed(1)}px Georgia`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const tw = ctx.measureText(label).width;
+      let ly = sc.y;
+      let box = { x1: sc.x - tw / 2 - 4, y1: ly - px * 0.65, x2: sc.x + tw / 2 + 4, y2: ly + px * 0.65 };
+      if (placedBoxes.some(b => boxesOverlap(box, b))) {
+        ly = sc.y + 20;
+        box = { x1: sc.x - tw / 2 - 4, y1: ly - px * 0.65, x2: sc.x + tw / 2 + 4, y2: ly + px * 0.65 };
+      }
+
+      ctx.lineWidth = 3.8;
+      ctx.strokeStyle = "rgba(6, 18, 24, 0.82)";
+      ctx.strokeText(label, sc.x, ly);
+      ctx.fillStyle = "#fce2a6";
+      ctx.fillText(label, sc.x, ly);
+      placedBoxes.push(box);
+      ctx.restore();
+    }
+  }
+
+  // 3) NOMS DES 6 CONTINENTS — grands titres en vue Monde, DISPARAISSENT DOUCEMENT quand tu zoomes vers les royaumes !
+  const contAlpha = smoothAlpha(relZoom, 0.25, 0.55, 1.75, 2.75);
+  if (contAlpha > 0.02) {
+    for (const c of ATLAS.continents) {
+      if (hiddenSet.has(c.id)) continue;
+      const sc = worldToScreen(c.labelPos[0], c.labelPos[1]);
+      const px = Math.max(15, Math.min(26, 18 * Math.pow(relZoom, 0.2)));
+      ctx.save();
+      ctx.globalAlpha = contAlpha;
+      ctx.font = `bold italic ${px.toFixed(1)}px Georgia`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 4.5;
+      ctx.strokeStyle = "rgba(4, 14, 18, 0.9)";
+      ctx.strokeText(c.name.toUpperCase(), sc.x, sc.y);
+      ctx.fillStyle = "#ffd98a";
+      ctx.fillText(c.name.toUpperCase(), sc.x, sc.y);
+      ctx.restore();
+    }
+  }
+}
+
+// ---------- COUCHES DE DESSIN PERSONNALISÉ DE L'UTILISATEUR ----------
+function drawLand(item, vr, isDraft = false) {
+  const b = BIOMES[item.biome] || BIOMES.plain;
+  const pts = isDraft
+    ? resolveLandPolygon(item.pts, item.seed || 1234, item.size || 1, item.createdZoom || cam.zoom, (item.rough ?? 0) > 0)
+    : item.pts;
+  if (!pts || pts.length < 3) return;
+  const bb = getBBox(pts, 40 / Math.max(0.03, item.createdZoom || 0.1));
+  if (!intersects(bb, vr)) return;
+  if (!isDraft && (bb.maxX - bb.minX) * cam.zoom < 2 && (bb.maxY - bb.minY) * cam.zoom < 2) return;
+
+  const flat = buildFractalPoints(pts, true, item.seed || 1234, item.rough ?? 0.30, vr, 24);
+  if (flat.length < 6) return;
+
+  ctx.save();
+  traceFlatToScreen(flat, true);
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "rgba(45, 212, 191, 0.15)";
+  ctx.lineWidth = 24;
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(186, 230, 253, 0.24)";
+  ctx.lineWidth = 9;
+  ctx.stroke();
+  ctx.fillStyle = b.fill;
+  ctx.fill();
+  ctx.strokeStyle = b.hi;
+  ctx.lineWidth = 4;
+  ctx.globalAlpha = 0.38;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = b.edge;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawRiver(item, vr, isDraft = false) {
+  const cz = Math.max(0.03, item.createdZoom || 0.1);
+  if (!isDraft && cam.zoom < cz * 0.035) return;
+  const rawPts = isDraft && (item.rough ?? 0) > 0 ? simplifyRDP(item.pts, 20 / cz) : item.pts;
+  if (!rawPts || rawPts.length < 2) return;
+  const bb = getBBox(rawPts, 40 / cz);
+  if (!intersects(bb, vr)) return;
+
+  const flat = buildFractalPoints(rawPts, false, item.seed || 444, item.rough ?? 0.34, vr, 22);
+  if (flat.length < 4) return;
+  const baseW = ((item.size || 1) * 4.2 / cz) * cam.zoom;
+  const clampedBase = Math.max(1.3, Math.min(40, baseW));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  const segCount = Math.floor(flat.length / 2) - 1;
+  const stepChunk = Math.max(1, Math.floor(segCount / 18));
+  for (let i = 0; i < segCount; i += stepChunk) {
+    const t = i / Math.max(1, segCount);
+    const w = Math.max(1.0, clampedBase * (0.35 + t * 1.15));
+    ctx.beginPath();
+    const endI = Math.min(segCount, i + stepChunk);
+    for (let j = i; j <= endI; j++) {
+      const sx = (flat[j * 2] - cam.x) * cam.zoom + viewW / 2;
+      const sy = (flat[j * 2 + 1] - cam.y) * cam.zoom + viewH / 2;
+      if (j === i) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.strokeStyle = "rgba(14, 116, 144, 0.52)";
+    ctx.lineWidth = w + 2.6;
+    ctx.stroke();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = w;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawMountains(item, vr, isDraft = false) {
+  const cz = Math.max(0.03, item.createdZoom || 0.1);
+  if (!isDraft && cam.zoom < cz * 0.04) return;
+  const peakWorld = (item.size || 1) * 24 / cz;
+  const rawPts = isDraft && (item.rough ?? 0) > 0 ? simplifyRDP(item.pts, 20 / cz) : item.pts;
+  if (!rawPts || !rawPts.length) return;
+  const bb = getBBox(rawPts, peakWorld * 2.2);
+  if (!intersects(bb, vr)) return;
+
+  let samples = [];
+  if (rawPts.length >= 2) {
+    const flat = buildFractalPoints(rawPts, false, item.seed || 777, item.rough ?? 0.18, vr, 12);
+    samples = sampleAlongFlat(flat, peakWorld * 0.65);
+  }
+  if (!samples.length) {
+    const p0 = rawPts[0], p1 = rawPts[rawPts.length - 1] || p0;
+    samples.push({ x: (p0[0] + p1[0]) * 0.5, y: (p0[1] + p1[1]) * 0.5 });
+  }
+
+  const peaks = [];
+  samples.forEach((s, idx) => {
+    const h1 = hash01(item.seed || 777, idx * 17 + 1);
+    const h2 = hash01(item.seed || 777, idx * 17 + 2);
+    const h3 = hash01(item.seed || 777, idx * 17 + 3);
+    const pw = peakWorld * (0.72 + h3 * 0.52);
+    const ph = pw * (0.78 + h1 * 0.34);
+    peaks.push({ x: s.x + (h1 - 0.5) * peakWorld * 0.35, y: s.y + (h2 - 0.5) * peakWorld * 0.45, pw, ph, snow: h3 > 0.35 });
+    if (h1 > 0.42) {
+      peaks.push({ x: s.x - (h1 - 0.5) * peakWorld * 0.3 + peakWorld * 0.24, y: s.y + peakWorld * 0.22, pw: pw * 0.6, ph: ph * 0.56, snow: false });
+    }
+  });
+  peaks.sort((a, b) => a.y - b.y);
+
+  ctx.save();
+  peaks.forEach(p => {
+    if (p.x + p.pw < vr.minX || p.x - p.pw > vr.maxX || p.y + p.ph < vr.minY || p.y - p.ph > vr.maxY) return;
+    const sc = worldToScreen(p.x, p.y);
+    const w = p.pw * cam.zoom, h = p.ph * cam.zoom;
+    if (w < 2.5) return;
+
+    ctx.beginPath();
+    ctx.moveTo(sc.x, sc.y - h);
+    ctx.lineTo(sc.x - w * 0.65, sc.y + h * 0.15);
+    ctx.lineTo(sc.x + w * 0.05, sc.y + h * 0.18);
+    ctx.closePath();
+    ctx.fillStyle = "#8c7b6b";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(sc.x, sc.y - h);
+    ctx.lineTo(sc.x + w * 0.05, sc.y + h * 0.18);
+    ctx.lineTo(sc.x + w * 0.68, sc.y + h * 0.15);
+    ctx.closePath();
+    ctx.fillStyle = "#473b33";
+    ctx.fill();
+
+    if (p.snow && w >= 10) {
+      ctx.beginPath();
+      ctx.moveTo(sc.x, sc.y - h);
+      ctx.lineTo(sc.x - w * 0.22, sc.y - h * 0.55);
+      ctx.lineTo(sc.x + w * 0.02, sc.y - h * 0.62);
+      ctx.lineTo(sc.x + w * 0.22, sc.y - h * 0.52);
+      ctx.closePath();
+      ctx.fillStyle = "#e8f4f8";
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.moveTo(sc.x - w * 0.65, sc.y + h * 0.15);
+    ctx.lineTo(sc.x, sc.y - h);
+    ctx.lineTo(sc.x + w * 0.68, sc.y + h * 0.15);
+    ctx.moveTo(sc.x, sc.y - h);
+    ctx.lineTo(sc.x + w * 0.04, sc.y + h * 0.14);
+    ctx.strokeStyle = "#1c1410";
+    ctx.lineWidth = Math.max(1, Math.min(2.5, w * 0.055));
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawForest(item, vr, isDraft = false) {
+  const cz = Math.max(0.03, item.createdZoom || 0.1);
+  if (!isDraft && cam.zoom < cz * 0.04) return;
+  const treeWorld = (item.size || 1) * 16 / cz;
+  const rawPts = isDraft && (item.rough ?? 0) > 0 ? simplifyRDP(item.pts, 20 / cz) : item.pts;
+  if (!rawPts || !rawPts.length) return;
+  const bb = getBBox(rawPts, treeWorld * 2.4);
+  if (!intersects(bb, vr)) return;
+
+  let samples = [];
+  if (rawPts.length >= 2) {
+    const flat = buildFractalPoints(rawPts, false, item.seed || 888, item.rough ?? 0.22, vr, 12);
+    samples = sampleAlongFlat(flat, treeWorld * 0.58);
+  }
+  if (!samples.length) {
+    const p0 = rawPts[0], p1 = rawPts[rawPts.length - 1] || p0;
+    samples.push({ x: (p0[0] + p1[0]) * 0.5, y: (p0[1] + p1[1]) * 0.5 });
+  }
+
+  const puffs = [];
+  samples.forEach((s, idx) => {
+    for (let k = 0; k < 2; k++) {
+      const h1 = hash01(item.seed || 888, idx * 31 + k * 7 + 1);
+      const h2 = hash01(item.seed || 888, idx * 31 + k * 7 + 2);
+      const h3 = hash01(item.seed || 888, idx * 31 + k * 7 + 3);
+      puffs.push({ x: s.x + (h1 - 0.5) * treeWorld * 1.15, y: s.y + (h2 - 0.5) * treeWorld * 0.9, r: treeWorld * (0.45 + h3 * 0.4), shade: h1 });
+    }
+  });
+  puffs.sort((a, b) => a.y - b.y);
+
+  ctx.save();
+  puffs.forEach(p => {
+    if (p.x + p.r < vr.minX || p.x - p.r > vr.maxX || p.y + p.r < vr.minY || p.y - p.r > vr.maxY) return;
+    const sc = worldToScreen(p.x, p.y);
+    const r = p.r * cam.zoom;
+    if (r < 2) return;
+    ctx.beginPath();
+    ctx.arc(sc.x + r * 0.14, sc.y + r * 0.22, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(8, 28, 18, 0.42)";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sc.x, sc.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = p.shade > 0.5 ? "#226b46" : "#1b5738";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sc.x - r * 0.22, sc.y - r * 0.22, r * 0.52, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(110, 231, 183, 0.24)";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(sc.x, sc.y, r, 0, Math.PI * 2);
+    ctx.strokeStyle = "#0e2e1d";
+    ctx.lineWidth = Math.max(0.8, Math.min(2.0, r * 0.1));
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawStrokeLine(item, vr, isDraft = false) {
+  const cz = Math.max(0.03, item.createdZoom || 0.1);
+  if (!isDraft && cam.zoom < cz * 0.035) return;
+  const isInk = item.type === "ink";
+  const rawPts = isDraft && !isInk && (item.rough ?? 0) > 0 ? simplifyRDP(item.pts, 20 / cz) : item.pts;
+  if (!rawPts || rawPts.length < 2) return;
+  const bb = getBBox(rawPts, 40 / cz);
+  if (!intersects(bb, vr)) return;
+
+  const rough = isInk ? 0 : (item.rough ?? 0.15);
+  const flat = buildFractalPoints(rawPts, false, item.seed || 333, rough, vr, 20);
+  if (flat.length < 4) return;
+  const wScreen = Math.max(1.5, Math.min(26, ((item.size || 1) * 2.6 / cz) * cam.zoom));
+
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  traceFlatToScreen(flat, false);
+  if (item.type === "road") {
+    ctx.strokeStyle = "#4a3319";
+    ctx.lineWidth = wScreen + 2.4;
+    ctx.stroke();
+    ctx.strokeStyle = "#e8c488";
+    ctx.lineWidth = wScreen;
+    ctx.setLineDash([Math.max(5, wScreen * 2.2), Math.max(3, wScreen * 1.1)]);
+    ctx.stroke();
+  } else if (item.type === "border") {
+    ctx.strokeStyle = "rgba(248, 113, 113, 0.9)";
+    ctx.lineWidth = Math.max(2, wScreen * 0.95);
+    ctx.setLineDash([12, 7]);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = "#f4ebd3";
+    ctx.lineWidth = Math.max(1.5, wScreen);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawUserPinOrText(item, vr) {
+  const padW = 220 / cam.zoom;
+  if (item.x < vr.minX - padW || item.x > vr.maxX + padW ||
+      item.y < vr.minY - padW || item.y > vr.maxY + padW) return;
+  const cz = item.createdZoom || 0.08;
+  if (cam.zoom < cz * 0.25) return;
+
+  const sc = worldToScreen(item.x, item.y);
+  ctx.save();
+  if (item.type === "pin") {
+    ctx.fillStyle = "rgba(9, 25, 31, 0.92)";
+    ctx.strokeStyle = "#5eead4";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(sc.x, sc.y, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = "14px Georgia";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(item.icon || "📍", sc.x, sc.y + 1);
+    if (item.label) {
+      ctx.font = "bold 12.5px Georgia";
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(6, 18, 22, 0.92)";
+      ctx.strokeText(item.label, sc.x, sc.y + 23);
+      ctx.fillStyle = "#fff";
+      ctx.fillText(item.label, sc.x, sc.y + 23);
+    }
+  } else if (item.type === "text") {
+    const pxSize = Math.max(12, Math.min(36, 15 * (item.size || 1) * Math.pow(cam.zoom / cz, 0.25)));
+    ctx.font = `bold italic ${pxSize.toFixed(1)}px Georgia`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(5, 16, 20, 0.85)";
+    ctx.strokeText(item.label || "", sc.x, sc.y);
+    ctx.fillStyle = "#f5d79b";
+    ctx.fillText(item.label || "", sc.x, sc.y);
+  }
+  ctx.restore();
+}
+
+function drawMeasuredRoute() {
+  if (!travelPts.length) return;
+  ctx.save();
+  if (travelPts.length === 2) {
+    const a = worldToScreen(travelPts[0].x, travelPts[0].y);
+    const b = worldToScreen(travelPts[1].x, travelPts[1].y);
+    ctx.strokeStyle = "#f5b85c";
+    ctx.lineWidth = 3.5;
+    ctx.setLineDash([10, 6]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  travelPts.forEach((p, idx) => {
+    const sc = worldToScreen(p.x, p.y);
+    ctx.fillStyle = idx === 0 ? "#5cf58a" : "#ff6b6b";
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(sc.x, sc.y, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawSelectedHalo() {
+  if (!selectedPlace) return;
+  const sc = worldToScreen(selectedPlace.x, selectedPlace.y);
+  ctx.save();
+  ctx.strokeStyle = "#5eead4";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(sc.x, sc.y, 14, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = "rgba(94, 234, 212, 0.32)";
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.arc(sc.x, sc.y, 19, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function render(now) {
+  rafNeeded = false;
+
+  // Animation douce flyTo (comme Google Maps)
+  if (flyAnim) {
+    const tRaw = Math.min(1, ((now || performance.now()) - flyAnim.t0) / flyAnim.dur);
+    const t = tRaw < 0.5 ? 4 * tRaw * tRaw * tRaw : 1 - Math.pow(-2 * tRaw + 2, 3) / 2;
+    cam.x = flyAnim.x0 + (flyAnim.x1 - flyAnim.x0) * t;
+    cam.y = flyAnim.y0 + (flyAnim.y1 - flyAnim.y0) * t;
+    cam.zoom = Math.exp(flyAnim.lz0 + (flyAnim.lz1 - flyAnim.lz0) * t);
+    if (tRaw >= 1) flyAnim = null;
+    else requestRender();
+  }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const tl = screenToWorld(0, 0);
+  const br = screenToWorld(viewW, viewH);
+  const vr = { minX: tl.x, minY: tl.y, maxX: br.x, maxY: br.y };
+  const relZoom = getRelZoom();
+  const hiddenSet = new Set(mapData.hiddenAtlasIds || []);
+
+  drawOceanAndGrid(vr, relZoom);
+
+  // 1. Couche Atlas Canonique de Névaris (Continents + Royaumes + Frontières + Reliefs + Routes)
+  if (mapData.atlasEnabled) {
+    drawAtlasContinentsAndBorders(vr, relZoom, hiddenSet);
+    ATLAS.features.forEach(f => {
+      if (hiddenSet.has(f.id)) return;
+      if (f.type === "river") drawRiver(f, vr, false);
+      else if (f.type === "forest") drawForest(f, vr, false);
+      else if (f.type === "mountain") drawMountains(f, vr, false);
+    });
+    drawAtlasRoads(vr, relZoom);
+  }
+
+  // 2. Couches dessinées par l'utilisateur (toujours au-dessus et libres à éditer !)
+  mapData.items.forEach(i => { if (i.type === "land") drawLand(i, vr, false); });
+  if (draftItem && draftItem.type === "land") drawLand(draftItem, vr, true);
+
+  mapData.items.forEach(i => { if (i.type === "river") drawRiver(i, vr, false); });
+  if (draftItem && draftItem.type === "river") drawRiver(draftItem, vr, true);
+
+  mapData.items.forEach(i => { if (i.type === "road" || i.type === "border" || i.type === "ink") drawStrokeLine(i, vr, false); });
+  if (draftItem && (draftItem.type === "road" || draftItem.type === "border" || draftItem.type === "ink")) drawStrokeLine(draftItem, vr, true);
+
+  mapData.items.forEach(i => { if (i.type === "forest") drawForest(i, vr, false); });
+  if (draftItem && draftItem.type === "forest") drawForest(draftItem, vr, true);
+
+  mapData.items.forEach(i => { if (i.type === "mountain") drawMountains(i, vr, false); });
+  if (draftItem && draftItem.type === "mountain") drawMountains(draftItem, vr, true);
+
+  // 3. Étiquettes Google Maps (Villes/Villages, Royaumes qui disparaissent au zoom, Continents)
+  if (mapData.atlasEnabled) {
+    drawGoogleMapsLabelsAndSettlements(vr, relZoom, hiddenSet);
+  }
+
+  // 4. Marqueurs personnalisés, halo de sélection & trajet mesuré
+  mapData.items.forEach(i => { if (i.type === "pin" || i.type === "text") drawUserPinOrText(i, vr); });
+  drawSelectedHalo();
+  drawMeasuredRoute();
+}
+
+function requestRender() {
+  if (!rafNeeded) {
+    rafNeeded = true;
+    requestAnimationFrame(render);
+  }
+}
+
+// =========================================================
+// RECHERCHE INSTANTANÉE & FICHE INFO FAÇON GOOGLE MAPS
+// =========================================================
+function showPlaceInfo(info) {
+  selectedPlace = info;
+  $("picTitle").textContent = info.title;
+  $("picMeta").textContent = info.meta;
+  $("picDesc").textContent = info.desc || "";
+  $("placeInfoCard").classList.add("open");
+  requestRender();
+}
+function hidePlaceInfo() {
+  selectedPlace = null;
+  $("placeInfoCard").classList.remove("open");
+  requestRender();
+}
+$("picCloseBtn").onclick = hidePlaceInfo;
+$("picZoomBtn").onclick = () => {
+  if (!selectedPlace) return;
+  const nextZ = Math.max(selectedPlace.zoomTarget || 24, getRelZoom() * 2.5);
+  flyTo(selectedPlace.x, selectedPlace.y, Math.min(200, nextZ));
+};
+$("picRouteBtn").onclick = () => {
+  if (!selectedPlace) return;
+  if (travelPts.length >= 2) travelPts = [];
+  travelPts.push({ x: selectedPlace.x, y: selectedPlace.y });
+  $("mainStageGrid").classList.add("with-side");
+  document.querySelector('.side-tabs button[data-stab="voyage"]').click();
+  updateTravelMetrics();
+  setTimeout(resizeCanvas, 40);
+  requestRender();
+};
+$("picNoteBtn").onclick = () => {
+  if (!selectedPlace) return;
+  const k = "sandbox_nevaris_notes_v1";
+  const prev = localStorage.getItem(k) || "";
+  localStorage.setItem(k, (prev ? prev.trimEnd() + "\n" : "") + `[Carte] ${selectedPlace.title} (${selectedPlace.meta}) — ${selectedPlace.desc}`);
+  $("picNoteBtn").textContent = "✅ Ajouté !";
+  setTimeout(() => { $("picNoteBtn").textContent = "📌 Note RP"; }, 1500);
+};
+
+function inspectAtWorld(wx, wy) {
+  if (!mapData.atlasEnabled) return;
+  const hiddenSet = new Set(mapData.hiddenAtlasIds || []);
+  const relZoom = getRelZoom();
+  const tol = 18 / cam.zoom;
+
+  // 1) Vérifier si on clique sur une ville/capitale/village visible
+  let bestSt = null, bestD = tol;
+  for (const st of SORTED_SETTLEMENTS) {
+    if (hiddenSet.has(st.id)) continue;
+    const minVisible = st.major ? 0.5 : st.tier === "capital" ? 1.5 : (st.tier === "major_city" || st.tier === "city") ? 3.5 : st.tier === "town" ? 7.0 : 11.5;
+    if (relZoom < minVisible) continue;
+    const d = Math.hypot(st.x - wx, st.y - wy);
+    if (d < bestD) { bestD = d; bestSt = st; }
+  }
+  if (bestSt) {
+    const zTarget = bestSt.tier === "capital" ? 145 : bestSt.tier === "city" || bestSt.tier === "major_city" ? 165 : 180;
+    showPlaceInfo({
+      title: `${TIER_LABEL[bestSt.tier] || "📍"} ${bestSt.name}`,
+      meta: `${bestSt.kingdom} • ${bestSt.continent}`,
+      desc: bestSt.desc,
+      x: bestSt.x, y: bestSt.y,
+      zoomTarget: zTarget
+    });
+    return;
+  }
+
+  // 2) Sinon identifier le Royaume cliqué (intérieur de son continent & cellule Voronoi)
+  for (const cont of ATLAS.continents) {
+    if (hiddenSet.has(cont.id) || !pointInPoly(wx, wy, cont.pts)) continue;
+    const ks = KINGDOMS_BY_CONT.get(cont.id) || [];
+    for (const k of ks) {
+      if (k.cell && k.cell.length >= 3 && pointInPoly(wx, wy, k.cell)) {
+        const extra = [
+          k.capital ? `Capitale : ${k.capital}` : "",
+          k.regime ? `Régime : ${k.regime}` : "",
+          k.currency ? `Monnaie : ${k.currency}` : "",
+          k.races ? `Peuples : ${k.races}` : ""
+        ].filter(Boolean).join(" • ");
+        showPlaceInfo({
+          title: `🚩 Royaume de ${k.name}`,
+          meta: `Continent : ${k.continent}`,
+          desc: (k.notes ? k.notes + " " : "") + extra,
+          x: k.cx, y: k.cy,
+          zoomTarget: 9.5
+        });
+        return;
+      }
+    }
+  }
+  hidePlaceInfo();
+}
+
+function buildSearchMatches(q) {
+  const nq = normTxt(q.trim());
+  if (!nq) return [];
+  const res = [];
+  // Continents
+  for (const c of ATLAS.continents) {
+    if (normTxt(c.name).includes(nq)) {
+      res.push({ name: c.name, sub: "Continent de Névaris", tag: "Continent", x: c.labelPos[0], y: c.labelPos[1], z: 1.6,
+        info: { title: `🌍 ${c.name}`, meta: "Continent de Névaris", desc: "Zoome pour découvrir ses royaumes, frontières et cités.", x: c.labelPos[0], y: c.labelPos[1], zoomTarget: 3.5 }
+      });
+    }
+  }
+  // Royaumes
+  for (const k of ATLAS.kingdoms) {
+    if (normTxt(k.name).includes(nq)) {
+      res.push({ name: k.name, sub: `${k.continent} • Cap. ${k.capital}`, tag: "Royaume", x: k.cx, y: k.cy, z: 4.5,
+        info: { title: `🚩 Royaume de ${k.name}`, meta: k.continent, desc: `Capitale : ${k.capital}. ${k.notes || ""}`, x: k.cx, y: k.cy, zoomTarget: 9 }
+      });
+    }
+  }
+  // 583 Capitales, villes, bourgs et villages
+  for (const st of SORTED_SETTLEMENTS) {
+    if (normTxt(st.name).includes(nq) || normTxt(st.kingdom).includes(nq)) {
+      const zMap = { capital: 8.5, major_city: 11, city: 13, town: 19, village: 28 };
+      res.push({ name: st.name, sub: `${st.kingdom} (${st.continent})`, tag: TIER_LABEL[st.tier] || "Lieu", x: st.x, y: st.y, z: zMap[st.tier] || 18,
+        info: { title: `${TIER_LABEL[st.tier] || "📍"} ${st.name}`, meta: `${st.kingdom} • ${st.continent}`, desc: st.desc, x: st.x, y: st.y, zoomTarget: 55 }
+      });
+    }
+    if (res.length >= 25) break;
+  }
+  // Marqueurs personnalisés de l'utilisateur
+  for (const it of mapData.items) {
+    if ((it.type === "pin" || it.type === "text") && normTxt(it.label).includes(nq)) {
+      res.push({ name: it.label, sub: "Marqueur personnalisé", tag: it.icon || "📍", x: it.x, y: it.y, z: Math.max(4, (it.createdZoom || 0.1) / baseWorldZoom()),
+        info: { title: `${it.icon || "📍"} ${it.label}`, meta: "Marqueur personnel", desc: "Ajouté par toi sur la carte.", x: it.x, y: it.y, zoomTarget: 30 }
+      });
+    }
+  }
+  return res.slice(0, 18);
+}
+
+$("mapSearchInput").addEventListener("input", e => {
+  const val = e.target.value;
+  $("mapSearchClear").style.display = val ? "inline-flex" : "none";
+  const hits = buildSearchMatches(val);
+  const box = $("searchResults");
+  if (!hits.length) { box.classList.remove("open"); box.innerHTML = ""; return; }
+  box.innerHTML = hits.map((h, i) => `
+    <div class="sr-item" data-sidx="${i}">
+      <div><strong>${esc(h.name)}</strong><span class="sr-sub">${esc(h.sub)}</span></div>
+      <span class="sr-tag">${esc(h.tag)}</span>
+    </div>
+  `).join("");
+  box.classList.add("open");
+  box.querySelectorAll(".sr-item").forEach(el => {
+    el.onclick = () => {
+      const h = hits[Number(el.dataset.sidx)];
+      box.classList.remove("open");
+      $("mapSearchInput").value = h.name;
+      $("mapSearchClear").style.display = "inline-flex";
+      flyTo(h.x, h.y, h.z);
+      showPlaceInfo(h.info);
+    };
+  });
+});
+$("mapSearchClear").onclick = () => {
+  $("mapSearchInput").value = "";
+  $("mapSearchClear").style.display = "none";
+  $("searchResults").classList.remove("open");
+  hidePlaceInfo();
+};
+
+// ---------- MODALE INLINE POUR LIEUX & TEXTES ----------
+let pendingModalCb = null;
+function openMapInputModal(title, placeholder, cb) {
+  pendingModalCb = cb;
+  $("mimTitle").textContent = title;
+  $("mimField").placeholder = placeholder;
+  $("mimField").value = "";
+  $("mapInputModal").classList.add("open");
+  setTimeout(() => $("mimField").focus(), 30);
+}
+function closeMapInputModal() {
+  $("mapInputModal").classList.remove("open");
+  pendingModalCb = null;
+}
+$("mimCancel").onclick = closeMapInputModal;
+$("mimOk").onclick = () => {
+  const val = $("mimField").value.trim();
+  const cb = pendingModalCb;
+  closeMapInputModal();
+  if (cb) cb(val);
+};
+$("mimField").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("mimOk").click(); }
+  else if (e.key === "Escape") closeMapInputModal();
+});
+$("mapInputModal").addEventListener("click", e => {
+  if (e.target === $("mapInputModal")) closeMapInputModal();
+});
+
+// ---------- GOMME INTELLIGENTE (efface tes éléments OU masque un élément par défaut de l'Atlas) ----------
+function eraseAtWorld(wx, wy) {
+  const tol = 22 / cam.zoom;
+  for (let idx = mapData.items.length - 1; idx >= 0; idx--) {
+    const it = mapData.items[idx];
+    if (it.type === "land") continue;
+    if (it.type === "pin" || it.type === "text") {
+      if (Math.hypot(it.x - wx, it.y - wy) <= tol * 1.45) {
+        pushUndo(); mapData.items.splice(idx, 1); saveMap(); requestRender(); return true;
+      }
+    } else if (Array.isArray(it.pts)) {
+      if (it.pts.some(p => Math.hypot(p[0] - wx, p[1] - wy) <= tol * 1.6)) {
+        pushUndo(); mapData.items.splice(idx, 1); saveMap(); requestRender(); return true;
+      }
+      for (let i = 0; i < it.pts.length - 1; i++) {
+        if (perpDistToSeg([wx, wy], it.pts[i], it.pts[i + 1]) <= tol * 1.45) {
+          pushUndo(); mapData.items.splice(idx, 1); saveMap(); requestRender(); return true;
+        }
+      }
+    }
+  }
+  for (let idx = mapData.items.length - 1; idx >= 0; idx--) {
+    const it = mapData.items[idx];
+    if (it.type !== "land" || !Array.isArray(it.pts) || it.pts.length < 3) continue;
+    let hit = pointInPoly(wx, wy, it.pts);
+    if (!hit) {
+      for (let i = 0; i < it.pts.length; i++) {
+        if (perpDistToSeg([wx, wy], it.pts[i], it.pts[(i + 1) % it.pts.length]) <= tol * 1.5) { hit = true; break; }
+      }
+    }
+    if (hit) {
+      pushUndo(); mapData.items.splice(idx, 1); saveMap(); requestRender(); return true;
+    }
+  }
+  // Permet aussi de gommer une localité de l'Atlas si l'utilisateur personnalise sa carte
+  if (mapData.atlasEnabled) {
+    const hiddenSet = new Set(mapData.hiddenAtlasIds || []);
+    for (const st of SORTED_SETTLEMENTS) {
+      if (hiddenSet.has(st.id)) continue;
+      if (Math.hypot(st.x - wx, st.y - wy) <= tol) {
+        pushUndo();
+        mapData.hiddenAtlasIds.push(st.id);
+        saveMap(); requestRender(); return true;
+      }
+    }
+  }
+  return false;
+}
+
+// ---------- INTERACTION TACTILE & SOURIS ----------
+function getLocalXY(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  $("searchResults").classList.remove("open");
+  const pos = getLocalXY(e);
+  const w = screenToWorld(pos.x, pos.y);
+
+  if (e.button === 0 && !spaceDown && activePointers.size === 0) {
+    if (activeTool === "erase") { eraseAtWorld(w.x, w.y); return; }
+    if (activeTool === "route") {
+      if (travelPts.length >= 2) travelPts = [];
+      travelPts.push(w);
+      updateTravelMetrics();
+      requestRender();
+      return;
+    }
+    if (activeTool === "pin") {
+      openMapInputModal(`${activePinIcon} Nom du lieu`, "Ex : Val-du-Roi, Taverne du Loup...", label => {
+        pushUndo();
+        mapData.items.push({ id: "pin_" + Date.now(), type: "pin", icon: activePinIcon, label, x: w.x, y: w.y, createdZoom: cam.zoom });
+        saveMap(); requestRender();
+      });
+      return;
+    }
+    if (activeTool === "text") {
+      openMapInputModal("🔤 Texte calligraphié", "Ex : Mer d'Écume, Quartier des Docks...", label => {
+        if (!label) return;
+        pushUndo();
+        mapData.items.push({ id: "txt_" + Date.now(), type: "text", label, x: w.x, y: w.y, size: brushSize, createdZoom: cam.zoom });
+        saveMap(); requestRender();
+      });
+      return;
+    }
+  }
+
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  activePointers.set(e.pointerId, pos);
+  flyAnim = null;
+
+  if (activePointers.size === 2) {
+    draftItem = null;
+    isPanning = false;
+    const [p1, p2] = [...activePointers.values()];
+    pinchStart = {
+      dist: Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1,
+      midX: (p1.x + p2.x) / 2,
+      midY: (p1.y + p2.y) / 2,
+      camX: cam.x, camY: cam.y, camZoom: cam.zoom
+    };
+    requestRender();
+    return;
+  }
+
+  if (e.button === 2 || e.button === 1 || spaceDown || activeTool === "pan") {
+    isPanning = true;
+    panLast = pos;
+    panStartPos = pos;
+    panMoved = false;
+    canvas.classList.add("panning");
+    return;
+  }
+
+  const beautify = $("beautifyChk").checked;
+  const roughMap = { land: 0.30, river: 0.34, mountain: 0.18, forest: 0.22, road: 0.15, border: 0.12, ink: 0 };
+  draftItem = {
+    id: activeTool + "_" + Date.now(),
+    type: activeTool,
+    biome: activeBiome,
+    size: brushSize,
+    seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
+    rough: beautify ? (roughMap[activeTool] ?? 0.2) : 0,
+    createdZoom: cam.zoom,
+    pts: [[w.x, w.y]]
+  };
+  requestRender();
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!activePointers.has(e.pointerId)) return;
+  const pos = getLocalXY(e);
+  activePointers.set(e.pointerId, pos);
+
+  if (activePointers.size === 2 && pinchStart) {
+    const [p1, p2] = [...activePointers.values()];
+    const curDist = Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1;
+    const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+    const newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchStart.camZoom * (curDist / pinchStart.dist)));
+    const worldAtStartMidX = (pinchStart.midX - viewW / 2) / pinchStart.camZoom + pinchStart.camX;
+    const worldAtStartMidY = (pinchStart.midY - viewH / 2) / pinchStart.camZoom + pinchStart.camY;
+    cam.zoom = newZoom;
+    cam.x = worldAtStartMidX - (midX - viewW / 2) / newZoom;
+    cam.y = worldAtStartMidY - (midY - viewH / 2) / newZoom;
+    requestRender();
+    return;
+  }
+
+  if (isPanning && panLast) {
+    if (panStartPos && Math.hypot(pos.x - panStartPos.x, pos.y - panStartPos.y) > 5) panMoved = true;
+    cam.x -= (pos.x - panLast.x) / cam.zoom;
+    cam.y -= (pos.y - panLast.y) / cam.zoom;
+    panLast = pos;
+    requestRender();
+    return;
+  }
+
+  if (draftItem) {
+    const w = screenToWorld(pos.x, pos.y);
+    const pts = draftItem.pts;
+    const prev = pts[pts.length - 1];
+    const minPx = draftItem.type === "ink" ? 4 : 10;
+    if (Math.hypot(w.x - prev[0], w.y - prev[1]) * cam.zoom >= minPx) {
+      pts.push([w.x, w.y]);
+    } else if (pts.length === 1) {
+      pts.push([w.x, w.y]);
+    } else {
+      pts[pts.length - 1] = [w.x, w.y];
+    }
+    requestRender();
+  }
+});
+
+function endPointer(e) {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) pinchStart = null;
+  if (isPanning && activePointers.size === 0) {
+    const wasTap = !panMoved && activeTool === "pan" && e.button === 0;
+    const tapPos = panLast;
+    isPanning = false; panLast = null; panStartPos = null;
+    canvas.classList.remove("panning");
+    if (wasTap && tapPos) {
+      const w = screenToWorld(tapPos.x, tapPos.y);
+      inspectAtWorld(w.x, w.y);
+    }
+  }
+  if (draftItem && activePointers.size === 0) {
+    const cz = Math.max(0.03, draftItem.createdZoom || cam.zoom);
+    const beautify = draftItem.rough > 0;
+    const allowTapStamp = ["land", "mountain", "forest"].includes(draftItem.type);
+    const pts = draftItem.pts;
+    let totalPx = 0;
+    for (let i = 1; i < pts.length; i++) totalPx += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) * cam.zoom;
+
+    if (totalPx > 4 || allowTapStamp) {
+      if (draftItem.type === "land") {
+        draftItem.pts = resolveLandPolygon(pts, draftItem.seed, draftItem.size, cz, beautify);
+      } else if (draftItem.type === "ink") {
+        draftItem.pts = simplifyRDP(pts, 2.2 / cz);
+      } else if (beautify && pts.length > 2) {
+        draftItem.pts = simplifyRDP(pts, 20 / cz);
+      }
+      if (draftItem.pts.length >= (allowTapStamp ? 1 : 2)) {
+        pushUndo();
+        mapData.items.push(draftItem);
+        saveMap();
+      }
+    }
+    draftItem = null;
+    requestRender();
+  }
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const pos = getLocalXY(e);
+  const factor = e.deltaY < 0 ? 1.24 : 1 / 1.24;
+  zoomAt(pos.x, pos.y, factor);
+}, { passive: false });
+
+// Double-clic en mode Explorer = Zoom Google Maps doux à l'endroit cliqué !
+canvas.addEventListener("dblclick", e => {
+  if (activeTool !== "pan") return;
+  const pos = getLocalXY(e);
+  const w = screenToWorld(pos.x, pos.y);
+  flyTo(w.x, w.y, Math.min(MAX_ZOOM / baseWorldZoom(), getRelZoom() * 2.4));
+});
+
+// ---------- BARRE D'OUTILS ----------
+const TOOL_HINTS = {
+  pan:      "✋ Glisse & zoome (façon Google Maps) • Clique une ville/royaume pour sa fiche • Choisis un pinceau pour dessiner",
+  land:     "🏝️ Dessine un contour (ou une simple ligne droite) → île / continent aux côtes fractales",
+  river:    "🌊 Tire une ligne droite → rivière sinueuse qui s'élargit naturellement",
+  mountain: "⛰️ Tire une ligne droite (ou clique) → chaîne de montagnes dessinée à l'encre",
+  forest:   "🌲 Tire une ligne droite (ou clique) → massif forestier ombré",
+  road:     "🛣️ Tire une ligne droite → route marchande organique",
+  border:   "🚩 Trace une frontière de royaume en pointillés rouges",
+  ink:      "✒️ Encre nette (zoome fort dans une ville pour tracer rues, remparts ou maisons !)",
+  pin:      "📍 Clique n'importe où pour poser un lieu personnalisé",
+  text:     "🔤 Clique pour écrire un nom calligraphié sur la carte",
+  route:    "🧭 Clique 2 points sur la carte pour calculer distance, durée et coût du voyage",
+  erase:    "🧽 Clique sur un tracé, île ou marqueur pour le supprimer"
+};
+
+function setTool(t) {
+  activeTool = t;
+  $("toolBar").querySelectorAll("button[data-tool]").forEach(b => b.classList.toggle("active-tool", b.dataset.tool === t));
+  $("biomePicker").style.display = t === "land" ? "flex" : "none";
+  $("pinPicker").style.display = t === "pin" ? "flex" : "none";
+  $("hudStatus").textContent = TOOL_HINTS[t] || "";
+  canvas.classList.toggle("draw-cursor", !["pan", "erase"].includes(t));
+  canvas.classList.toggle("erase-cursor", t === "erase");
+  if (t === "route") {
+    $("mainStageGrid").classList.add("with-side");
+    document.querySelector('.side-tabs button[data-stab="voyage"]').click();
+    setTimeout(resizeCanvas, 40);
+  }
+}
+$("toolBar").querySelectorAll("button[data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+$("biomePicker").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    activeBiome = b.dataset.biome;
+    $("biomePicker").querySelectorAll("button").forEach(x => x.classList.toggle("active-tool", x === b));
+  };
+});
+$("pinPicker").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    activePinIcon = b.dataset.pin;
+    $("pinPicker").querySelectorAll("button").forEach(x => x.classList.toggle("active-tool", x === b));
+  };
+});
+$("sizeSlider").oninput = e => { brushSize = Number(e.target.value) || 1; };
+$("showBordersChk").onchange = requestRender;
+$("showPlacesChk").onchange = requestRender;
+
+$("zoomInBtn").onclick = () => zoomAt(viewW / 2, viewH / 2, 1.75);
+$("zoomOutBtn").onclick = () => zoomAt(viewW / 2, viewH / 2, 1 / 1.75);
+$("zoomResetBtn").onclick = fitWorldView;
+
+$("undoBtn").onclick = () => {
+  if (!undoStack.length) return;
+  redoStack.push(JSON.stringify(mapData));
+  mapData = JSON.parse(undoStack.pop());
+  saveMap(); requestRender();
+};
+$("redoBtn").onclick = () => {
+  if (!redoStack.length) return;
+  undoStack.push(JSON.stringify(mapData));
+  mapData = JSON.parse(redoStack.pop());
+  saveMap(); requestRender();
+};
+window.addEventListener("keydown", e => {
+  if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("undoBtn").click(); }
+  if (e.code === "Space") { spaceDown = true; canvas.classList.add("panning"); }
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "Space") { spaceDown = false; if (!isPanning) canvas.classList.remove("panning"); }
+});
+
+$("toggleSideBtn").onclick = () => {
+  $("mainStageGrid").classList.toggle("with-side");
+  setTimeout(resizeCanvas, 40);
+};
+$("fsBtn").onclick = () => {
+  $("mapViewport").classList.toggle("fullscreen");
+  setTimeout(resizeCanvas, 40);
+};
+$("fsExitBtn").onclick = () => {
+  $("mapViewport").classList.remove("fullscreen");
+  setTimeout(resizeCanvas, 40);
+};
+$("exportPngBtn").onclick = () => {
+  const a = document.createElement("a");
+  a.download = `carte_nevaris_${Date.now()}.png`;
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+};
+
+let resetArmed = 0, clearArmed = 0;
+$("resetNevarisBtn").onclick = () => {
+  const now = Date.now();
+  if (now - resetArmed > 3500) {
+    resetArmed = now;
+    $("resetNevarisBtn").textContent = "⚠️ Cliquer encore";
+    setTimeout(() => { if (Date.now() - resetArmed >= 3400) $("resetNevarisBtn").textContent = "🌍 Névaris"; }, 3500);
+    return;
+  }
+  resetArmed = 0;
+  $("resetNevarisBtn").textContent = "🌍 Névaris";
+  pushUndo();
+  mapData = defaultMapState();
+  saveMap();
+  hidePlaceInfo();
+  fitWorldView();
+};
+$("clearMapBtn").onclick = () => {
+  const now = Date.now();
+  if (now - clearArmed > 3500) {
+    clearArmed = now;
+    $("clearMapBtn").textContent = "⚠️ Cliquer encore";
+    setTimeout(() => { if (Date.now() - clearArmed >= 3400) $("clearMapBtn").textContent = "🧹 Vierge"; }, 3500);
+    return;
+  }
+  clearArmed = 0;
+  $("clearMapBtn").textContent = "🧹 Vierge";
+  pushUndo();
+  mapData = { version: 2, atlasEnabled: false, hiddenAtlasIds: [], items: [] };
+  saveMap();
+  hidePlaceInfo();
+  setTool("land");
+  requestRender();
+};
+
+// ---------- PANNEAU COMPAGNON : VOYAGE (#1), LIEUX (#2), RUMEURS (#3) ----------
+document.querySelectorAll(".side-tabs button").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".side-tabs button").forEach(x => x.classList.remove("active"));
+    document.querySelectorAll(".side-pane").forEach(p => p.classList.remove("active"));
+    b.classList.add("active");
+    $("sp-" + b.dataset.stab).classList.add("active");
+  };
+});
+
+const TRANSPORT = {
+  foot:  { name: "À pied",     kmPerDay: 30,  costPerDay: 8 },
+  horse: { name: "À cheval",   kmPerDay: 65,  costPerDay: 18 },
+  cart:  { name: "En chariot", kmPerDay: 42,  costPerDay: 24 },
+  ship:  { name: "En navire",  kmPerDay: 145, costPerDay: 32 }
+};
+
+function updateTravelMetrics() {
+  if (travelPts.length < 2) {
+    $("tkDist").textContent = "—";
+    $("tkTime").textContent = "—";
+    $("tkCost").textContent = "—";
+    $("tkScale").textContent = "—";
+    $("travelSummary").textContent = travelPts.length === 1
+      ? "🟢 Départ posé ! Clique maintenant le point d'arrivée sur la carte."
+      : "Clique 2 points sur la carte avec l'outil 🧭 Trajet.";
+    lastTravelHours = 0;
+    return;
+  }
+  const km = Math.hypot(travelPts[1].x - travelPts[0].x, travelPts[1].y - travelPts[0].y);
+  const tr = TRANSPORT[activeTransport];
+  const days = km / tr.kmPerDay;
+  lastTravelHours = Math.max(1, Math.round(days * 24));
+
+  const distTxt = km >= 1 ? `${km >= 10 ? Math.round(km) : km.toFixed(1)} km` : `${Math.round(km * 1000)} m`;
+  let timeTxt;
+  if (km < 3) {
+    const mins = Math.max(1, Math.round((km / (tr.kmPerDay / 10)) * 60));
+    timeTxt = `${mins} min`;
+  } else {
+    const dInt = Math.floor(days), hRem = Math.round((days - dInt) * 10);
+    timeTxt = dInt > 0 ? `${dInt} j ${hRem ? hRem + "h" : ""}` : `${Math.max(1, hRem)} h`;
+  }
+  const costCu = km < 3 ? 0 : Math.ceil(days) * tr.costPerDay;
+  const cr = Math.floor(costCu / 10), rem = costCu % 10;
+
+  $("tkDist").textContent = distTxt;
+  $("tkTime").textContent = timeTxt;
+  $("tkCost").textContent = costCu ? `${cr} Cr${rem ? " " + rem + " c" : ""}` : "Gratuit";
+  $("tkScale").textContent = km < 3 ? "Urbain" : km < 200 ? "Régional" : "Continental";
+  $("travelSummary").innerHTML = `Trajet mesuré sur la carte : <strong>${distTxt}</strong> (${tr.name}) → environ <strong>${timeTxt}</strong>.`;
+}
+
+$("transportChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    activeTransport = b.dataset.tr;
+    $("transportChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    updateTravelMetrics();
+  };
+});
+$("clearRouteBtn").onclick = () => { travelPts = []; updateTravelMetrics(); requestRender(); };
+$("advanceClockBtn").onclick = () => {
+  if (!lastTravelHours || !window.NevarisRP) return;
+  const w = window.NevarisRP.getWorld();
+  const tot = w.hour + lastTravelHours;
+  w.day = Math.max(1, w.day + Math.floor(tot / 24));
+  w.hour = ((tot % 24) + 24) % 24;
+  window.NevarisRP.setWorld(w);
+  $("advanceClockBtn").textContent = `✅ Horloge → Jour ${w.day}, ${String(w.hour).padStart(2,"0")}h !`;
+  setTimeout(() => { $("advanceClockBtn").textContent = "⏳ Avancer l'Horloge RP de ce trajet"; }, 2000);
+};
+
+// Générateur de lieux (#2)
+let activePlaceType = "taverne", lastPlace = null;
+const PLACE_DB = {
+  taverne: { ico: "🍺", a: ["Le Chaudron", "L'Auberge du", "La Lanterne", "Le Repos du"], b: ["Corbeau Noir", "Croissant de Nyx", "Cerf d'Argent", "Voyageur Las", "Braise Morte"], amb: ["Odeur de ragoût épicé, fumée de pipe et rires rauques autour de l'âtre.", "Salle calme aux chandelles ; clientèle discrète observant l'entrée."], menu: ["Chope (2 cuivres)", "Ragoût & pain noir (6 cuivres)", "Chambre privée (1 Cronus)"] },
+  echoppe: { ico: "🏪", a: ["L'Échoppe", "Le Comptoir", "L'Atelier", "La Balance"], b: ["d'Or et de Fer", "de l'Aiguille Fine", "des Quatre Vents", "de Séléné"], amb: ["Étagères chargées de fioles, tissus et outils sentant la cire.", "Comptoir en chêne poli, vitrines verrouillées et commis attentif."], menu: ["Lanterne étanche (1 Cr 5 c)", "Cape de voyage (3 Cr)", "Onguent de soin (2 Cr 5 c)"] },
+  ruelle:  { ico: "💀", a: ["Passage", "Impasse", "Cour", "Allée"], b: ["des Ombres Longues", "du Rat Borgne", "des Cendres", "sans Lune"], amb: ["Pavés humides, volets clos et aucun garde à l'horizon.", "Symbole discret à la craie près d'une porte basse verrouillée."], menu: ["Info sur la garde (5 cuivres)", "Faux laissez-passer (4 Cr)", "Refuge discret (1 Cr)"] },
+  sanctuaire: { ico: "🏛️", a: ["Sanctuaire", "Parvis", "Cloître", "Place"], b: ["d'Auralis la Pure", "des Deux Lunes", "d'Althéon", "des Serments"], amb: ["Rayons clairs traversant les vitraux blancs, murmure de prières.", "Grande place pavée bordée de crieurs publics et de pèlerins."], menu: ["Bénédiction & soin léger (offrande)", "Tableau des primes officiel"] }
+};
+const PATRONS = ["Bram (Humain bourru)", "Mireille (Humaine bavarde)", "Khorum-Drek (Nain pragmatique)", "Sélaë (Elfe discrète)", "Gaspard (Marchand rusé)"];
+const SUSPECTS = ["Trappe discrète sous un tapis usé.", "Registre cadenassé sous le comptoir.", "Deux clients s'échangent une enveloppe scellée.", "Odeur d'herbes alchimiques dans l'arrière-salle."];
+
+function genPlace() {
+  const db = PLACE_DB[activePlaceType];
+  lastPlace = { name: `${pick(db.a)} ${pick(db.b)}`, ico: db.ico, patron: pick(PATRONS), amb: pick(db.amb), menu: db.menu, suspect: pick(SUSPECTS) };
+  $("placeCard").innerHTML = `
+    <div style="font-weight:bold;color:var(--accent);font-size:1rem;margin-bottom:4px">${lastPlace.ico} ${esc(lastPlace.name)}</div>
+    <div><strong>Ambiance :</strong> ${esc(lastPlace.amb)}</div>
+    <div style="margin-top:4px"><strong>Patron :</strong> ${esc(lastPlace.patron)}</div>
+    <div style="margin-top:4px"><strong>Tarifs :</strong> ${lastPlace.menu.map(esc).join(" • ")}</div>
+    <div style="margin-top:4px;color:#fbbf24"><strong>🔍 Détail :</strong> ${esc(lastPlace.suspect)}</div>
+  `;
+}
+$("placeTypeChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    activePlaceType = b.dataset.pt;
+    $("placeTypeChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    genPlace();
+  };
+});
+$("genPlaceBtn").onclick = genPlace;
+$("pinPlaceOnMapBtn").onclick = () => {
+  if (!lastPlace) return;
+  pushUndo();
+  mapData.items.push({ id: "pin_" + Date.now(), type: "pin", icon: lastPlace.ico, label: lastPlace.name, x: cam.x, y: cam.y, createdZoom: cam.zoom });
+  saveMap(); requestRender();
+};
+$("addPatronNpcBtn").onclick = () => {
+  if (!lastPlace) return;
+  const k = "sandbox_nevaris_journal_v1";
+  let j = { npcs: [], quests: [] };
+  try { const s = JSON.parse(localStorage.getItem(k) || "null"); if (s && Array.isArray(s.npcs)) j = s; } catch (e) {}
+  j.npcs.unshift({ id: "npc_m_" + Date.now(), name: lastPlace.patron.split("(")[0].trim(), role: lastPlace.patron, faction: lastPlace.name, att: "neutral", note: lastPlace.suspect });
+  localStorage.setItem(k, JSON.stringify(j));
+  $("addPatronNpcBtn").textContent = "✅ Ajouté !";
+  setTimeout(() => { $("addPatronNpcBtn").textContent = "🤝 Patron → PNJ"; }, 1600);
+};
+
+// Rumeurs & Rencontres (#3)
+let activeZone = "bas_fonds", lastRumor = null;
+const RUMORS = {
+  bas_fonds: [{ lvl:"danger", tag:"🔴 Danger", title:"Embuscade dans la ruelle", text:"Trois coupe-jarrets bloquent l'issue et exigent un péage immédiat.", jet:"Perception / Dextérité" }, { lvl:"intrigue", tag:"🟡 Intrigue", title:"Billet glissé en secret", text:"Un gamin essoufflé glisse un message plié dans ta manche avant de disparaître.", jet:"Perception / Culture" }],
+  noble:     [{ lvl:"intrigue", tag:"🟡 Intrigue", title:"Carnet de dettes disparu", text:"Deux courtisans évoquent la disparition embarrassante d'un registre noble.", jet:"Perception" }, { lvl:"danger", tag:"🔴 Tension", title:"Contrôle de la garde", text:"Un officier en livrée réclame tes papiers et ton motif de présence.", jet:"Charisme (Bluff)" }],
+  route:     [{ lvl:"calme", tag:"🟢 Rencontre", title:"Caravane en panne", text:"Un marchand offre 2 Cronus pour l'aider à réparer un essieu avant la nuit.", jet:"Force / Dextérité" }, { lvl:"danger", tag:"🔴 Danger", title:"Tronc en travers du chemin", text:"Deux archers sur le talus réclament 1 Cronus par voyageur.", jet:"Perception / Combat" }],
+  foret:     [{ lvl:"danger", tag:"🔴 Danger", title:"Meute silencieuse", text:"Des yeux brillent entre les fougères à la tombée du crépuscule.", jet:"Perception / Réflexe" }, { lvl:"calme", tag:"🟢 Découverte", title:"Fleurs d'argent médicinales", text:"Plantes rares prisées des apothicaires (valeur : 3 Cronus).", jet:"Culture" }],
+  port:      [{ lvl:"intrigue", tag:"🟡 Intrigue", title:"Caisses au sceau interdit", text:"Des marins nerveux embarquent une cargaison suspecte à marée montante.", jet:"Perception / Dextérité" }, { lvl:"calme", tag:"🟢 Opportunité", title:"Passage vers le continent voisin", text:"Un capitaine cherche deux escortes fiables pour l'aube.", jet:"Charisme" }],
+  taverne:   [{ lvl:"intrigue", tag:"🟡 Rumeur", title:"Rumeur de mage", text:"Un mercenaire jure avoir vu un vrai tracé de feu s'embraser la semaine dernière.", jet:"Culture / Charisme" }, { lvl:"danger", tag:"🔴 Tension", title:"Regard familier", text:"Un inconnu au fond de la salle vient de te reconnaître et chuchote à son voisin.", jet:"Perception / Charisme" }]
+};
+function drawRumor() {
+  lastRumor = pick(RUMORS[activeZone] || RUMORS.taverne);
+  const cls = lastRumor.lvl === "danger" ? "lvl-danger" : (lastRumor.lvl === "calme" ? "lvl-calme" : "");
+  const bCls = lastRumor.lvl === "danger" ? "danger" : (lastRumor.lvl === "calme" ? "ok" : "gold");
+  $("rumorSlot").innerHTML = `
+    <div class="rumor-card ${cls}">
+      <span class="badge ${bCls}" style="align-self:flex-start">${esc(lastRumor.tag)}</span>
+      <strong style="font-size:1rem;color:#fff">${esc(lastRumor.title)}</strong>
+      <div style="font-size:0.85rem;line-height:1.45">${esc(lastRumor.text)}</div>
+      <div style="font-size:0.78rem;color:var(--accent)">🎲 Jet suggéré : ${esc(lastRumor.jet)}</div>
+    </div>
+  `;
+  $("sendRumorNoteBtn").style.display = "";
+}
+$("zoneChips").querySelectorAll("button").forEach(b => {
+  b.onclick = () => {
+    activeZone = b.dataset.z;
+    $("zoneChips").querySelectorAll("button").forEach(x => x.classList.toggle("active", x === b));
+    drawRumor();
+  };
+});
+$("drawRumorBtn").onclick = drawRumor;
+$("sendRumorNoteBtn").onclick = () => {
+  if (!lastRumor) return;
+  const k = "sandbox_nevaris_notes_v1";
+  const prev = localStorage.getItem(k) || "";
+  localStorage.setItem(k, (prev ? prev.trimEnd() + "\n" : "") + `[Carte] ${lastRumor.title} — ${lastRumor.text}`);
+  $("sendRumorNoteBtn").textContent = "✅ Envoyé aux Notes !";
+  setTimeout(() => { $("sendRumorNoteBtn").textContent = "📌 Envoyer aux Notes RP"; }, 1600);
+};
+
+window.addEventListener("storage", e => {
+  if (e.key === MAP_KEY && e.newValue) {
+    try {
+      const next = JSON.parse(e.newValue);
+      if (next && Array.isArray(next.items)) { mapData = next; requestRender(); }
+    } catch (err) {}
+  }
+});
+window.addEventListener("resize", resizeCanvas);
+if (typeof ResizeObserver !== "undefined") {
+  new ResizeObserver(resizeCanvas).observe($("mapViewport"));
+}
+
+// Init
+resizeCanvas();
+fitWorldView();
+setTool("pan");
+genPlace();
+drawRumor();
+window.addEventListener("load", () => { resizeCanvas(); fitWorldView(); });
+</script>
+</body>
+</html>

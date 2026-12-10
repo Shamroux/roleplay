@@ -1,0 +1,562 @@
+{
+  "chars": [
+    {
+      "id": "char_vierbreena",
+      "name": "Vierbreena « La Cendreuse »",
+      "age": "18 ans",
+      "race": "Elfe Noire (Vrak'in)",
+      "status": "Pauvre (Libre)",
+      "faction": "Chaudron Percé / Fille de Zorath Kharn",
+      "location": "Val-du-Roi (Quartiers Noirs)",
+      "money": "5 Cronus, 6 Écu Cuivres, 20 Écu Bronzes",
+      "appearance": "1m86, peau noire profonde aux reflets cendrés, cheveux blancs coupés irrégulièrement au couteau, yeux gris clair perçants dans la pénombre, longues oreilles pointues. Porte une tenue gris ardoise, une cape de laine noire réversible et une canne-épée-parapluie.",
+      "traits": [
+        "Pragmatique",
+        "Silencieux",
+        "Sang-froid",
+        "Méfiant(e)",
+        "Charismatique"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 12,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 16,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 15,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 19,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 12,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 12,
+          "max": 20
+        },
+        {
+          "name": "Santé",
+          "val": 11,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 10,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 1,
+          "max": 50
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Corps partagé & Prise de contrôle",
+          "content": "• Hôte originelle du corps (Vierbreena).\n• Partage son esprit et son enveloppe charnelle avec d'autres consciences, qui peuvent prendre le contrôle du corps."
+        },
+        {
+          "title": "🎭 Fausses identités",
+          "content": "• Mirha (jeune adulte de 21 ans, libre)\n• Loana (jeune noble de 22 ans, libre)"
+        },
+        {
+          "title": "🗣️ Langues parlées",
+          "content": "• Commun (Courant, lecture/écriture maîtrisées)\n• Vrak'in (Langue maternelle à l'oral)"
+        },
+        {
+          "title": "🎒 Équipement principal",
+          "content": "• Canne-épée-parapluie en acier bleui\n• Arbalète de poing chargée (4 carreaux)\n• Poignard court en acier\n• Fiole de Larmes de Pavot (somnifère, 3 doses)\n• Carnet de comptes noir de Kaelen & bague en onyx (~8 Cronus)"
+        },
+        {
+          "title": "🤝 Entourage",
+          "content": "• Lina : esclave affranchie de fait / alliée fidèle\n• Bram : tenancier du Chaudron Percé\n• Jorik le Borgne : oncle adoptif"
+        }
+      ],
+      "updatedAt": 1794886396265,
+      "diceProfile": "Vierbreena"
+    },
+    {
+      "id": "char_alter_mirha_1794877299438_69",
+      "diceProfile": "Mirha",
+      "name": "Mirha",
+      "age": "21 ans",
+      "race": "Elfe Noire (Vrak'in - partage le corps)",
+      "status": "Conscience interne / Alter (Peut prendre le contrôle)",
+      "faction": "Esprit de Vierbreena",
+      "location": "Corps de Vierbreena (Val-du-Roi)",
+      "money": "0 cuivre",
+      "appearance": "Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « Mirha » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.",
+      "traits": [
+        "Conscience interne",
+        "Prise de contrôle"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 8,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 18,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 19,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 14,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 7,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 14,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 7,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 6,
+          "max": 50
+        },
+        {
+          "name": "Santé",
+          "val": 15,
+          "max": 20
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+          "content": "• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand Mirha contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent."
+        },
+        {
+          "title": "⚡ Déclencheurs & Rôle",
+          "content": "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+        },
+        {
+          "title": "📜 Origine & Personnalité propre",
+          "content": ""
+        }
+      ],
+      "updatedAt": 1794971525647
+    },
+    {
+      "id": "char_alter_s_r_na_dance_1794877299438_442",
+      "diceProfile": "Séréna Vance",
+      "name": "Séréna Vance",
+      "age": "34 ans",
+      "race": "Humaine",
+      "status": "Conscience interne / Alter (Peut prendre le contrôle)",
+      "faction": "Esprit de Vierbreena",
+      "location": "Corps de Vierbreena (Val-du-Roi)",
+      "money": "0 cuivre",
+      "appearance": "Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « Séréna Dance » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.",
+      "traits": [
+        "Conscience interne",
+        "Prise de contrôle"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 20,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 18,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 19,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 20,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 16,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 13,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 11,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 7,
+          "max": 50
+        },
+        {
+          "name": "Santé",
+          "val": 18,
+          "max": 20
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+          "content": "• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand Séréna Dance contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent."
+        },
+        {
+          "title": "⚡ Déclencheurs & Rôle",
+          "content": "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+        },
+        {
+          "title": "📜 Origine & Personnalité propre",
+          "content": ""
+        }
+      ],
+      "updatedAt": 1796122369298
+    },
+    {
+      "id": "char_alter_loana_1794877299438_769",
+      "diceProfile": "Loana",
+      "name": "Loana",
+      "age": "19 ans (Corps de Vierbreena)",
+      "race": "haute-Elfe",
+      "status": "Conscience interne / Alter (Peut prendre le contrôle)",
+      "faction": "Esprit de Vierbreena",
+      "location": "Corps de Vierbreena (Val-du-Roi)",
+      "money": "0 cuivre",
+      "appearance": "Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « Loana » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.",
+      "traits": [
+        "Conscience interne",
+        "Prise de contrôle"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 7,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 11,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 6,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 19,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 7,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 18,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 14,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 0,
+          "max": 50
+        },
+        {
+          "name": "Santé",
+          "val": 6,
+          "max": 20
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+          "content": "• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand Loana contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent."
+        },
+        {
+          "title": "⚡ Déclencheurs & Rôle",
+          "content": "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+        },
+        {
+          "title": "📜 Origine & Personnalité propre",
+          "content": ""
+        }
+      ],
+      "updatedAt": 1794886365030
+    },
+    {
+      "id": "char_alter_lyra_l_soren_1794877299438_379",
+      "diceProfile": "Lyraël Soren",
+      "name": "Lyraël Soren",
+      "age": "16 ans",
+      "race": "Humaine",
+      "status": "Conscience interne / Alter (Peut prendre le contrôle)",
+      "faction": "Esprit de Vierbreena",
+      "location": "Corps de Vierbreena (Val-du-Roi)",
+      "money": "0 cuivre",
+      "appearance": "Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « Lyraël Soren » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.",
+      "traits": [
+        "Conscience interne",
+        "Prise de contrôle"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 8,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 18,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 9,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 11,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 6,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 20,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 4,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 44,
+          "max": 50
+        },
+        {
+          "name": "Santé",
+          "val": 11,
+          "max": 20
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+          "content": "• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand Lyraël Soren contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent."
+        },
+        {
+          "title": "⚡ Déclencheurs & Rôle",
+          "content": "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+        },
+        {
+          "title": "📜 Origine & Personnalité propre",
+          "content": ""
+        }
+      ],
+      "updatedAt": 1796264718348
+    },
+    {
+      "id": "char_alter_ghrumak_brimim_1794877299438_105",
+      "diceProfile": "Ghrumak-Brimim",
+      "name": "Ghrumak-Brimim",
+      "age": "41 ans",
+      "race": "Naine",
+      "status": "Conscience interne / Alter (Peut prendre le contrôle)",
+      "faction": "Esprit de Vierbreena",
+      "location": "Corps de Vierbreena (Val-du-Roi)",
+      "money": "0 cuivre",
+      "appearance": "Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « Ghrumak-Brimim » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.",
+      "traits": [
+        "Conscience interne",
+        "Prise de contrôle"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 18,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 17,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 15,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 7,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 6,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 13,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 11,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 0,
+          "max": 50
+        },
+        {
+          "name": "Santé",
+          "val": 13,
+          "max": 20
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+          "content": "• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand Ghrumak-Brimim contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent."
+        },
+        {
+          "title": "⚡ Déclencheurs & Rôle",
+          "content": "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+        },
+        {
+          "title": "📜 Origine & Personnalité propre",
+          "content": ""
+        }
+      ],
+      "updatedAt": 1796122372905
+    },
+    {
+      "id": "char_alter_s_r_na_vance_1796083642714_378",
+      "diceProfile": "Séréna Vance",
+      "name": "Séréna Vance",
+      "age": "18 ans (Corps de Vierbreena)",
+      "race": "Elfe Noire (Vrak'in — Corps partagé)",
+      "status": "Conscience interne / Alter (Peut prendre le contrôle)",
+      "faction": "Esprit de Vierbreena",
+      "location": "Corps de Vierbreena (Val-du-Roi)",
+      "money": "Bourse commune de Vierbreena (35 Cronus, 1 cuivre, 40 bronzes)",
+      "appearance": "Partage le corps physique de Vierbreena (1m86, peau noire aux reflets cendrés, cheveux blancs coupés au couteau, yeux gris clair, longues oreilles pointues). Lorsque « Séréna Vance » prend le contrôle du corps, son attitude, son langage corporel, son timbre de voix et l'intensité de son regard changent radicalement.",
+      "traits": [
+        "Conscience interne",
+        "Prise de contrôle"
+      ],
+      "attrs": [
+        {
+          "name": "Force",
+          "val": 20,
+          "max": 20
+        },
+        {
+          "name": "Dextérité",
+          "val": 18,
+          "max": 20
+        },
+        {
+          "name": "Constitution",
+          "val": 19,
+          "max": 20
+        },
+        {
+          "name": "Charisme",
+          "val": 20,
+          "max": 20
+        },
+        {
+          "name": "Perception",
+          "val": 16,
+          "max": 20
+        },
+        {
+          "name": "Culture",
+          "val": 13,
+          "max": 20
+        },
+        {
+          "name": "Chance",
+          "val": 11,
+          "max": 20
+        },
+        {
+          "name": "Harmonie",
+          "val": 7,
+          "max": 50
+        },
+        {
+          "name": "Santé",
+          "val": 18,
+          "max": 20
+        }
+      ],
+      "details": [
+        {
+          "title": "🧠 Prise de contrôle & Coexistence dans Vierbreena",
+          "content": "• Vit à l'intérieur de l'esprit et du corps de Vierbreena.\n• Peut prendre le contrôle du corps selon la situation, le stress ou d'un commun accord.\n• Quand Séréna Vance contrôle le corps, ce sont ses propres points d'attributs (synchronisés avec lancer_de_dé) qui s'appliquent."
+        },
+        {
+          "title": "⚡ Déclencheurs & Rôle",
+          "content": "• Quand prend-il/elle le contrôle ? (À préciser)\n• Relation avec Vierbreena et les autres consciences :"
+        },
+        {
+          "title": "📜 Origine & Personnalité propre",
+          "content": ""
+        }
+      ],
+      "updatedAt": 1796083642714
+    }
+  ],
+  "currentId": "char_alter_lyra_l_soren_1794877299438_379"
+}

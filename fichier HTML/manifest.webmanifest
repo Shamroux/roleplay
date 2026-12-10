@@ -1,0 +1,65 @@
+{
+  "id": "/index.html",
+  "name": "Névaris — Compagnon RP",
+  "short_name": "Névaris RP",
+  "description": "Accueil, carte interactive Google Maps, dés, fiches personnages, comptes & biens, magie & codex pour la campagne Névaris.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1b1426",
+  "theme_color": "#1b1426",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Jets de Dé",
+      "short_name": "Dés",
+      "url": "/lancer_de_d%C3%A9.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Fiches Personnages",
+      "short_name": "Persos",
+      "url": "/personnages.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Comptes & Biens",
+      "short_name": "Comptes",
+      "url": "/comptes.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Générateur de Noms",
+      "short_name": "Noms",
+      "url": "/generateur_noms.html",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

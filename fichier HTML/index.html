@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1426">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="instances.js"></script>
+<link rel="stylesheet" href="pwa.css">
+<title>Accueil & Parties RP — Névaris</title>
+<style>
+  :root {
+    --bg: #1b1426;
+    --panel: #2d2142;
+    --panel-dark: #221833;
+    --border: #8a5cf5;
+    --border-soft: #463366;
+    --accent: #f5b85c;
+    --text: #f1e9ff;
+    --muted: #bba8e0;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    padding: 14px 16px 54px;
+  }
+  .topnav { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:0 auto 12px; width:100%; max-width:1280px; }
+  .topnav a { text-decoration:none; padding:7px 14px; border-radius:8px; border:1px solid var(--border-soft); background:var(--panel-dark); color:var(--muted); font-size:.92rem; transition:.15s; display:inline-flex; align-items:center; gap:6px; }
+  .topnav a:hover { border-color:var(--border); color:#fff; transform:translateY(-1px); }
+  .topnav a.active { background:var(--border); border-color:var(--border); color:#fff; font-weight:bold; }
+
+  /* Mode Écran d'Accueil pur : masque la barre des pages tant qu'aucune partie RP n'est lancée ! */
+  body.selector-mode nav.topnav,
+  html.nevaris-mobile body.selector-mode nav.topnav {
+    display: none !important;
+  }
+  html.nevaris-mobile body.selector-mode {
+    padding-bottom: 24px !important;
+  }
+  body.selector-mode #modeSwitchBox {
+    display: none !important;
+  }
+  #resumeActiveBtn { display: none; }
+  body.selector-mode.has-launched #resumeActiveBtn { display: inline-flex; }
+
+  #wrap { max-width: 1260px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  /* En-tête de sélection de vue */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--panel), var(--panel-dark));
+    border: 1px solid var(--border-soft);
+    border-radius: 15px;
+    padding: 14px 18px;
+  }
+  .top-title { margin: 0; font-size: 1.38rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .top-sub { font-size: 0.84rem; color: var(--muted); margin-top: 3px; }
+  .mode-switch {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 11px;
+    padding: 3px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mode-switch button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: .14s;
+  }
+  .mode-switch button.active {
+    background: var(--border);
+    color: #fff;
+    font-weight: bold;
+  }
+
+  .view-section { display: none; flex-direction: column; gap: 14px; }
+  .view-section.active { display: flex; }
+
+  button, a.btn-link {
+    font-family: inherit;
+    padding: 8px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border-soft);
+    background: var(--panel-dark);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: .15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:hover, a.btn-link:hover { border-color: var(--border); filter: brightness(1.1); }
+  button.primary, a.btn-link.primary { background: var(--border); border-color: var(--border); color: #fff; font-weight: bold; }
+  button.accent { border-color: var(--accent); color: var(--accent); }
+  button.ok { border-color: var(--ok); color: var(--ok); }
+  button.danger { border-color: var(--danger); color: var(--danger); }
+  button.small { padding: 5px 9px; font-size: 0.79rem; }
+
+  /* Barre d'actions des instances */
+  .inst-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .inst-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .inst-card {
+    background: linear-gradient(155deg, var(--panel), var(--panel-dark));
+    border: 1.5px solid var(--border-soft);
+    border-radius: 15px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: .16s;
+  }
+  .inst-card:hover { transform: translateY(-2px); border-color: var(--border); box-shadow: 0 10px 26px rgba(0,0,0,0.38); }
+  .inst-card.is-active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(245, 184, 92, 0.35), 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+  .inst-stripe {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+  }
+  .inst-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .inst-id-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .inst-ico {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem;
+    flex-shrink: 0;
+  }
+  .inst-name { font-size: 1.12rem; font-weight: bold; color: #fff; line-height: 1.25; word-break: break-word; }
+  .inst-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .inst-desc { font-size: 0.84rem; color: #dfd4f7; line-height: 1.45; min-height: 20px; }
+  .inst-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stat-pill {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border-soft);
+    color: var(--muted);
+  }
+  .stat-pill strong { color: var(--text); }
+  .stat-pill.gold strong { color: var(--accent); }
+  .inst-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    flex-wrap: wrap;
+  }
+  .inst-launch-btn { flex: 1; min-width: 130px; font-weight: bold; }
+
+  .new-inst-card {
+    background: rgba(34, 24, 51, 0.55);
+    border: 2px dashed var(--border-soft);
+    border-radius: 15px;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--muted);
+    transition: .16s;
+    min-height: 200px;
+    text-align: center;
+  }
+  .new-inst-card:hover { border-color: var(--border); color: #fff; background: rgba(138, 92, 245, 0.14); }
+  .new-inst-card .plus { font-size: 2.2rem; color: var(--accent); }
+
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.72rem; border:1px solid var(--border-soft); color:var(--muted); white-space:nowrap; }
+  .badge.gold { color:var(--accent); border-color:#9a6b24; background: rgba(245,184,92,0.12); }
+  .badge.ok { color:var(--ok); border-color:#2f6e48; background: rgba(92,245,138,0.12); }
+
+  /* Vue Partie Active : bandeau + grille de modules */
+  .hero-banner {
+    background: linear-gradient(135deg, var(--panel), var(--panel-dark));
+    border: 1.5px solid var(--border);
+    border-radius: 15px;
+    padding: 16px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-left { display: flex; flex-direction: column; gap: 4px; }
+  .hero-title { font-size: 1.32rem; font-weight: bold; color: #fff; }
+  .hero-meta { font-size: 0.86rem; color: var(--muted); }
+  .hero-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 780px) { .summary-strip { grid-template-columns: repeat(2, 1fr); } }
+  .sum-tile {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: .14s;
+  }
+  .sum-tile:hover { border-color: var(--border); }
+  .sum-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .7px; }
+  .sum-val { font-size: 1.06rem; font-weight: bold; color: var(--accent); margin-top: 3px; }
+  .sum-sub { font-size: 0.75rem; color: var(--text); margin-top: 2px; opacity: 0.85; }
+
+  .portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .portal-card {
+    text-decoration: none;
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 16px;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: .16s;
+  }
+  .portal-card:hover { transform: translateY(-2px); border-color: var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+  .portal-ico { font-size: 1.85rem; }
+  .portal-title { font-size: 1.05rem; font-weight: bold; color: #fff; }
+  .portal-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+
+  /* Vue Tableau de bord 3 colonnes (Tablette / PC) */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  @media (max-width: 1020px) { .dash-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 680px) { .dash-grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border-soft);
+    border-radius: 13px;
+    padding: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel h2 {
+    margin: 0;
+    font-size: 0.86rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .hp-track { flex: 1; height: 12px; background: var(--bg); border: 1px solid var(--border-soft); border-radius: 999px; overflow: hidden; }
+  .hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #22c55e); transition: width .2s; }
+  .dice-mini-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; }
+  .dice-mini-btn { flex-direction: column; padding: 7px 6px; gap: 2px; font-size: 0.8rem; }
+  .dice-mini-btn span { font-size: 0.7rem; color: var(--muted); }
+  #dashRollBox { background: var(--bg); border: 1.5px solid var(--border-soft); border-radius: 11px; padding: 10px; text-align: center; position: relative; overflow: hidden; transition: border-color 0.22s ease, box-shadow 0.25s ease, background 0.25s ease; }
+  #dashRollBox.fx-rolling { border-color: var(--accent); box-shadow: 0 0 18px rgba(245, 184, 92, 0.24); }
+  #dashRollBox.fx-crit { border-color: #ffd700; background: radial-gradient(circle at center, rgba(255, 215, 0, 0.16), var(--bg) 72%); box-shadow: 0 0 26px rgba(255, 215, 0, 0.36); }
+  #dashRollBox.fx-ok   { border-color: var(--ok); background: radial-gradient(circle at center, rgba(92, 245, 138, 0.13), var(--bg) 72%); box-shadow: 0 0 20px rgba(92, 245, 138, 0.22); }
+  #dashRollBox.fx-ko   { border-color: #ff6b6b; box-shadow: 0 0 16px rgba(255, 107, 107, 0.18); }
+  #dashRollBox.fx-fail { border-color: #ff2e44; background: radial-gradient(circle at center, rgba(255, 46, 68, 0.2), var(--bg) 72%); box-shadow: 0 0 26px rgba(220, 20, 45, 0.42); animation: dashQuake 0.44s ease; }
+  @keyframes dashQuake {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px) rotate(-1deg); }
+    45%      { transform: translateX(6px) rotate(1deg); }
+    70%      { transform: translateX(-4px); }
+  }
+  #dashRollVal { font-size: 2.25rem; font-weight: bold; color: var(--accent); display: inline-block; line-height: 1.15; }
+  #dashRollVal.rolling { animation: nvDiceTumble 0.15s linear infinite; color: var(--accent); }
+  #dashRollVal.crit { color: #ffd700; text-shadow: 0 0 16px rgba(255, 215, 0, 0.85); }
+  #dashRollVal.ok { color: var(--ok); text-shadow: 0 0 12px rgba(92, 245, 138, 0.45); }
+  #dashRollVal.ko { color: var(--danger); }
+  #dashRollVal.fail { color: #ff4d5a; text-shadow: 0 0 16px rgba(255, 46, 68, 0.8); }
+
+  input, select, textarea {
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background: var(--bg);
+    color: var(--text);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .field-lbl { font-size: 0.78rem; color: var(--muted); margin-bottom: 3px; display: block; }
+
+  /* Modale Création / Édition d'instance RP */
+  #instModal {
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    background: rgba(10, 6, 18, 0.82);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  #instModal.open { display: flex; }
+  .im-box {
+    width: min(95vw, 490px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  }
+  .im-box h3 { margin: 0; color: var(--accent); font-size: 1.12rem; display: flex; justify-content: space-between; align-items: center; }
+  .pick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ico-pick {
+    width: 36px; height: 36px; padding: 0;
+    font-size: 1.15rem; border-radius: 9px;
+  }
+  .ico-pick.active { border-color: var(--accent); background: rgba(245, 184, 92, 0.22); }
+  .col-pick {
+    width: 30px; height: 30px; padding: 0;
+    border-radius: 50%; border: 2px solid transparent;
+  }
+  .col-pick.active { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 0 2px var(--accent); }
+  .im-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+</style>
+</head>
+<body class="selector-mode">
+
+<nav class="topnav">
+  <a href="index.html" class="active">🏠 Parties RP</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+
+<div id="wrap">
+  <!-- EN-TÊTE -->
+  <div class="top-bar">
+    <div>
+      <h1 class="top-title" id="mainHeading">⚔️ Mes Parties de Roleplay</h1>
+      <div class="top-sub" id="mainSub">Choisis quelle instance de roleplay lancer ou crée une nouvelle partie.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <button type="button" class="accent small" id="resumeActiveBtn">↩️ Reprendre la partie</button>
+      <div class="mode-switch" id="modeSwitchBox">
+        <button type="button" class="active" id="tabInstances">🎭 Mes Parties</button>
+        <button type="button" id="tabActive">🚀 Partie active</button>
+        <button type="button" id="tabDash">📊 Tableau de Bord</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VUE 1 (DÉFAUT) : SÉLECTEUR D'INSTANCES DE ROLEPLAY
+       ========================================================= -->
+  <section id="viewInstances" class="view-section active">
+    <div class="inst-toolbar">
+      <div style="font-size:0.86rem;color:var(--muted)" id="instCountInfo">1 partie enregistrée</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="primary" id="newInstBtn">➕ Nouvelle Partie RP</button>
+        <button type="button" class="small" id="importInstBtn">📥 Importer (.json)</button>
+        <input type="file" id="importInstFile" accept=".json" style="display:none">
+      </div>
+    </div>
+
+    <div class="inst-grid" id="instancesGrid"></div>
+  </section>
+
+  <!-- =========================================================
+       VUE 2 : ESPACE DE LA PARTIE ACTIVE (LANCEUR D'OUTILS)
+       ========================================================= -->
+  <section id="viewActive" class="view-section">
+    <div class="hero-banner" id="activeBanner">
+      <div class="hero-left">
+        <div class="hero-title" id="activeTitle">🌙 Nevaris - Vierbreena</div>
+        <div class="hero-meta" id="activeMeta">Campagne active • Toutes les pages ci-dessous chargent cette instance.</div>
+      </div>
+      <div class="hero-controls">
+        <select id="globalCharSel" style="width:auto;min-width:170px"></select>
+        <button type="button" class="small accent" id="switchCampaignBtn">🔄 Changer de partie</button>
+        <button type="button" class="small" id="openRpToolsBtn">🌙 Outils RP</button>
+      </div>
+    </div>
+
+    <div class="summary-strip">
+      <div class="sum-tile" onclick="location.href='lancer_de_dé.html'">
+        <div class="sum-lbl">❤️ Santé du PJ actif</div>
+        <div class="sum-val" id="sumHp">—</div>
+        <div class="sum-sub" id="sumHero">Profil actif</div>
+      </div>
+      <div class="sum-tile" onclick="location.href='comptes.html'">
+        <div class="sum-lbl">💰 Bourse liquide</div>
+        <div class="sum-val" id="sumCash">—</div>
+        <div class="sum-sub" id="sumItems">—</div>
+      </div>
+      <div class="sum-tile" onclick="window.NevarisRP && window.NevarisRP.openDrawer('world')">
+        <div class="sum-lbl">🌙 Date & Lunes RP</div>
+        <div class="sum-val" id="sumClock">An 1079 • J1</div>
+        <div class="sum-sub" id="sumWeather">Cliquer pour régler</div>
+      </div>
+      <div class="sum-tile" onclick="location.href='univers.html'">
+        <div class="sum-lbl">🤝 PNJ & Quêtes</div>
+        <div class="sum-val" id="sumQuests">—</div>
+        <div class="sum-sub" id="sumNpcs">—</div>
+      </div>
+    </div>
+
+    <div class="portal-grid">
+      <a class="portal-card" href="lancer_de_dé.html">
+        <div class="portal-ico">🎲</div>
+        <div class="portal-title">Jets de Dé & Combat</div>
+        <div class="portal-desc">d20/d30 synchronisés, modificateurs, Avantage/Désavantage, Multi-Jet et jauge de Santé.</div>
+      </a>
+      <a class="portal-card" href="personnages.html">
+        <div class="portal-ico">📖</div>
+        <div class="portal-title">Fiches & Masques</div>
+        <div class="portal-desc">Personnages de cette partie, attributs, fausses identités et jauge de Soupçon.</div>
+      </a>
+      <a class="portal-card" href="comptes.html">
+        <div class="portal-ico">💰</div>
+        <div class="portal-title">Comptes, Boutique & Sac</div>
+        <div class="portal-desc">Bourses, tenues sauvegardées, boutique rapide avec marchandage, contenants et partage de butin.</div>
+      </a>
+      <a class="portal-card" href="carte.html">
+        <div class="portal-ico">🗺️</div>
+        <div class="portal-title">Carte & Voyages</div>
+        <div class="portal-desc">Carte Google Maps (ou ton monde dessiné), zoom infini, calculateur de trajets, lieux et rumeurs.</div>
+      </a>
+      <a class="portal-card" href="univers.html">
+        <div class="portal-ico">✨</div>
+        <div class="portal-title">Univers, Magie & Relations</div>
+        <div class="portal-desc">Art du Tracé interactif, Codex hors-ligne, Toile de Relations PNJ et Frise Chronologique.</div>
+      </a>
+      <a class="portal-card" href="generateur_noms.html">
+        <div class="portal-ico">📜</div>
+        <div class="portal-title">Générateur de Noms</div>
+        <div class="portal-desc">Noms canoniques par race et langue (Commun, Haut-Elfique, Sylvarais, Vrak'in, Kharak).</div>
+      </a>
+      <a class="portal-card" href="#" id="openDashCard">
+        <div class="portal-ico">📊</div>
+        <div class="portal-title">Tableau de Bord 3 colonnes</div>
+        <div class="portal-desc">Tout-en-un Tablette/PC : jets rapides, Santé, bourse, notes et quêtes sur un seul écran.</div>
+      </a>
+      <a class="portal-card" href="mobile.html">
+        <div class="portal-ico">📱</div>
+        <div class="portal-title">Connexion Mobile & APK</div>
+        <div class="portal-desc">QR Code, téléchargement de l'app Android Névaris RP et synchro Wi-Fi multi-parties.</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VUE 3 : TABLEAU DE BORD TOUT-EN-UN (3 COLONNES)
+       ========================================================= -->
+  <section id="viewDash" class="view-section">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--panel-dark);border:1px solid var(--border-soft);border-radius:11px;padding:8px 12px">
+      <div style="font-size:0.88rem"><strong id="dashInstLabel">🌙 Nevaris - Vierbreena</strong></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="dashCharSel" style="width:auto;min-width:155px;padding:5px 8px"></select>
+        <button type="button" class="small accent" id="dashSwitchBtn">🔄 Changer</button>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <!-- COL 1 : ÉTAT, SANTÉ & BOURSE -->
+      <div class="panel">
+        <h2><span>👤 Personnage & Bourse</span><a href="comptes.html" style="font-size:0.74rem;color:var(--muted)">Ouvrir ↗</a></h2>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span id="dashHpTxt" style="font-weight:bold;font-size:0.9rem;white-space:nowrap">❤️ 12/20</span>
+          <div class="hp-track"><div class="hp-fill" id="dashHpFill" style="width:60%"></div></div>
+          <button type="button" class="small" id="dHpMinus">−1</button>
+          <button type="button" class="small" id="dHpPlus">+1</button>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border-soft);border-radius:10px;padding:9px 10px">
+          <div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase">Bourse active</div>
+          <div id="dashCashVal" style="font-size:1.15rem;font-weight:bold;color:var(--accent);margin-top:2px">—</div>
+          <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="small danger" data-qcash="-10">−1 Cr</button>
+            <button type="button" class="small danger" data-qcash="-1">−1 c</button>
+            <button type="button" class="small ok" data-qcash="1">+1 c</button>
+            <button type="button" class="small ok" data-qcash="10">+1 Cr</button>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted)" id="dashClockLine">🌙 An 1079 • Jour 1</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="small" onclick="window.NevarisRP && window.NevarisRP.openDrawer('world')">🌙 Lunes</button>
+          <button type="button" class="small" onclick="window.NevarisRP && window.NevarisRP.openDrawer('audio')">🎵 Sons</button>
+          <a class="btn-link small" href="carte.html">🗺️ Carte</a>
+          <a class="btn-link small" href="univers.html">✨ Magie</a>
+        </div>
+      </div>
+
+      <!-- COL 2 : LANCEUR DE DÉS INSTANTANÉ -->
+      <div class="panel">
+        <h2><span>🎲 Jets Rapides (Sync)</span><a href="lancer_de_dé.html" style="font-size:0.74rem;color:var(--muted)">Complet ↗</a></h2>
+        <div id="dashRollBox">
+          <div id="dashRollName" style="font-size:0.84rem;color:var(--muted)">Clique sur un attribut</div>
+          <div id="dashRollVal">–</div>
+          <div id="dashRollDetail" style="font-size:0.8rem;color:var(--muted)">Prêt à lancer</div>
+        </div>
+        <div class="dice-mini-grid" id="dashDiceGrid"></div>
+        <div style="margin-top:4px;padding-top:7px;border-top:1px solid var(--border-soft)">
+          <div style="font-size:0.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px">🌐 Derniers jets de la table</div>
+          <div id="dashRollFeed" style="display:flex;flex-direction:column;gap:4px;font-size:0.78rem"></div>
+        </div>
+      </div>
+
+      <!-- COL 3 : NOTES & QUÊTES -->
+      <div class="panel">
+        <h2><span>📝 Notes & Quêtes</span><a href="univers.html" style="font-size:0.74rem;color:var(--muted)">Journal ↗</a></h2>
+        <textarea id="dashNotes" rows="5" placeholder="Notes rapides de cette partie (synchronisées PC ↔ Mobile)..."></textarea>
+        <div style="font-size:0.78rem;color:var(--accent);font-weight:bold">🔥 Quêtes en cours :</div>
+        <div id="dashQuests" style="display:flex;flex-direction:column;gap:5px;font-size:0.82rem"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODALE CRÉATION / ÉDITION DE PARTIE RP -->
+<div id="instModal">
+  <div class="im-box">
+    <h3>
+      <span id="imTitle">➕ Nouvelle Partie de Roleplay</span>
+      <button type="button" class="small" id="imCloseBtn">✕</button>
+    </h3>
+
+    <div>
+      <label class="field-lbl" for="imName">Nom de la partie *</label>
+      <input type="text" id="imName" placeholder="Ex : Chroniques de Drakmor, Campagne Solémir, Monde Perso...">
+    </div>
+
+    <div>
+      <label class="field-lbl" for="imDesc">Description courte (optionnel)</label>
+      <input type="text" id="imDesc" placeholder="Pitch, lieu de départ, ambiance...">
+    </div>
+
+    <div>
+      <span class="field-lbl">Icône</span>
+      <div class="pick-row" id="imIconRow"></div>
+    </div>
+
+    <div>
+      <span class="field-lbl">Couleur d'accent</span>
+      <div class="pick-row" id="imColorRow"></div>
+    </div>
+
+    <div id="imCreateOnly" style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border-soft);padding-top:10px">
+      <div>
+        <label class="field-lbl" for="imSourceMode">Base de départ</label>
+        <select id="imSourceMode">
+          <option value="fresh">✨ Nouvelle partie vierge (indépendante)</option>
+          <option value="dup">📋 Dupliquer une partie existante</option>
+        </select>
+      </div>
+
+      <div id="imDupWrap" style="display:none">
+        <label class="field-lbl" for="imDupSel">Partie à dupliquer</label>
+        <select id="imDupSel"></select>
+      </div>
+
+      <div id="imFreshWrap" style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label class="field-lbl" for="imHero">Nom du 1er personnage</label>
+          <input type="text" id="imHero" placeholder="Ex : Kaelen, Aelys, Thorgar..." value="Aventurier">
+        </div>
+        <div>
+          <label class="field-lbl" for="imMapPreset">Carte de départ</label>
+          <select id="imMapPreset">
+            <option value="nevaris">🗺️ Atlas de Névaris (Google Maps : 82 royaumes & 583 lieux)</option>
+            <option value="blank">🌊 Monde vierge (Océan vide à dessiner toi-même)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="im-actions">
+      <button type="button" id="imCancelBtn">Annuler</button>
+      <button type="button" class="primary" id="imSaveBtn">🚀 Créer & Lancer</button>
+    </div>
+  </div>
+</div>
+
+<script src="comptes_data.js"></script>
+<script src="pwa.js" defer></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const INST = window.NevarisInstances;
+
+const ICONS = ["🌙","⚔️","🐉","🗺️","✨","🏰","⚓","🔥","🌿","👑","💀","🎭"];
+const COLORS = ["#8a5cf5","#14b8a6","#f59e0b","#ef4444","#3b82f6","#22c55e"];
+
+function readJson(k, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v !== null ? v : fallback; } catch (e) { return fallback; }
+}
+
+function fmtCu(cu) {
+  const total = Math.round(Number(cu) || 0);
+  const cr = Math.floor(total / 10), rem = total % 10;
+  if (cr > 0 && rem > 0) return `${cr} Cr ${rem} c`;
+  if (cr > 0) return `${cr} Cr`;
+  return `${total} c`;
+}
+
+function flushDashNotes() {
+  clearTimeout(noteSaveTimer);
+  const el = $("dashNotes");
+  if (el && currentView === "dash") {
+    localStorage.setItem("nevaris_notes_v1", el.value);
+  }
+}
+
+// ---------- CHANGEMENT DE VUE (Mes Parties / Partie active / Tableau de bord) ----------
+let currentView = "instances";
+function switchView(v) {
+  currentView = v;
+  const isSel = v === "instances";
+  document.body.classList.toggle("selector-mode", isSel);
+  document.body.classList.toggle("has-launched", INST.isSessionLaunched());
+
+  $("viewInstances").classList.toggle("active", isSel);
+  $("viewActive").classList.toggle("active", v === "active");
+  $("viewDash").classList.toggle("active", v === "dash");
+  $("tabInstances").classList.toggle("active", isSel);
+  $("tabActive").classList.toggle("active", v === "active");
+  $("tabDash").classList.toggle("active", v === "dash");
+
+  const active = INST.getActive();
+  $("resumeActiveBtn").textContent = `↩️ Reprendre : ${active.name}`;
+  if (isSel) {
+    $("mainHeading").textContent = "⚔️ Mes Parties de Roleplay";
+    $("mainSub").textContent = "Choisis quelle instance lancer avant d'accéder aux outils de la partie.";
+  } else if (v === "active") {
+    $("mainHeading").textContent = `${active.icon || "🌙"} ${active.name}`;
+    $("mainSub").textContent = "Instance lancée — choisis maintenant la page que tu veux ouvrir.";
+  } else {
+    $("mainHeading").textContent = `📊 Tableau de Bord — ${active.name}`;
+    $("mainSub").textContent = "Vue tout-en-un (Tablette & PC) pour ta partie en cours.";
+  }
+  renderAll();
+}
+$("tabInstances").onclick = () => switchView("instances");
+$("tabActive").onclick = () => { INST.markSessionLaunched(); switchView("active"); };
+$("tabDash").onclick = () => { INST.markSessionLaunched(); switchView("dash"); };
+$("resumeActiveBtn").onclick = () => switchView("active");
+$("switchCampaignBtn").onclick = () => switchView("instances");
+$("dashSwitchBtn").onclick = () => switchView("instances");
+$("openDashCard").onclick = e => { e.preventDefault(); switchView("dash"); };
+$("openRpToolsBtn").onclick = () => window.NevarisRP && window.NevarisRP.openDrawer("world");
+
+// ---------- RENDU DE LA GRILLE DES INSTANCES RP ----------
+function renderInstancesGrid() {
+  const list = INST.getAll();
+  const activeId = INST.getActiveId();
+  $("instCountInfo").textContent = `${list.length} partie${list.length > 1 ? "s" : ""} enregistrée${list.length > 1 ? "s" : ""} • Active : ${INST.getActive().name}`;
+
+  const grid = $("instancesGrid");
+  grid.innerHTML = "";
+
+  list.forEach(inst => {
+    const st = INST.getInstanceStats(inst.id);
+    const isAct = inst.id === activeId;
+    const safeCol = INST.sanitizeColor ? INST.sanitizeColor(inst.color, "#8a5cf5") : "#8a5cf5";
+    const card = document.createElement("div");
+    card.className = "inst-card" + (isAct ? " is-active" : "");
+    card.innerHTML = `
+      <div class="inst-stripe" style="background:${safeCol}"></div>
+      <div class="inst-head">
+        <div class="inst-id-wrap">
+          <div class="inst-ico" style="border-color:${safeCol}">${esc(inst.icon || "🌙")}</div>
+          <div style="min-width:0">
+            <div class="inst-name">${esc(inst.name)}</div>
+            <div class="inst-sub">${st.atlasEnabled ? "🗺️ Atlas Névaris" : "🌊 Monde personnalisé"}${inst.isCanon ? " • Campagne principale" : ""}</div>
+          </div>
+        </div>
+        ${isAct ? `<span class="badge gold">● ACTIVE</span>` : ""}
+      </div>
+      <div class="inst-desc">${esc(inst.desc || "Partie de roleplay indépendante avec ses propres fiches, bourses, carte et journal.")}</div>
+      <div class="inst-stats">
+        <span class="stat-pill">👤 <strong>${st.charCount || 1}</strong> (${esc(st.activeHero)})</span>
+        <span class="stat-pill gold">💰 <strong>${esc(fmtCu(st.cashCu))}</strong></span>
+        <span class="stat-pill">🌙 <strong>An ${st.year} • J${st.day}</strong></span>
+        <span class="stat-pill">🤝 <strong>${st.npcs}</strong> PNJ • <strong>${st.openQuests}</strong> quête(s)</span>
+      </div>
+      <div class="inst-actions">
+        <button type="button" class="primary inst-launch-btn" data-act="launch">${isAct ? "▶ Ouvrir cette partie" : "▶ Lancer cette partie"}</button>
+        <button type="button" class="small" data-act="edit" title="Renommer / modifier">✏️</button>
+        <button type="button" class="small" data-act="dup" title="Dupliquer cette partie">📄</button>
+        <button type="button" class="small" data-act="export" title="Exporter en sauvegarde .json">📤</button>
+        ${!inst.isCanon ? `<button type="button" class="small danger" data-act="del" title="Supprimer cette partie">🗑️</button>` : ""}
+      </div>
+    `;
+
+    card.querySelector('[data-act="launch"]').onclick = () => {
+      flushDashNotes();
+      INST.setActive(inst.id);
+      INST.markSessionLaunched();
+      if (window.NevarisRP && window.NevarisRP.refreshInstanceUI) window.NevarisRP.refreshInstanceUI();
+      const nextUrl = INST.consumeNextUrl ? INST.consumeNextUrl() : "";
+      if (nextUrl) { location.href = nextUrl; return; }
+      switchView("active");
+    };
+    card.querySelector('[data-act="edit"]').onclick = () => openInstModal(inst);
+    card.querySelector('[data-act="dup"]').onclick = () => {
+      flushDashNotes();
+      const copy = INST.createInstance({
+        name: inst.name + " (Copie)",
+        desc: inst.desc,
+        icon: inst.icon,
+        color: inst.color,
+        heroName: inst.heroName,
+        universe: inst.universe,
+        mapPreset: inst.mapPreset,
+        duplicateFromId: inst.id
+      });
+      INST.setActive(copy.id);
+      if (window.NevarisRP && window.NevarisRP.refreshInstanceUI) window.NevarisRP.refreshInstanceUI();
+      renderAll();
+    };
+    card.querySelector('[data-act="export"]').onclick = () => {
+      const pkg = INST.exportInstance(inst.id);
+      if (!pkg) return;
+      const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `partie_${inst.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const delBtn = card.querySelector('[data-act="del"]');
+    if (delBtn) {
+      delBtn.onclick = () => {
+        if (!confirm(`Supprimer définitivement la partie « ${inst.name} » et toutes ses données (personnages, comptes, carte, notes) ?`)) return;
+        INST.deleteInstance(inst.id);
+        if (window.NevarisRP && window.NevarisRP.refreshInstanceUI) window.NevarisRP.refreshInstanceUI();
+        renderAll();
+      };
+    }
+
+    grid.append(card);
+  });
+
+  // Grande carte "+" pour créer une nouvelle instance
+  const addCard = document.createElement("div");
+  addCard.className = "new-inst-card";
+  addCard.setAttribute("role", "button");
+  addCard.setAttribute("tabindex", "0");
+  addCard.innerHTML = `
+    <div class="plus">＋</div>
+    <div style="font-size:1.05rem;font-weight:bold;color:var(--text)">Créer une nouvelle partie RP</div>
+    <div style="font-size:0.82rem;max-width:260px">Nouvel univers, nouveaux personnages, nouvelle bourse et carte indépendante (Névaris ou monde vierge à dessiner).</div>
+  `;
+  addCard.onclick = () => openInstModal(null);
+  addCard.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openInstModal(null); } };
+  grid.append(addCard);
+}
+
+// ---------- MODALE CRÉATION / ÉDITION ----------
+let editingInstId = null;
+let pickedIcon = "⚔️";
+let pickedColor = "#14b8a6";
+
+function renderModalPickers() {
+  const ir = $("imIconRow");
+  ir.innerHTML = ICONS.map(ic => `<button type="button" class="ico-pick${ic === pickedIcon ? " active" : ""}" data-ic="${ic}">${ic}</button>`).join("");
+  ir.querySelectorAll("button").forEach(b => b.onclick = () => { pickedIcon = b.dataset.ic; renderModalPickers(); });
+
+  const cr = $("imColorRow");
+  cr.innerHTML = COLORS.map(c => `<button type="button" class="col-pick${c === pickedColor ? " active" : ""}" data-col="${c}" style="background:${c}"></button>`).join("");
+  cr.querySelectorAll("button").forEach(b => b.onclick = () => { pickedColor = b.dataset.col; renderModalPickers(); });
+}
+
+function openInstModal(inst) {
+  editingInstId = inst ? inst.id : null;
+  $("imTitle").textContent = inst ? `✏️ Modifier « ${inst.name} »` : "➕ Nouvelle Partie de Roleplay";
+  $("imSaveBtn").textContent = inst ? "💾 Enregistrer" : "🚀 Créer & Lancer";
+  $("imName").value = inst ? inst.name : "";
+  $("imDesc").value = inst ? (inst.desc || "") : "";
+  pickedIcon = inst ? (inst.icon || "🌙") : "⚔️";
+  pickedColor = inst ? (inst.color || "#8a5cf5") : "#14b8a6";
+  $("imCreateOnly").style.display = inst ? "none" : "flex";
+  if (!inst) {
+    $("imSourceMode").value = "fresh";
+    $("imDupWrap").style.display = "none";
+    $("imFreshWrap").style.display = "flex";
+    $("imHero").value = "Aventurier";
+    $("imMapPreset").value = "nevaris";
+    $("imDupSel").innerHTML = INST.getAll().map(x => `<option value="${esc(x.id)}">${esc(x.icon || "🌙")} ${esc(x.name)}</option>`).join("");
+  }
+  renderModalPickers();
+  $("instModal").classList.add("open");
+  setTimeout(() => $("imName").focus(), 40);
+}
+function closeInstModal() { $("instModal").classList.remove("open"); }
+
+$("newInstBtn").onclick = () => openInstModal(null);
+$("imCloseBtn").onclick = closeInstModal;
+$("imCancelBtn").onclick = closeInstModal;
+$("instModal").onclick = e => { if (e.target === $("instModal")) closeInstModal(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("instModal").classList.contains("open")) closeInstModal();
+});
+$("imName").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); $("imSaveBtn").click(); }
+});
+$("imSourceMode").onchange = e => {
+  const isDup = e.target.value === "dup";
+  $("imDupWrap").style.display = isDup ? "" : "none";
+  $("imFreshWrap").style.display = isDup ? "none" : "flex";
+};
+
+$("imSaveBtn").onclick = () => {
+  const name = $("imName").value.trim();
+  if (!name) { $("imName").focus(); return; }
+  const desc = $("imDesc").value.trim();
+  if (editingInstId) {
+    INST.updateInstance(editingInstId, { name, desc, icon: pickedIcon, color: pickedColor });
+    closeInstModal();
+    if (window.NevarisRP && window.NevarisRP.refreshInstanceUI) window.NevarisRP.refreshInstanceUI();
+    renderAll();
+  } else {
+    flushDashNotes();
+    const isDup = $("imSourceMode").value === "dup";
+    const srcInst = isDup ? INST.getAll().find(x => x.id === $("imDupSel").value) : null;
+    const created = INST.createInstance({
+      name,
+      desc,
+      icon: pickedIcon,
+      color: pickedColor,
+      heroName: srcInst ? srcInst.heroName : ($("imHero").value.trim() || "Aventurier"),
+      universe: srcInst ? srcInst.universe : undefined,
+      mapPreset: srcInst ? srcInst.mapPreset : $("imMapPreset").value,
+      duplicateFromId: isDup ? $("imDupSel").value : null
+    });
+    INST.setActive(created.id);
+    INST.markSessionLaunched();
+    closeInstModal();
+    if (window.NevarisRP && window.NevarisRP.refreshInstanceUI) window.NevarisRP.refreshInstanceUI();
+    switchView("active");
+  }
+};
+
+// Import d'une partie .json
+$("importInstBtn").onclick = () => $("importInstFile").click();
+$("importInstFile").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const pkg = JSON.parse(ev.target.result);
+      const imported = INST.importInstance(pkg);
+      if (imported) {
+        INST.setActive(imported.id);
+        if (window.NevarisRP && window.NevarisRP.refreshInstanceUI) window.NevarisRP.refreshInstanceUI();
+        renderAll();
+      } else {
+        alert("Fichier de partie invalide (format attendu : export d'instance Névaris).");
+      }
+    } catch (err) { alert("Erreur lors de la lecture du fichier JSON."); }
+    $("importInstFile").value = "";
+  };
+  r.readAsText(f);
+};
+
+// ---------- LOGIQUE DE LA PARTIE ACTIVE & DU TABLEAU DE BORD ----------
+function getDiceState() {
+  const s = readJson("state", null);
+  if (s && s.profiles) return s;
+  const active = INST.getActive();
+  const defHero = INST.isCanonVierbreena() ? "Vierbreena" : (active.heroName || "Aventurier");
+  return {
+    attrs: ["Force","Dextérité","Constitution","Charisme","Perception","Culture","Santé","Chance","Harmonie"],
+    combos: [{ nom: "Réflexe", a: ["Dextérité","Perception"] }, { nom: "Débats et négociations", a: ["Charisme","Culture"] }],
+    max: { Harmonie: 50 },
+    profiles: { [defHero]: { Force: "10", Dextérité: "10", Constitution: "10", Charisme: "10", Perception: "10", Culture: "10", Santé: "10", Chance: "10", Harmonie: "0" } },
+    cur: defHero
+  };
+}
+
+function getAccountsStore() {
+  const saved = readJson("nevaris_accounts_v1", null);
+  if (saved && Array.isArray(saved.accounts) && saved.accounts.length) return saved;
+  const payload = window.__NEVARIS_COMPTES_PAYLOAD__;
+  if (INST.isCanonVierbreena() && payload && Array.isArray(payload.accounts)) {
+    const seed = payload.accounts;
+    return {
+      seedVersion: payload.seedVersion || 1,
+      lastFileSig: JSON.stringify({ v: payload.seedVersion || 0, a: seed }),
+      lastFileAccounts: JSON.parse(JSON.stringify(seed)),
+      accounts: JSON.parse(JSON.stringify(seed)),
+      currentId: seed[0] ? seed[0].id : null
+    };
+  }
+  const hero = getActiveProfileName();
+  return { accounts: [{ id: "acc_1", name: hero, coins: { cronus: 0, cuivre: 0, bronze: 0 }, items: [], transactions: [], obligations: [] }], currentId: "acc_1" };
+}
+
+function getActiveProfileName() {
+  const st = getDiceState();
+  return st.cur || Object.keys(st.profiles)[0] || INST.getActive().heroName || "Aventurier";
+}
+
+function findMatchingAccount(store, name) {
+  const base = (name || "").split("«")[0].trim().toLowerCase();
+  return store.accounts.find(a => (a.name || "").split("«")[0].trim().toLowerCase() === base) || store.accounts[0] || null;
+}
+
+function calcCash(acc) {
+  if (!acc || !acc.coins) return 0;
+  const rates = { cronus: 10, cuivre: 1, bronze: 0.01, fer: 10, etain: 100, argent: 1000, electrum: 10000, or: 100000, kiro: 5, rime: 4, smerem: 6 };
+  return Math.round(Object.entries(acc.coins).reduce((s, [k, v]) => s + (Number(v) || 0) * (rates[k] || 0), 0) * 100) / 100;
+}
+
+function selectActiveHero(name) {
+  const st = getDiceState();
+  if (st.profiles[name]) {
+    st.cur = name;
+    localStorage.setItem("state", JSON.stringify(st));
+  }
+  const accs = getAccountsStore();
+  const ma = findMatchingAccount(accs, name);
+  if (ma) { accs.currentId = ma.id; localStorage.setItem("nevaris_accounts_v1", JSON.stringify(accs)); }
+  renderAll();
+}
+
+$("globalCharSel").onchange = e => selectActiveHero(e.target.value);
+$("dashCharSel").onchange = e => selectActiveHero(e.target.value);
+
+function getHpPair() {
+  const st = getDiceState();
+  const name = getActiveProfileName();
+  const p = st.profiles[name] || {};
+  const maxHp = Number((st.max && st.max["Santé"]) || 20);
+  const raw = (p["Santé"] !== undefined && p["Santé"] !== "") ? Number(p["Santé"]) : (st.hp && st.hp[name] !== undefined ? Number(st.hp[name]) : 12);
+  const curHp = Number.isFinite(raw) ? raw : 12;
+  return { curHp, maxHp };
+}
+
+function changeHp(delta, srcEl) {
+  const st = getDiceState();
+  const name = getActiveProfileName();
+  const p = st.profiles[name] || (st.profiles[name] = {});
+  const maxHp = Number((st.max && st.max["Santé"]) || 20);
+  const { curHp: cur } = getHpPair();
+  const next = Math.max(0, Math.min(maxHp, cur + delta));
+  p["Santé"] = String(next);
+  st.hp = st.hp || {};
+  st.hp[name] = next;
+  localStorage.setItem("state", JSON.stringify(st));
+  try {
+    const db = readJson("nevaris_characters_v1", null);
+    if (db && Array.isArray(db.chars)) {
+      const low = name.toLowerCase();
+      const ch = db.chars.find(c => (c.diceProfile && c.diceProfile.toLowerCase() === low) || (c.name || "").split("«")[0].trim().toLowerCase() === low);
+      const sa = ch && Array.isArray(ch.attrs) ? ch.attrs.find(a => a.name === "Santé") : null;
+      if (sa) { sa.val = next; ch.updatedAt = Date.now(); localStorage.setItem("nevaris_characters_v1", JSON.stringify(db)); }
+    }
+  } catch (e) {}
+  renderActiveAndDash();
+  if (window.NevarisFX) {
+    window.NevarisFX.pop($("dashHpTxt"));
+    if (next !== cur) {
+      window.NevarisFX.delta(srcEl || $("dashHpTxt"), delta > 0 ? `+${delta} ❤️` : `${delta} ❤️`, delta > 0 ? "pos" : "neg");
+    }
+  }
+}
+$("dHpMinus").onclick = e => changeHp(-1, e.currentTarget);
+$("dHpPlus").onclick = e => changeHp(1, e.currentTarget);
+
+document.querySelectorAll("[data-qcash]").forEach(b => {
+  b.onclick = () => {
+    const dCu = Number(b.dataset.qcash) || 0;
+    const accs = getAccountsStore();
+    const acc = findMatchingAccount(accs, getActiveProfileName());
+    if (!acc) return;
+    acc.coins = acc.coins || {};
+    const prevCr = Number(acc.coins.cronus) || 0;
+    const prevCu = Number(acc.coins.cuivre) || 0;
+    let label = "", changed = false, txCurr = "cuivre", txAmt = Math.abs(dCu);
+    if (Math.abs(dCu) >= 10) {
+      const dCr = Math.trunc(dCu / 10);
+      const nextCr = Math.max(0, prevCr + dCr);
+      if (nextCr !== prevCr) {
+        acc.coins.cronus = nextCr;
+        changed = true;
+        txCurr = "cronus"; txAmt = Math.abs(nextCr - prevCr);
+        label = (dCr > 0 ? `+${txAmt}` : `−${txAmt}`) + " Cr";
+      }
+    } else if (dCu > 0) {
+      acc.coins.cuivre = prevCu + dCu;
+      changed = true;
+      label = `+${dCu} c`;
+    } else if (dCu < 0) {
+      if (prevCu + dCu >= 0) {
+        acc.coins.cuivre = prevCu + dCu;
+        changed = true;
+        label = `${dCu} c`;
+      } else if (prevCr > 0) {
+        // Casser automatiquement 1 Cronus en 10 cuivres pour rendre la monnaie !
+        acc.coins.cronus = prevCr - 1;
+        acc.coins.cuivre = prevCu + 10 + dCu;
+        changed = true;
+        label = `${dCu} c`;
+      }
+    }
+    if (!changed) return;
+    acc.transactions = acc.transactions || [];
+    acc.transactions.unshift({
+      id: "tx_dash_" + Date.now(),
+      type: dCu > 0 ? "in" : "out",
+      amt: txAmt,
+      curr: txCurr,
+      date: "",
+      note: "Ajustement rapide (Tableau de bord)",
+      ts: Date.now()
+    });
+    localStorage.setItem("nevaris_accounts_v1", JSON.stringify(accs));
+    if (window.NevarisAudio) window.NevarisAudio.playCoin();
+    renderActiveAndDash();
+    if (window.NevarisFX) {
+      window.NevarisFX.pop($("dashCashVal"));
+      window.NevarisFX.delta(b, label, dCu > 0 ? "gold" : "neg");
+    }
+  };
+});
+
+let dashRollTimer = null;
+function quickRoll(attrName) {
+  clearTimeout(dashRollTimer);
+  const st = getDiceState();
+  const prof = getActiveProfileName();
+  const pts = st.profiles[prof] || {};
+  const isCombo = (st.combos || []).find(c => c.nom === attrName);
+  const getAttrMax = a => Number((st.max && st.max[a]) || (a === "Harmonie" ? 50 : 20));
+  let maxVal = getAttrMax(attrName);
+  let seuil = null, finalVal = 0, detail = "";
+  if (isCombo) {
+    const vals = isCombo.a.map(a => Number(pts[a]) || 0);
+    const maxes = isCombo.a.map(a => getAttrMax(a));
+    maxVal = Math.round((maxes.reduce((x, y) => x + y, 0) / maxes.length) * 100) / 100;
+    seuil = vals.reduce((x, y) => x + y, 0) / vals.length;
+    const rolls = maxes.map(m => Math.floor(Math.random() * (m + 1)));
+    finalVal = Math.round((rolls.reduce((x, y) => x + y, 0) / rolls.length) * 100) / 100;
+    detail = rolls.join(" & ");
+  } else {
+    seuil = pts[attrName] !== undefined && pts[attrName] !== "" ? Number(pts[attrName]) : null;
+    finalVal = Math.floor(Math.random() * (maxVal + 1));
+  }
+  const c = finalVal === 0 ? "crit" : (finalVal === maxVal ? "fail" : (seuil !== null ? (finalVal <= seuil ? "ok" : "ko") : ""));
+  const vTxt = c === "crit" ? "Réussite critique !" : c === "fail" ? "Raté critique !" : (seuil !== null ? (finalVal <= seuil ? `Réussite (≤ ${Math.round(seuil*100)/100})` : `Raté (> ${Math.round(seuil*100)/100})`) : "Jet libre");
+
+  const boxEl = $("dashRollBox");
+  const valEl = $("dashRollVal");
+  $("dashRollName").textContent = `🎲 ${attrName} (${prof})`;
+  $("dashRollDetail").textContent = "Le dé roule...";
+  boxEl.className = "fx-rolling";
+  valEl.className = "rolling";
+
+  let tick = 0;
+  const totalTicks = 9;
+  const step = () => {
+    tick++;
+    if (tick < totalTicks) {
+      valEl.textContent = String(Math.floor(Math.random() * (maxVal + 1)));
+      const p = tick / totalTicks;
+      dashRollTimer = setTimeout(step, Math.round(34 + p * p * 52));
+      return;
+    }
+    boxEl.className = "fx-" + c;
+    valEl.className = c;
+    void valEl.offsetWidth;
+    valEl.className = c + " nv-land";
+    valEl.textContent = finalVal;
+    $("dashRollDetail").textContent = [detail, vTxt].filter(Boolean).join(" — ");
+
+    if (window.NevarisFX && window.NevarisFX.burst) {
+      const r = valEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (c === "crit") window.NevarisFX.burst(cx, cy, ["✦", "⭐", "✨", "👑"], 18, 105);
+      else if (c === "ok") window.NevarisFX.burst(cx, cy, ["✨", "✦"], 8, 68);
+      else if (c === "fail") window.NevarisFX.burst(cx, cy, ["💥", "💀", "🔥", "⚡"], 14, 92);
+    }
+
+    if (window.NevarisDiceSync) {
+      window.NevarisDiceSync.publishRoll({
+        profile: prof, nom: attrName, final: finalVal, max: maxVal, cls: c,
+        detail: [detail, vTxt].filter(Boolean).join(" – "),
+        phrase: `Jet de ${attrName} (${prof}) : ${finalVal}`
+      });
+      renderDashRollFeed();
+    }
+  };
+  step();
+}
+
+function renderDashRollFeed() {
+  const feed = $("dashRollFeed");
+  if (!feed) return;
+  const list = (window.NevarisDiceSync && window.NevarisDiceSync.getHistory)
+    ? window.NevarisDiceSync.getHistory().slice(0, 5)
+    : readJson("nevaris_dice_rolls_v1", []).slice(0, 5);
+  if (!list.length) {
+    feed.innerHTML = `<div style="color:var(--muted);font-style:italic">Aucun jet récent sur la table.</div>`;
+    return;
+  }
+  feed.innerHTML = list.map(r => {
+    const col = r.cls === "crit" ? "#ffd700" : r.cls === "ok" ? "var(--ok)" : (r.cls === "fail" || r.cls === "ko") ? "var(--danger)" : "var(--accent)";
+    return `<div style="display:flex;justify-content:space-between;gap:6px;background:var(--bg);border:1px solid var(--border-soft);border-radius:7px;padding:4px 7px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><strong>${esc(r.profile || "Joueur")}</strong> • ${esc(r.nom || "Dé")}</span><strong style="color:${col};flex-shrink:0">${esc(r.final)}</strong></div>`;
+  }).join("");
+}
+
+let noteSaveTimer = null;
+$("dashNotes").oninput = () => {
+  clearTimeout(noteSaveTimer);
+  noteSaveTimer = setTimeout(() => localStorage.setItem("nevaris_notes_v1", $("dashNotes").value), 300);
+};
+$("dashNotes").onblur = flushDashNotes;
+window.addEventListener("pagehide", flushDashNotes);
+
+function renderActiveAndDash() {
+  const active = INST.getActive();
+  $("activeTitle").textContent = `${active.icon || "🌙"} ${active.name}`;
+  $("activeMeta").textContent = active.desc || "Instance chargée — toutes les pages utilisent les données isolées de cette partie.";
+  $("activeBanner").style.borderColor = active.color || "var(--border)";
+  $("dashInstLabel").textContent = `${active.icon || "🌙"} ${active.name}`;
+
+  const st = getDiceState();
+  const hero = getActiveProfileName();
+  const optsHtml = Object.keys(st.profiles).map(p => `<option value="${esc(p)}" ${p === hero ? "selected" : ""}>👤 ${esc(p)}</option>`).join("");
+  $("globalCharSel").innerHTML = optsHtml;
+  $("dashCharSel").innerHTML = optsHtml;
+
+  const { curHp, maxHp } = getHpPair();
+  $("sumHp").textContent = `${curHp} / ${maxHp}`;
+  $("sumHero").textContent = hero;
+  $("dashHpTxt").textContent = `❤️ ${curHp}/${maxHp}`;
+  $("dashHpFill").style.width = `${Math.round((curHp / Math.max(1, maxHp)) * 100)}%`;
+
+  const accs = getAccountsStore();
+  const acc = findMatchingAccount(accs, hero);
+  const cashCu = calcCash(acc);
+  const cashTxt = fmtCu(cashCu);
+  $("sumCash").textContent = cashTxt;
+  $("sumItems").textContent = `${(acc && acc.items ? acc.items.length : 0)} objet(s) enregistré(s)`;
+  $("dashCashVal").textContent = `${cashTxt} (${Math.round(cashCu)} c)`;
+
+  const w = window.NevarisRP ? window.NevarisRP.getWorld() : { year: 1079, day: 1, hour: 20, weather: "clair" };
+  const hh = String(w.hour).padStart(2, "0") + "h00";
+  $("sumClock").textContent = `An ${w.year} • J${w.day} (${hh})`;
+  $("sumWeather").textContent = `Météo : ${w.weather || "clair"} • Cliquer pour les Lunes`;
+  $("dashClockLine").textContent = `🌙 An ${w.year} • Jour ${w.day} • ${hh} (${w.weather || "clair"})`;
+
+  const journal = readJson("nevaris_journal_v1", { npcs: [], quests: [] });
+  const openQ = (journal.quests || []).filter(q => q.status === "open");
+  $("sumQuests").textContent = `${openQ.length} quête(s) active(s)`;
+  $("sumNpcs").textContent = `${(journal.npcs || []).length} PNJ répertorié(s)`;
+
+  const grid = $("dashDiceGrid");
+  grid.innerHTML = "";
+  const pts = st.profiles[hero] || {};
+  (st.attrs || []).filter(a => a !== "Harmonie" && a !== "Santé").forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dice-mini-btn";
+    b.innerHTML = `<strong>${esc(a)}</strong><span>${pts[a] !== undefined && pts[a] !== "" ? "≤ " + pts[a] : "—"}</span>`;
+    b.onclick = () => quickRoll(a);
+    grid.append(b);
+  });
+  (st.combos || []).forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dice-mini-btn accent";
+    b.innerHTML = `<strong>${esc(c.nom)}</strong><span>Combiné</span>`;
+    b.onclick = () => quickRoll(c.nom);
+    grid.append(b);
+  });
+
+  if (document.activeElement !== $("dashNotes")) {
+    $("dashNotes").value = localStorage.getItem("nevaris_notes_v1") || "";
+  }
+  const qEl = $("dashQuests");
+  qEl.innerHTML = openQ.length
+    ? openQ.slice(0, 5).map(q => `<div style="background:var(--bg);border:1px solid var(--border-soft);border-radius:8px;padding:6px 8px">🔥 ${esc(q.title)}</div>`).join("")
+    : `<div style="color:var(--muted);font-style:italic">Aucune quête en cours.</div>`;
+  renderDashRollFeed();
+}
+
+function renderAll() {
+  if (currentView === "instances") renderInstancesGrid();
+  else renderActiveAndDash();
+}
+
+window.addEventListener("storage", () => {
+  INST.reloadRegistry();
+  if (INST.reloadActive) INST.reloadActive();
+  renderAll();
+});
+window.addEventListener("nevaris:local-update", () => renderActiveAndDash());
+window.addEventListener("load", () => {
+  if (window.NevarisDiceSync && window.NevarisDiceSync.subscribe) {
+    window.NevarisDiceSync.subscribe(() => renderDashRollFeed());
+  }
+  renderAll();
+});
+const wantsChoose = new URLSearchParams(location.search).get("choose") === "1";
+switchView(!wantsChoose && INST.isSessionLaunched() ? "active" : "instances");
+</script>
+</body>
+</html>

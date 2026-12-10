@@ -1,0 +1,2046 @@
+/* =========================================================
+   NÉVARIS RP — DESIGN MOBILE & TABLETTE ÉPURÉ (PWA + APK)
+   ========================================================= */
+:root {
+  --pwa-bar-h: 64px;
+}
+
+/* Pillule flottante discrète sur PC (masquée dans la topbar mobile) */
+#nevarisPwaBar {
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  z-index: 950;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pwa-fab {
+  font-family: Georgia, serif;
+  font-size: 0.76rem;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #4a3a6a;
+  background: rgba(34, 24, 51, 0.95);
+  color: #f1e9ff;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  min-height: 30px !important;
+}
+.pwa-fab.online { border-color: #2f6e48; color: #5cf58a; }
+.pwa-fab.syncing { border-color: #f5b85c; color: #f5b85c; }
+.pwa-fab.offline { border-color: #6b4c7a; color: #bba8e0; }
+.pwa-fab.install { background: #8a5cf5; border-color: #b794ff; color: #fff; font-weight: bold; }
+
+/* Éléments mobiles (cachés par défaut sur grand écran PC) */
+.m-only { display: none !important; }
+.m-only-block { display: none !important; }
+
+/* =========================================================
+   MODE MOBILE & TABLETTE (<= 720px / <= 920px tactile / APK)
+   ========================================================= */
+html.nevaris-mobile {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+html.nevaris-mobile .m-only { display: flex !important; }
+html.nevaris-mobile .m-only-block { display: block !important; }
+html.nevaris-mobile .m-hide-mobile { display: none !important; }
+
+html.nevaris-mobile body {
+  padding: 10px 10px calc(var(--pwa-bar-h) + env(safe-area-inset-bottom, 6px) + 18px) !important;
+  align-items: stretch !important;
+  overflow-x: hidden;
+}
+
+/* Masquer la barre flottante en bas sur mobile : les boutons sont intégrés proprement en haut ! */
+html.nevaris-mobile #nevarisPwaBar {
+  display: none !important;
+}
+
+/* Barre d'en-tête mobile épurée (1 ligne) */
+.m-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px 11px;
+  background: #231936;
+  border: 1px solid #4a3a6a;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.m-topbar-title {
+  font-size: 1.02rem;
+  font-weight: bold;
+  color: #f1e9ff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.m-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.m-icon-btn {
+  padding: 5px 9px !important;
+  min-height: 32px !important;
+  font-size: 0.78rem !important;
+  border-radius: 999px !important;
+  border: 1px solid #4a3a6a !important;
+  background: #1b1426 !important;
+  color: #f1e9ff !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.m-icon-btn.online { border-color: #2f6e48 !important; color: #5cf58a !important; }
+.m-icon-btn.syncing { border-color: #f5b85c !important; color: #f5b85c !important; }
+.m-icon-btn.offline { border-color: #4a3a6a !important; color: #bba8e0 !important; }
+.m-icon-btn.active { background: #8a5cf5 !important; border-color: #8a5cf5 !important; color: #fff !important; }
+
+/* Tiroir menu ⋯ Outils (regroupe les actions secondaires et suppressions) */
+.m-tools-drawer {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px;
+  background: #221833;
+  border: 1px solid #55407a;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.m-tools-drawer.open {
+  display: flex !important;
+}
+.m-tools-drawer button,
+.m-tools-drawer a {
+  flex: 1 1 44%;
+  min-height: 36px !important;
+  font-size: 0.82rem !important;
+  justify-content: center;
+  padding: 7px 10px !important;
+  border-radius: 9px !important;
+}
+.m-tools-drawer button.danger {
+  border-color: #7a2d36 !important;
+  color: #ff8b94 !important;
+  background: #2a1724 !important;
+}
+
+/* Sélecteur de personnage compact en 1 ligne (remplace l'énorme #sidebar) */
+.m-char-switcher {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  padding: 7px 9px;
+  background: #2d2142;
+  border: 1px solid #55407a;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.m-char-switcher select {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.96rem !important;
+  font-weight: bold;
+  padding: 7px 9px !important;
+  border-color: #8a5cf5 !important;
+  background: #1b1426 !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+}
+.m-char-switcher button {
+  padding: 7px 11px !important;
+  min-width: 40px;
+  min-height: 38px !important;
+  flex-shrink: 0;
+}
+
+/* Bouton d'ouverture/fermeture des gros formulaires */
+.m-toggle-form-btn {
+  width: 100%;
+  padding: 11px 14px !important;
+  margin-bottom: 10px;
+  font-size: 0.92rem !important;
+  font-weight: bold;
+  border-radius: 11px !important;
+  background: linear-gradient(135deg, #392954, #2d2142) !important;
+  border: 1px solid #8a5cf5 !important;
+  color: #fff !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+.m-toggle-form-btn.open {
+  border-color: #f5b85c !important;
+  color: #f5b85c !important;
+}
+.m-collapsible {
+  display: none !important;
+}
+.m-collapsible.open {
+  display: block !important;
+}
+
+/* Bouton d'action rapide mobile (ex: Générer noms) */
+.m-quick-primary {
+  width: 100%;
+  padding: 12px 14px !important;
+  margin: 0 0 10px !important;
+  font-size: 1rem !important;
+  font-weight: bold !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #8a5cf5, #6d3fd4) !important;
+  border: 1px solid #b794ff !important;
+  color: #fff !important;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(138, 92, 245, 0.35);
+}
+
+/* Mini-onglets internes (utilisés sur Fiches Personnages en mobile) */
+.m-subtabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.m-subtabs button {
+  padding: 9px 6px !important;
+  font-size: 0.84rem !important;
+  border-radius: 10px !important;
+  border: 1px solid #463366 !important;
+  background: #221833 !important;
+  color: #bba8e0 !important;
+}
+.m-subtabs button.active {
+  background: #8a5cf5 !important;
+  border-color: #8a5cf5 !important;
+  color: #fff !important;
+  font-weight: bold;
+}
+
+/* Masquer les anciens headers & sidebars lourds en mode mobile */
+html.nevaris-mobile body > h1,
+html.nevaris-mobile body > header {
+  display: none !important;
+}
+html.nevaris-mobile #sidebar {
+  display: none !important;
+}
+
+/* Grille & panneaux plus aérés */
+html.nevaris-mobile #layout {
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+html.nevaris-mobile .panel,
+html.nevaris-mobile .card {
+  padding: 11px !important;
+  border-radius: 12px !important;
+}
+html.nevaris-mobile h2 {
+  font-size: 0.82rem !important;
+  margin-bottom: 8px !important;
+}
+
+/* Formulaires propres sans jamais casser la grille (span 2 inclus) */
+html.nevaris-mobile .form-row {
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+}
+html.nevaris-mobile .form-row > * {
+  grid-column: 1 / -1 !important;
+}
+@media (min-width: 600px) {
+  html.nevaris-mobile .form-row {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  html.nevaris-mobile .form-row > * {
+    grid-column: auto !important;
+  }
+  html.nevaris-mobile .form-row > [style*="span 2"] {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* Modales confortables sur petit écran */
+html.nevaris-mobile .modal-box {
+  width: calc(100vw - 24px) !important;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 14px !important;
+}
+
+/* =========================================================
+   BARRE DE NAVIGATION FIXE EN BAS (APP NATIVE)
+   ========================================================= */
+html.nevaris-mobile nav.topnav {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 990;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 4px)) !important;
+  background: rgba(27, 20, 38, 0.97);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid #463366;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.6);
+  display: grid !important;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px !important;
+  box-sizing: border-box;
+}
+/* Sur mobile, Noms est accessible depuis l'Accueil ou le menu ⋯ pour garder 6 onglets aérés */
+html.nevaris-mobile nav.topnav a[href*="generateur_noms"] {
+  display: none !important;
+}
+html.nevaris-mobile nav.topnav a {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 5px 2px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  font-size: 0.7rem !important;
+  line-height: 1.15;
+  gap: 3px !important;
+  min-height: 48px;
+  text-align: center;
+  color: #bba8e0 !important;
+}
+html.nevaris-mobile nav.topnav a .nav-ico {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+html.nevaris-mobile nav.topnav a .nav-txt {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+html.nevaris-mobile nav.topnav a.active {
+  background: rgba(138, 92, 245, 0.28) !important;
+  border-color: #8a5cf5 !important;
+  color: #fff !important;
+}
+
+/* =========================================================
+   OPTIMISATIONS SPÉCIFIQUES PAR PAGE (MOBILE / TABLETTE)
+   ========================================================= */
+
+/* 1. COMPTES.HTML */
+html.nevaris-mobile.page-comptes #activeTitle {
+  display: none !important;
+}
+html.nevaris-mobile #kpiGrid {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 7px !important;
+}
+html.nevaris-mobile .kpi {
+  padding: 8px 9px !important;
+}
+html.nevaris-mobile .kpi-label {
+  font-size: 0.68rem !important;
+}
+html.nevaris-mobile .kpi-val {
+  font-size: 0.98rem !important;
+}
+html.nevaris-mobile .kpi-sub {
+  font-size: 0.7rem !important;
+  line-height: 1.25;
+}
+
+/* Filtres catégories & sous-catégories en 1 ligne défilante horizontale */
+html.nevaris-mobile .cat-bar,
+html.nevaris-mobile .subcat-bar {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 6px;
+}
+html.nevaris-mobile .cat-bar::-webkit-scrollbar,
+html.nevaris-mobile .subcat-bar::-webkit-scrollbar {
+  display: none;
+}
+html.nevaris-mobile .cat-chip,
+html.nevaris-mobile .subcat-chip {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 6px 11px !important;
+  font-size: 0.8rem !important;
+}
+
+/* Onglets internes de Comptes sur 1 ligne claire */
+html.nevaris-mobile .tabs {
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px !important;
+  padding-bottom: 8px !important;
+}
+html.nevaris-mobile .tab-btn {
+  padding: 8px 4px !important;
+  font-size: 0.74rem !important;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Pièces : 1 ligne lisible par devise sur téléphone (aucun chiffre écrasé !) */
+html.nevaris-mobile #mainCoins .coin-card:not(.featured):not(.has-val) {
+  display: none;
+}
+html.nevaris-mobile #mainCoins.show-all-coins .coin-card {
+  display: flex;
+}
+html.nevaris-mobile #mainCoins,
+html.nevaris-mobile #rareCoins {
+  grid-template-columns: 1fr !important;
+  gap: 7px !important;
+}
+@media (min-width: 560px) {
+  html.nevaris-mobile #mainCoins,
+  html.nevaris-mobile #rareCoins {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+html.nevaris-mobile .coin-card {
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 7px 10px !important;
+  gap: 10px !important;
+}
+html.nevaris-mobile .coin-head {
+  flex-direction: column;
+  align-items: flex-start !important;
+  gap: 1px;
+  min-width: 0;
+}
+html.nevaris-mobile .coin-name {
+  font-size: 0.9rem !important;
+  white-space: nowrap;
+}
+html.nevaris-mobile .coin-rate {
+  font-size: 0.7rem !important;
+}
+html.nevaris-mobile .coin-ctrl {
+  flex: 0 0 auto;
+  width: 150px;
+  gap: 5px !important;
+}
+html.nevaris-mobile .coin-ctrl input {
+  padding: 5px 4px !important;
+  font-size: 1rem !important;
+  min-height: 36px !important;
+}
+html.nevaris-mobile .coin-ctrl button {
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 4px 8px !important;
+  font-size: 1rem !important;
+}
+
+/* Actions sur les cartes de biens en flex-wrap (zéro débordement horizontal !) */
+html.nevaris-mobile .item-actions {
+  width: 100%;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid #18414a;
+}
+html.nevaris-mobile .item-actions button {
+  padding: 6px 9px !important;
+  font-size: 0.78rem !important;
+  flex: 0 1 auto;
+}
+
+/* Tableaux larges (Vue globale, Comparaison) : défilement fluide sans casser la page */
+html.nevaris-mobile #tab-global .panel {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* 2. LANCER_DE_DÉ.HTML */
+html.nevaris-mobile #profBar {
+  flex-wrap: nowrap !important;
+  margin: 0 0 10px !important;
+  padding: 7px 9px !important;
+  gap: 6px !important;
+  max-width: none !important;
+  border: 1px solid #55407a;
+  border-radius: 12px !important;
+}
+html.nevaris-mobile #profBar #profDup,
+html.nevaris-mobile #profBar #profRen,
+html.nevaris-mobile #profBar #profDel {
+  display: none !important;
+}
+html.nevaris-mobile #right {
+  order: -1;
+  position: static !important;
+  display: flex;
+  flex-direction: column;
+}
+/* Résultat remonté tout en haut, collant proprement au scroll sur téléphone vertical */
+html.nevaris-mobile #result {
+  order: -1;
+  margin: 0 0 12px !important;
+  padding: 10px 12px !important;
+  border: 1px solid #1f5f6b;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+@media (min-height: 600px) {
+  html.nevaris-mobile #result {
+    position: sticky;
+    top: 6px;
+    z-index: 30;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+  }
+}
+html.nevaris-mobile #value {
+  font-size: 2.5rem !important;
+  margin: 2px 0 !important;
+}
+html.nevaris-mobile #layout .grid {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+html.nevaris-mobile #attrs button:not(.del),
+html.nevaris-mobile #combos button:not(.del) {
+  padding: 12px 8px !important;
+  font-size: 0.94rem !important;
+  min-height: 48px !important;
+  width: 100%;
+}
+/* Sécurité tactile : cacher les croix rouges de suppression tant qu'on n'est pas en mode édition */
+html.nevaris-mobile:not(.dice-edit-mode) .cwrap .del {
+  display: none !important;
+}
+
+/* 3. PERSONNAGES.HTML */
+html.nevaris-mobile .m-page-section-hidden {
+  display: none !important;
+}
+html.nevaris-mobile .grid-4 {
+  grid-template-columns: 1fr 1fr !important;
+  gap: 8px !important;
+}
+html.nevaris-mobile .grid-4 .field[style*="span 2"] {
+  grid-column: 1 / -1 !important;
+}
+html.nevaris-mobile .attrs-grid {
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 8px !important;
+}
+@media (min-width: 540px) {
+  html.nevaris-mobile .attrs-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+}
+html.nevaris-mobile .attr-card {
+  padding: 8px 9px !important;
+}
+html.nevaris-mobile .attr-head {
+  font-size: 0.8rem !important;
+}
+html.nevaris-mobile .attr-val-row input {
+  padding: 5px 4px !important;
+  font-size: 1.05rem !important;
+  min-height: 34px !important;
+}
+html.nevaris-mobile .attr-max {
+  font-size: 0.76rem !important;
+}
+
+/* 4. GENERATEUR_NOMS.HTML */
+html.nevaris-mobile #loreInfo {
+  font-size: 0.76rem !important;
+  padding: 7px 9px !important;
+  line-height: 1.35 !important;
+  margin: 6px 0 8px !important;
+}
+html.nevaris-mobile .results-grid {
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+}
+html.nevaris-mobile .name-card {
+  padding: 10px 12px !important;
+}
+
+/* Champs tactiles confortables (16px évite le zoom automatique iOS/Android au focus) */
+html.nevaris-mobile input[type="text"],
+html.nevaris-mobile input[type="number"],
+html.nevaris-mobile select,
+html.nevaris-mobile textarea {
+  font-size: 16px !important;
+  min-height: 38px;
+}
+html.nevaris-mobile button {
+  min-height: 36px;
+}
+html.nevaris-mobile button.small {
+  min-height: 32px;
+}
+
+/* =========================================================
+   SYNCHRO DÉS EN DIRECT : BANNIÈRE FLOTTANTE & MODALE TABLE
+   ========================================================= */
+#nevarisRollToast {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translate(-50%, -140%) scale(0.92);
+  z-index: 2000;
+  width: min(92vw, 430px);
+  background: rgba(30, 21, 46, 0.97);
+  border: 2px solid #8a5cf5;
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #f1e9ff;
+  font-family: Georgia, serif;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.36s cubic-bezier(.18, 1.24, .32, 1), opacity 0.24s ease, border-color 0.22s ease, box-shadow 0.26s ease;
+  box-sizing: border-box;
+}
+#nevarisRollToast.show {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+#nevarisRollToast.st-crit { border-color: #ffd700; box-shadow: 0 10px 34px rgba(255, 215, 0, 0.42), 0 0 18px rgba(255, 215, 0, 0.25); animation: nvToastCritPulse 1.4s ease-in-out 2; }
+#nevarisRollToast.st-ok   { border-color: #5cf58a; box-shadow: 0 10px 28px rgba(92, 245, 138, 0.28); }
+#nevarisRollToast.st-ko   { border-color: #ff6b6b; box-shadow: 0 10px 28px rgba(255, 107, 107, 0.26); }
+#nevarisRollToast.st-fail { border-color: #ff2e44; box-shadow: 0 10px 34px rgba(220, 20, 45, 0.52); animation: nvToastFailShake 0.48s ease; }
+
+.nrt-val {
+  min-width: 52px;
+  height: 52px;
+  border-radius: 11px;
+  background: #150f20;
+  border: 1px solid #4a3a6a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.75rem;
+  font-weight: bold;
+  flex-shrink: 0;
+  color: #f5b85c;
+  perspective: 260px;
+}
+.nrt-val.rolling { animation: nrtShake 0.16s linear infinite; color: #f5b85c; border-color: #f5b85c; box-shadow: 0 0 12px rgba(245, 184, 92, 0.35); }
+.nrt-val.nv-land { animation: nvDiceLand 0.42s cubic-bezier(.18, 1.32, .32, 1) both; }
+.nrt-val.crit { color: #ffd700; text-shadow: 0 0 14px #ffd700; border-color: #ffd700; background: radial-gradient(circle, rgba(255,215,0,0.22), #150f20); }
+.nrt-val.ok   { color: #5cf58a; border-color: #2f6e48; background: radial-gradient(circle, rgba(92,245,138,0.16), #150f20); }
+.nrt-val.ko   { color: #ff6b6b; border-color: #7a2d36; }
+.nrt-val.fail { color: #ff4d5a; text-shadow: 0 0 14px #ff1a35; border-color: #ff2e44; background: radial-gradient(circle, rgba(255,46,68,0.24), #150f20); }
+@keyframes nrtShake {
+  0%   { transform: rotateX(14deg) rotateY(-18deg) rotateZ(-8deg) scale(1.06); }
+  50%  { transform: rotateX(-14deg) rotateY(18deg) rotateZ(8deg) scale(1.13); }
+  100% { transform: rotateX(14deg) rotateY(-18deg) rotateZ(-8deg) scale(1.06); }
+}
+@keyframes nvToastCritPulse {
+  0%, 100% { box-shadow: 0 10px 30px rgba(255, 215, 0, 0.32), 0 0 14px rgba(255, 215, 0, 0.2); }
+  50%      { box-shadow: 0 12px 42px rgba(255, 215, 0, 0.62), 0 0 28px rgba(255, 215, 0, 0.45); }
+}
+@keyframes nvToastFailShake {
+  0%, 100% { transform: translate(-50%, 0); }
+  20%      { transform: translate(calc(-50% - 7px), 1px); }
+  45%      { transform: translate(calc(-50% + 7px), -1px); }
+  70%      { transform: translate(calc(-50% - 4px), 1px); }
+}
+
+.nrt-body {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.nrt-top {
+  font-size: 0.78rem;
+  color: #bba8e0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nrt-main {
+  font-size: 0.98rem;
+  font-weight: bold;
+  color: #fff;
+  margin: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nrt-sub {
+  font-size: 0.8rem;
+  color: #e0d4ff;
+  line-height: 1.25;
+}
+.nrt-close {
+  background: transparent !important;
+  border: none !important;
+  color: #bba8e0 !important;
+  font-size: 1.05rem !important;
+  padding: 4px 7px !important;
+  min-height: 28px !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Modale Code de Table (partage des jets en direct) */
+#nevarisRoomModal {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+  background: rgba(15, 10, 24, 0.80);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  box-sizing: border-box;
+  font-family: Georgia, serif;
+}
+#nevarisRoomModal.open { display: flex; }
+.nrm-box {
+  width: min(94vw, 420px);
+  background: #231936;
+  border: 1px solid #8a5cf5;
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: #f1e9ff;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-sizing: border-box;
+}
+.nrm-box h3 {
+  margin: 0;
+  font-size: 1.06rem;
+  color: #f5b85c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nrm-status {
+  font-size: 0.8rem;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #171123;
+  border: 1px solid #463366;
+  color: #bba8e0;
+}
+.nrm-status.live { border-color: #2f6e48; color: #5cf58a; }
+.nrm-row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+.nrm-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px !important;
+  border-radius: 8px;
+  border: 1px solid #8a5cf5;
+  background: #150f20;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: bold;
+}
+.nrm-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+.nrm-toggle input { width: 18px; height: 18px; accent-color: #8a5cf5; }
+.nrm-help {
+  font-size: 0.78rem;
+  color: #bba8e0;
+  line-height: 1.4;
+}
+.nrm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+.nrm-actions button, .nrm-row button {
+  padding: 7px 12px !important;
+  font-size: 0.86rem !important;
+  border-radius: 9px !important;
+  border: 1px solid #4a3a6a !important;
+  background: #34264d !important;
+  color: #f1e9ff !important;
+  cursor: pointer;
+  min-height: 36px !important;
+}
+.nrm-actions button.primary {
+  background: #8a5cf5 !important;
+  border-color: #b794ff !important;
+  color: #fff !important;
+  font-weight: bold;
+}
+
+/* Badge Table en direct sur lancer_de_dé.html */
+#diceLiveBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 7px 11px;
+  background: #231836;
+  border: 1px solid #4a3a6a;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  color: #bba8e0;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+#diceLiveBar.live { border-color: #2f6e48; }
+#diceLiveBar strong { color: #f5b85c; }
+#diceLiveBar .dlb-dot { font-weight: bold; color: #bba8e0; }
+#diceLiveBar.live .dlb-dot { color: #5cf58a; }
+
+/* =========================================================
+   MODE PAYSAGE & TABLETTE (anti-étirement, mise en page 2 colonnes)
+   ========================================================= */
+
+/* 1. Téléphone en paysage / petite tablette (>= 720px) : largeur maîtrisée & grilles aérées */
+@media (min-width: 720px) {
+  html.nevaris-mobile body {
+    padding: 12px 18px calc(var(--pwa-bar-h) + env(safe-area-inset-bottom, 6px) + 18px) !important;
+  }
+
+  /* Empêcher l'étirement sur toute la largeur : centrer élégamment */
+  html.nevaris-mobile .m-topbar,
+  html.nevaris-mobile .m-tools-drawer,
+  html.nevaris-mobile .m-char-switcher,
+  html.nevaris-mobile #profBar,
+  html.nevaris-mobile #layout {
+    max-width: 820px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+  }
+
+  /* Barre de navigation basse : 6 onglets centrés (plus de vide immense entre les icônes) */
+  html.nevaris-mobile nav.topnav {
+    grid-template-columns: repeat(6, minmax(72px, 128px)) !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+
+  /* Mini-onglets Personnages : largeur maîtrisée façon sélecteur tablette */
+  html.nevaris-mobile .m-subtabs {
+    max-width: 460px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: 100% !important;
+  }
+
+  /* Formulaires ouverts : grille multi-colonnes équilibrée */
+  html.nevaris-mobile .form-row {
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)) !important;
+    gap: 9px !important;
+  }
+  html.nevaris-mobile .form-row > * {
+    grid-column: auto !important;
+  }
+  html.nevaris-mobile .form-row > [style*="span 2"] {
+    grid-column: span 2 !important;
+  }
+
+  /* DÉS : 3-4 boutons compacts par ligne + boîte de résultat bien proportionnée */
+  html.nevaris-mobile.page-des #layout .grid {
+    grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)) !important;
+    gap: 9px !important;
+  }
+  html.nevaris-mobile.page-des #result {
+    max-width: 560px;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+
+  /* COMPTES : 4 KPI sur 1 seule ligne, pièces en grille compacte, biens en 2 colonnes */
+  html.nevaris-mobile.page-comptes #kpiGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html.nevaris-mobile.page-comptes #mainCoins,
+  html.nevaris-mobile.page-comptes #rareCoins {
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html.nevaris-mobile.page-comptes .coin-ctrl {
+    width: 136px;
+  }
+  html.nevaris-mobile.page-comptes #itemsList {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+    align-items: start;
+  }
+  html.nevaris-mobile.page-comptes .m-toggle-form-btn,
+  html.nevaris-mobile.page-comptes #mToggleCoinsBtn {
+    max-width: 380px;
+  }
+
+  /* PERSONNAGES : Identité en 4 colonnes, Physique/Traits côte à côte, Attributs en 4 colonnes, Détails en 2 colonnes */
+  html.nevaris-mobile.page-personnages .grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  html.nevaris-mobile.page-personnages .grid-4 .field[style*="span 2"] {
+    grid-column: span 2 !important;
+  }
+  html.nevaris-mobile.page-personnages .grid-2 {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+  html.nevaris-mobile.page-personnages .attrs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+  html.nevaris-mobile.page-personnages #detailsList {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: start;
+  }
+
+  /* GÉNÉRATEUR DE NOMS : résultats en 2 colonnes */
+  html.nevaris-mobile.page-noms .results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+}
+
+/* 2. Tablette en mode paysage (>= 860px) : vraie disposition 2 colonnes pour Dés & Noms */
+@media (min-width: 860px) {
+  html.nevaris-mobile.page-des .m-topbar,
+  html.nevaris-mobile.page-des .m-tools-drawer,
+  html.nevaris-mobile.page-des #layout,
+  html.nevaris-mobile.page-noms .m-topbar,
+  html.nevaris-mobile.page-noms .m-tools-drawer,
+  html.nevaris-mobile.page-noms #layout {
+    max-width: 1080px !important;
+  }
+
+  /* DÉS en 2 colonnes : réglages/profil à gauche (315px), résultat + boutons à droite */
+  html.nevaris-mobile.page-des #layout {
+    grid-template-columns: 315px minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+  html.nevaris-mobile.page-des #right {
+    order: 0 !important;
+  }
+  html.nevaris-mobile.page-des #result {
+    max-width: none;
+    position: static !important;
+    box-shadow: none !important;
+  }
+  html.nevaris-mobile.page-des #profBar {
+    max-width: none !important;
+    margin: 0 0 8px !important;
+  }
+
+  /* NOMS en 2 colonnes : options à gauche (340px), résultats en 2 colonnes à droite */
+  html.nevaris-mobile.page-noms #layout {
+    grid-template-columns: 340px minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+}
+
+/* 3. Grande tablette en mode paysage (>= 960px) : Master-Detail avec barre latérale personnages ! */
+@media (min-width: 960px) {
+  html.nevaris-mobile.page-comptes .m-topbar,
+  html.nevaris-mobile.page-comptes .m-tools-drawer,
+  html.nevaris-mobile.page-comptes #layout,
+  html.nevaris-mobile.page-personnages .m-topbar,
+  html.nevaris-mobile.page-personnages .m-tools-drawer,
+  html.nevaris-mobile.page-personnages #layout {
+    max-width: 1120px !important;
+  }
+  html.nevaris-mobile.page-carte .m-topbar,
+  html.nevaris-mobile.page-carte .m-tools-drawer {
+    max-width: 1360px !important;
+  }
+  html.nevaris-mobile.page-univers .m-topbar,
+  html.nevaris-mobile.page-univers .m-tools-drawer {
+    max-width: 1160px !important;
+  }
+
+  /* Réafficher la barre latérale personnages (compacte 245px) et masquer le dropdown redondant */
+  html.nevaris-mobile.page-comptes .m-char-switcher,
+  html.nevaris-mobile.page-personnages .m-char-switcher {
+    display: none !important;
+  }
+  html.nevaris-mobile.page-comptes #sidebar,
+  html.nevaris-mobile.page-personnages #sidebar {
+    display: flex !important;
+    position: sticky;
+    top: 10px;
+    max-height: calc(100vh - 145px);
+  }
+  html.nevaris-mobile.page-comptes #layout {
+    grid-template-columns: 245px minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+  html.nevaris-mobile.page-personnages #layout {
+    grid-template-columns: 240px minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: start;
+  }
+  html.nevaris-mobile.page-comptes #activeTitle {
+    display: inline !important;
+  }
+  html.nevaris-mobile.page-comptes #mainCoins,
+  html.nevaris-mobile.page-comptes #rareCoins {
+    grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)) !important;
+  }
+}
+
+/* 4. Téléphone tourné à l'horizontale (écran peu haut <= 520px) : barre haute & dock compacts */
+@media (max-height: 520px) and (min-width: 560px) {
+  :root {
+    --pwa-bar-h: 48px;
+  }
+  html.nevaris-mobile .m-topbar {
+    padding: 5px 10px;
+    margin-bottom: 6px;
+  }
+  html.nevaris-mobile nav.topnav {
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 2px)) !important;
+  }
+  html.nevaris-mobile nav.topnav a {
+    flex-direction: row !important;
+    gap: 6px !important;
+    min-height: 36px !important;
+    padding: 4px 10px !important;
+    font-size: 0.78rem !important;
+  }
+  html.nevaris-mobile nav.topnav a .nav-ico {
+    font-size: 1rem !important;
+  }
+}
+
+/* =========================================================
+   BANNIÈRE DE MISE À JOUR OTA (AUTO-UPDATE EN DIRECT)
+   ========================================================= */
+#nevarisOtaBanner {
+  position: fixed;
+  bottom: calc(var(--pwa-bar-h) + env(safe-area-inset-bottom, 6px) + 12px);
+  left: 50%;
+  transform: translate(-50%, 140%);
+  z-index: 2100;
+  width: min(92vw, 410px);
+  background: linear-gradient(135deg, #2e2046, #0d2a32);
+  border: 1px solid #f5b85c;
+  border-radius: 13px;
+  padding: 9px 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #f1e9ff;
+  font-family: Georgia, serif;
+  font-size: 0.85rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease, opacity 0.22s ease;
+  box-sizing: border-box;
+}
+html:not(.nevaris-mobile) #nevarisOtaBanner {
+  bottom: 54px;
+}
+#nevarisOtaBanner.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+#nevarisOtaBanner .ota-apply {
+  padding: 6px 11px !important;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+  background: #f5b85c !important;
+  border: none !important;
+  color: #1b1426 !important;
+  font-weight: bold !important;
+  font-size: 0.82rem !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#nevarisOtaBanner .ota-close {
+  background: transparent !important;
+  border: none !important;
+  color: #bba8e0 !important;
+  padding: 2px 6px !important;
+  min-height: 28px !important;
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   6 THÈMES VISUELS AU CHOIX (tokens sémantiques + contraste AA)
+   ========================================================= */
+:root {
+  --on-accent: #ffffff;
+}
+html[data-theme="ocean"] {
+  --bg: #0b1f24; --panel: #133038; --panel-dark: #0e252b;
+  --border: #14b8a6; --border-soft: #1f4d57; --accent: #f5b85c;
+  --text: #e8fbff; --muted: #8bc6d1; --on-accent: #072226;
+}
+html[data-theme="parchment"] {
+  --bg: #efe4cc; --panel: #fbf5e6; --panel-dark: #e6d7b9;
+  --border: #8b5a2b; --border-soft: #cbb58d; --accent: #9a3412;
+  --text: #2a1d11; --muted: #6b533b; --ok: #15803d; --danger: #b91c1c;
+  --on-accent: #ffffff;
+}
+html[data-theme="sylvarene"] {
+  --bg: #0f1f16; --panel: #183324; --panel-dark: #12261b;
+  --border: #34d399; --border-soft: #27543c; --accent: #fbbf24;
+  --text: #ecfdf5; --muted: #93c9ac; --on-accent: #072015;
+}
+html[data-theme="drakmor"] {
+  --bg: #1c110f; --panel: #2e1c18; --panel-dark: #221411;
+  --border: #f97316; --border-soft: #5c3226; --accent: #fbbf24;
+  --text: #fff3eb; --muted: #d6a492; --on-accent: #1c0d06;
+}
+html[data-theme="aethelgard"] {
+  --bg: #0d1629; --panel: #162442; --panel-dark: #101b33;
+  --border: #eab308; --border-soft: #2a406e; --accent: #facc15;
+  --text: #f0f5ff; --muted: #9bb1db; --on-accent: #141008;
+}
+
+/* Propagation propre des thèmes vers les éléments qui n'utilisent pas uniquement var(--...) */
+html[data-theme]:not([data-theme="violet"]) body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+html[data-theme]:not([data-theme="violet"]) .panel,
+html[data-theme]:not([data-theme="violet"]) .card,
+html[data-theme]:not([data-theme="violet"]) #result,
+html[data-theme]:not([data-theme="violet"]) #vitalsBar,
+html[data-theme]:not([data-theme="violet"]) #modBar,
+html[data-theme]:not([data-theme="violet"]) #diceLiveBar,
+html[data-theme]:not([data-theme="violet"]) details,
+html[data-theme]:not([data-theme="violet"]) #profBar,
+html[data-theme]:not([data-theme="violet"]) .m-char-switcher,
+html[data-theme]:not([data-theme="violet"]) .m-topbar,
+html[data-theme]:not([data-theme="violet"]) .m-tools-drawer,
+html[data-theme]:not([data-theme="violet"]) .nrm-box,
+html[data-theme]:not([data-theme="violet"]) .ncm-box,
+html[data-theme]:not([data-theme="violet"]) #rpDrawerBox {
+  background: var(--panel) !important;
+  border-color: var(--border-soft) !important;
+  color: var(--text) !important;
+}
+html[data-theme]:not([data-theme="violet"]) .m-topbar-title,
+html[data-theme]:not([data-theme="violet"]) .item-title,
+html[data-theme]:not([data-theme="violet"]) .char-item-name,
+html[data-theme]:not([data-theme="violet"]) .kpi-val,
+html[data-theme]:not([data-theme="violet"]) .name-title,
+html[data-theme]:not([data-theme="violet"]) .inst-name,
+html[data-theme]:not([data-theme="violet"]) .portal-title,
+html[data-theme]:not([data-theme="violet"]) .top-title,
+html[data-theme]:not([data-theme="violet"]) .hero-title,
+html[data-theme]:not([data-theme="violet"]) .hp-txt {
+  color: var(--text) !important;
+}
+html[data-theme]:not([data-theme="violet"]):not(.nevaris-mobile) nav.topnav a {
+  background: var(--panel-dark) !important;
+  border-color: var(--border-soft) !important;
+  color: var(--muted) !important;
+}
+html.nevaris-mobile[data-theme]:not([data-theme="violet"]) nav.topnav {
+  background: var(--panel-dark) !important;
+  border-top-color: var(--border-soft) !important;
+}
+html.nevaris-mobile[data-theme]:not([data-theme="violet"]) nav.topnav a {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--muted) !important;
+}
+html[data-theme]:not([data-theme="violet"]) nav.topnav a.active,
+html[data-theme]:not([data-theme="violet"]) button.primary,
+html[data-theme]:not([data-theme="violet"]) a.btn-link.primary,
+html[data-theme]:not([data-theme="violet"]) .tab-btn.active,
+html[data-theme]:not([data-theme="violet"]) .u-tab-btn.active,
+html[data-theme]:not([data-theme="violet"]) .side-tabs button.active,
+html[data-theme]:not([data-theme="violet"]) .rp-tabs button.active,
+html[data-theme]:not([data-theme="violet"]) .rp-chip-row button.active,
+html[data-theme]:not([data-theme="violet"]) .chip.active,
+html[data-theme]:not([data-theme="violet"]) .mode-switch button.active,
+html[data-theme]:not([data-theme="violet"]) button.active-tool {
+  background: var(--border) !important;
+  border-color: var(--border) !important;
+  color: var(--on-accent) !important;
+}
+html[data-theme]:not([data-theme="violet"]) input:not(.gmaps-raw-input),
+html[data-theme]:not([data-theme="violet"]) select,
+html[data-theme]:not([data-theme="violet"]) textarea {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  border-color: var(--border-soft) !important;
+}
+html[data-theme]:not([data-theme="violet"]) .gmaps-search-box input {
+  background: transparent !important;
+  border: none !important;
+}
+html[data-theme]:not([data-theme="violet"]) .pwa-fab:not(.online):not(.syncing):not(.install),
+html[data-theme]:not([data-theme="violet"]) .m-icon-btn:not(.online):not(.syncing):not(.active) {
+  background: var(--panel-dark) !important;
+  border-color: var(--border-soft) !important;
+  color: var(--text) !important;
+}
+html[data-theme="parchment"] button:not(.primary):not(.danger):not(.ok):not(.ota-apply):not(.active):not(.active-tool):not(.playing):not(.theme-swatch):not(.col-pick):not(.multi-sel):not(.on):not(.muted):not(.nrt-close):not(.ota-close):not(.gmaps-search-clear):not(.online):not(.syncing):not(.install):not(.ncm-item) {
+  background: #e9dcbe !important;
+  color: #2a1d11 !important;
+  border-color: #9e7445 !important;
+}
+html[data-theme="parchment"] .item-card,
+html[data-theme="parchment"] .coin-card,
+html[data-theme="parchment"] .kpi,
+html[data-theme="parchment"] .attr-card,
+html[data-theme="parchment"] .name-card,
+html[data-theme="parchment"] .mini-card,
+html[data-theme="parchment"] .tl-card,
+html[data-theme="parchment"] .char-item,
+html[data-theme="parchment"] .tx-item {
+  background: #f3e9d2 !important;
+  color: #2a1d11 !important;
+  border-color: #c9b28a !important;
+}
+html[data-theme="parchment"] .char-item.active {
+  background: #e3d0a8 !important;
+  border-color: #8b5a2b !important;
+  color: #2a1d11 !important;
+}
+html[data-theme="parchment"] .item-notes,
+html[data-theme="parchment"] #detail,
+html[data-theme="parchment"] .kpi-sub,
+html[data-theme="parchment"] .inst-desc {
+  color: #4f3a25 !important;
+}
+html[data-theme="parchment"] .badge,
+html[data-theme="parchment"] .stat-pill {
+  background: #e9dcbe !important;
+  color: #3d2a16 !important;
+  border-color: #b89b6e !important;
+}
+html.nevaris-mobile[data-theme="parchment"] nav.topnav {
+  background: rgba(235, 222, 196, 0.97) !important;
+  border-top-color: #b89b6e !important;
+}
+
+/* =========================================================
+   PALETTE DE COMMANDES RAPIDES (Ctrl+K / Bouton 🔍)
+   ========================================================= */
+#nevarisCmdModal {
+  position: fixed;
+  inset: 0;
+  z-index: 2800;
+  background: rgba(12, 8, 22, 0.78);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: min(11vh, 88px) 12px 16px;
+  box-sizing: border-box;
+  font-family: Georgia, serif;
+}
+#nevarisCmdModal.open { display: flex; animation: nvBackdropIn 0.16s ease backwards; }
+.ncm-box {
+  width: min(95vw, 540px);
+  background: #231936;
+  border: 1.5px solid var(--border, #8a5cf5);
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
+  color: var(--text, #f1e9ff);
+  animation: nvModalIn 0.22s cubic-bezier(.18, 1.18, .35, 1) backwards;
+}
+.ncm-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-soft, #463366);
+}
+.ncm-head input {
+  flex: 1;
+  min-width: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text, #f1e9ff) !important;
+  font-size: 0.96rem;
+  font-family: inherit;
+  padding: 4px 2px;
+}
+.ncm-list {
+  max-height: min(56vh, 380px);
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ncm-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px !important;
+  border-radius: 9px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text, #f1e9ff) !important;
+  font-size: 0.88rem !important;
+  text-align: left;
+  cursor: pointer;
+}
+.ncm-item:hover,
+.ncm-item.active {
+  background: rgba(138, 92, 245, 0.24) !important;
+  border-color: var(--border, #8a5cf5) !important;
+}
+.ncm-grp {
+  font-size: 0.72rem;
+  color: var(--muted, #bba8e0);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft, #463366);
+  flex-shrink: 0;
+}
+.ncm-empty {
+  padding: 18px;
+  text-align: center;
+  color: var(--muted, #bba8e0);
+  font-size: 0.86rem;
+}
+.ncm-foot {
+  padding: 7px 12px;
+  font-size: 0.73rem;
+  color: var(--muted, #bba8e0);
+  border-top: 1px solid var(--border-soft, #463366);
+  text-align: center;
+}
+
+/* =========================================================
+   TIROIR UNIVERSEL « 🌙 OUTILS RP » (Lunes, Ambiance, Notes, Thèmes)
+   ========================================================= */
+#nevarisRpModal {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  background: rgba(15, 10, 24, 0.78);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  box-sizing: border-box;
+  font-family: Georgia, serif;
+}
+#nevarisRpModal.open { display: flex; }
+#rpDrawerBox {
+  width: min(95vw, 520px);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #231936;
+  border: 1px solid #8a5cf5;
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: #f1e9ff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-sizing: border-box;
+}
+.rp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rp-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--accent, #f5b85c);
+}
+.rp-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.rp-tabs button {
+  padding: 7px 4px !important;
+  font-size: 0.78rem !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--border-soft, #463366) !important;
+  background: var(--panel-dark, #221833) !important;
+  color: var(--muted, #bba8e0) !important;
+  cursor: pointer;
+}
+.rp-tabs button.active {
+  background: var(--border, #8a5cf5) !important;
+  border-color: var(--border, #8a5cf5) !important;
+  color: #fff !important;
+  font-weight: bold;
+}
+.rp-pane { display: none; flex-direction: column; gap: 10px; }
+.rp-pane.active { display: flex; }
+
+/* Horloge RP & 2 Lunes */
+.moons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.moon-card {
+  background: var(--bg, #1b1426);
+  border: 1px solid var(--border-soft, #463366);
+  border-radius: 11px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.moon-orb {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+}
+.rp-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rp-chip-row button {
+  padding: 6px 10px !important;
+  font-size: 0.8rem !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--border-soft, #463366) !important;
+  background: var(--panel-dark, #221833) !important;
+  color: var(--text, #f1e9ff) !important;
+  cursor: pointer;
+  min-height: 32px !important;
+}
+.rp-chip-row button.active {
+  background: var(--border, #8a5cf5) !important;
+  border-color: var(--border, #8a5cf5) !important;
+  color: #fff !important;
+  font-weight: bold;
+}
+
+/* Ambiances & Bruitages */
+.amb-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.amb-btn {
+  padding: 10px 8px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--border-soft, #463366) !important;
+  background: var(--bg, #1b1426) !important;
+  color: var(--text, #f1e9ff) !important;
+  font-size: 0.85rem !important;
+  cursor: pointer;
+  text-align: center;
+}
+.amb-btn.playing {
+  border-color: #5cf58a !important;
+  background: rgba(92, 245, 138, 0.16) !important;
+  color: #5cf58a !important;
+  font-weight: bold;
+}
+
+/* Thèmes swatches */
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.theme-swatch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px !important;
+  border-radius: 10px !important;
+  border: 2px solid transparent !important;
+  cursor: pointer;
+  text-align: left;
+  font-size: 0.84rem !important;
+  font-weight: bold;
+}
+.theme-swatch.active {
+  border-color: #5cf58a !important;
+  box-shadow: 0 0 0 2px rgba(92, 245, 138, 0.3);
+}
+.theme-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 2px solid rgba(255,255,255,0.45);
+}
+
+/* Bandeau compact indiquant la partie RP active (cliquable pour changer d'instance) */
+#nevarisInstBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: min(94vw, 620px);
+  margin: 0 auto 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--panel-dark, #221833);
+  border: 1px solid var(--border-soft, #463366);
+  color: var(--text, #f1e9ff);
+  text-decoration: none;
+  font-family: Georgia, serif;
+  font-size: 0.78rem;
+  transition: .14s;
+}
+#nevarisInstBar:hover {
+  border-color: var(--accent, #f5b85c);
+  transform: translateY(-1px);
+}
+#nevarisInstBar .nib-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+#nevarisInstBar .nib-txt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#nevarisInstBar .nib-sw {
+  color: var(--accent, #f5b85c);
+  font-size: 0.73rem;
+  white-space: nowrap;
+  border-left: 1px solid var(--border-soft, #463366);
+  padding-left: 8px;
+}
+html.nevaris-mobile #nevarisInstBar {
+  margin: 0 auto 7px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+}
+
+
+/* =========================================================
+   SYSTÈME D'ANIMATIONS PREMIUM — NÉVARIS RP (v2)
+   Fluide (60 FPS GPU), nébuleuse ambiante, tilt 3D, spotlight & deltas
+   ========================================================= */
+:root {
+  --nv-aura-1: rgba(138, 92, 245, 0.16);
+  --nv-aura-2: rgba(245, 184, 92, 0.09);
+}
+html[data-theme="ocean"]     { --nv-aura-1: rgba(20, 184, 166, 0.15); --nv-aura-2: rgba(245, 184, 92, 0.08); }
+html[data-theme="parchment"] { --nv-aura-1: rgba(154, 52, 18, 0.055); --nv-aura-2: rgba(180, 120, 40, 0.075); }
+html[data-theme="sylvarene"] { --nv-aura-1: rgba(52, 211, 153, 0.14); --nv-aura-2: rgba(251, 191, 36, 0.08); }
+html[data-theme="drakmor"]   { --nv-aura-1: rgba(249, 115, 22, 0.15); --nv-aura-2: rgba(251, 191, 36, 0.09); }
+html[data-theme="aethelgard"]{ --nv-aura-1: rgba(234, 179, 8, 0.12);  --nv-aura-2: rgba(96, 165, 250, 0.12); }
+
+@keyframes nvAuraDrift {
+  0%   { transform: translate3d(-1.8%, -1.4%, 0) scale(1); }
+  50%  { transform: translate3d(1.6%, 1.2%, 0) scale(1.045); }
+  100% { transform: translate3d(-1.2%, 1.8%, 0) scale(1.015); }
+}
+@keyframes nvFadeSlideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nvCardPop {
+  from { opacity: 0; transform: translateY(14px) scale(0.965); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes nvCardDeal {
+  0%   { opacity: 0; transform: perspective(600px) rotateX(14deg) translateY(14px) scale(0.95); }
+  100% { opacity: 1; transform: perspective(600px) rotateX(0deg) translateY(0) scale(1); }
+}
+@keyframes nvModalIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.93); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes nvBackdropIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes nvTabReveal {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nvDetailsOpen {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nvPulseGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(138, 92, 245, 0.45); transform: scale(1); }
+  50%      { box-shadow: 0 0 0 6px rgba(138, 92, 245, 0);   transform: scale(1.08); }
+}
+@keyframes nvMoonFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); filter: drop-shadow(0 0 4px rgba(245, 184, 92, 0.25)); }
+  50%      { transform: translateY(-3px) rotate(2deg); filter: drop-shadow(0 0 10px rgba(245, 184, 92, 0.55)); }
+}
+@keyframes nvSheen {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes nvShimmerBar {
+  0%   { transform: translateX(-120%) skewX(-22deg); }
+  100% { transform: translateX(260%) skewX(-22deg); }
+}
+@keyframes nvValuePop {
+  0%   { transform: scale(1); }
+  38%  { transform: scale(1.18); filter: brightness(1.28); }
+  100% { transform: scale(1); }
+}
+@keyframes nvRippleAnim {
+  0%   { transform: translate(-50%, -50%) scale(0); opacity: 0.48; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+@keyframes nvIconBounce {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.26) translateY(-2px) rotate(-4deg); }
+  70%  { transform: scale(0.94) rotate(2deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+@keyframes nvDangerPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.45); }
+  50%      { box-shadow: 0 0 16px 2px rgba(255, 107, 107, 0.35); }
+}
+@keyframes nvDiceTumble {
+  0%   { transform: rotate(-7deg) scale(1.05); }
+  25%  { transform: rotate(6deg) scale(1.13); }
+  50%  { transform: rotate(-5deg) scale(1.08); }
+  75%  { transform: rotate(7deg) scale(1.12); }
+  100% { transform: rotate(-7deg) scale(1.05); }
+}
+@keyframes nvDiceLand {
+  0%   { transform: scale(1.42); filter: brightness(1.4); }
+  52%  { transform: scale(0.90); }
+  78%  { transform: scale(1.06); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@keyframes nvListDrop {
+  from { opacity: 0; transform: translateX(-10px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes nvSparkRise {
+  0%   { opacity: 1; transform: translate(0, 0) scale(0.65); }
+  60%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -44px)) scale(1.25); }
+}
+@keyframes nvBurstFly {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.45) rotate(0deg); }
+  22%  { opacity: 1; transform: translate(calc(-50% + var(--bx) * 0.38), calc(-50% + var(--by) * 0.38)) scale(1.2) rotate(calc(var(--rot) * 0.4)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.65) rotate(var(--rot)); }
+}
+@keyframes nvDeltaRise {
+  0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.75); }
+  18%  { opacity: 1; transform: translate(-50%, -4px) scale(1.08); }
+  75%  { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -42px) scale(0.94); }
+}
+
+/* Halo nébuleux subtil en arrière-plan (pure GPU, désactivé derrière le canvas opaque de la carte) */
+html.page-carte body::before { display: none !important; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 42% at 16% 18%, var(--nv-aura-1), transparent 70%),
+    radial-gradient(44% 40% at 84% 78%, var(--nv-aura-2), transparent 70%),
+    radial-gradient(32% 30% at 74% 16%, var(--nv-aura-1), transparent 72%);
+  animation: nvAuraDrift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Fondu fluide lors des changements de page */
+body {
+  transition: opacity 0.13s ease, transform 0.13s ease;
+}
+body.nv-leaving {
+  opacity: 0 !important;
+  transform: scale(0.992);
+  pointer-events: none;
+}
+
+/* Entrée fluide des conteneurs principaux (`backwards` libère transform après 340 ms -> n'emprisonne pas le plein écran !) */
+#wrap, #layout, #studioWrap, .wrap {
+  animation: nvFadeSlideUp 0.34s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+/* Transitions douces des vues & onglets */
+.view-section.active,
+.side-pane.active,
+.rp-pane.active,
+.tab-pane.active,
+.u-pane.active {
+  animation: nvTabReveal 0.26s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+/* Accordéons <details> fluides à l'ouverture */
+details[open] > *:not(summary) {
+  animation: nvDetailsOpen 0.22s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+
+/* Cascade élégante sur les cartes */
+.nv-anim-in {
+  animation: nvCardPop 0.36s cubic-bezier(.22, 1, .36, 1) both;
+  animation-delay: var(--nv-d, 0ms);
+}
+.name-card.nv-anim-in {
+  animation: nvCardDeal 0.38s cubic-bezier(.2, 1.15, .36, 1) both;
+  animation-delay: var(--nv-d, 0ms);
+}
+
+/* Halo doux sur les champs focalisés */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: border-color 0.18s ease, box-shadow 0.2s ease, background-color 0.18s ease;
+}
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--border, #8a5cf5);
+  box-shadow: 0 0 0 3px rgba(138, 92, 245, 0.22);
+}
+
+/* Micro-interactions tactiles sur boutons, liens et puces */
+button,
+a.btn-link,
+.chip,
+.cat-chip,
+.subcat-chip,
+.pwa-fab,
+nav.topnav a {
+  transition: transform 0.16s cubic-bezier(.22, 1, .36, 1),
+              box-shadow 0.2s ease,
+              border-color 0.18s ease,
+              background-color 0.18s ease,
+              color 0.18s ease,
+              filter 0.18s ease;
+}
+button:not(:disabled):active,
+a.btn-link:active,
+.chip:active,
+.cat-chip:active,
+.subcat-chip:active,
+.pwa-fab:active {
+  transform: scale(0.955) !important;
+}
+
+/* Reflet lumineux discret sur les boutons principaux */
+button.primary,
+a.btn-link.primary,
+.m-quick-primary {
+  position: relative;
+  overflow: hidden;
+}
+button.primary::after,
+a.btn-link.primary::after,
+.m-quick-primary::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: skewX(-22deg);
+  pointer-events: none;
+  opacity: 0;
+}
+button.primary:hover::after,
+a.btn-link.primary:hover::after,
+.m-quick-primary:hover::after {
+  opacity: 1;
+  animation: nvShimmerBar 0.72s ease forwards;
+}
+
+/* Élévation fluide des cartes interactives */
+.panel,
+.card,
+.item-card,
+.coin-card,
+.attr-card,
+.name-card,
+.mini-card,
+.tl-card,
+.kpi,
+.sum-tile,
+.portal-card,
+.inst-card {
+  transition: transform 0.24s cubic-bezier(.22, 1, .36, 1),
+              box-shadow 0.24s ease,
+              border-color 0.2s ease,
+              background-color 0.2s ease;
+}
+.item-card:hover,
+.coin-card:hover,
+.attr-card:hover,
+.name-card:hover,
+.mini-card:hover,
+.tl-card:hover,
+.kpi:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+  border-color: var(--border, #8a5cf5);
+}
+
+/* Effet Tilt 3D + Spotlight arcanique suivant le curseur (PC uniquement — exclut .tl-card qui utilise ::before pour ses pastilles) */
+@media (hover: hover) and (pointer: fine) {
+  .inst-card,
+  .new-inst-card,
+  .portal-card,
+  .name-card,
+  .kpi,
+  .sum-tile,
+  .mini-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .inst-card::before,
+  .new-inst-card::before,
+  .portal-card::before,
+  .name-card::before,
+  .kpi::before,
+  .sum-tile::before,
+  .mini-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(230px circle at var(--mx, 50%) var(--my, 50%), rgba(245, 184, 92, 0.14), rgba(138, 92, 245, 0.08) 45%, transparent 72%);
+    transition: opacity 0.24s ease;
+    z-index: 1;
+  }
+  .nv-tilting {
+    transform-style: preserve-3d;
+    transition: transform 0.07s linear, box-shadow 0.2s ease, border-color 0.2s ease !important;
+    transform: perspective(760px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px) scale(1.012) !important;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42), 0 0 18px rgba(138, 92, 245, 0.16) !important;
+  }
+  .nv-tilting::before {
+    opacity: 1 !important;
+  }
+}
+
+.portal-card:hover .portal-ico,
+.inst-card:hover .inst-ico {
+  animation: nvIconBounce 0.42s cubic-bezier(.22, 1, .36, 1);
+}
+.new-inst-card:hover .plus {
+  transform: scale(1.18) rotate(90deg);
+  transition: transform 0.28s cubic-bezier(.22, 1, .36, 1);
+}
+.new-inst-card .plus {
+  transition: transform 0.28s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Barre de navigation : rebond doux de l'icône active */
+nav.topnav a.active .nav-ico {
+  animation: nvIconBounce 0.38s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Modales & Fiches flottantes : pop élastique fluide */
+#instModal.open,
+#nevarisRpModal.open,
+#nevarisRoomModal.open,
+#mapInputModal.open,
+.modal-bg.open {
+  animation: nvBackdropIn 0.2s ease both;
+}
+#instModal.open .im-box,
+#nevarisRpModal.open #rpDrawerBox,
+#nevarisRoomModal.open .nrm-box,
+#mapInputModal.open .mim-box,
+.modal-bg.open .modal-box {
+  animation: nvModalIn 0.28s cubic-bezier(.18, 1.18, .35, 1) both;
+}
+#placeInfoCard.open {
+  animation: nvModalIn 0.24s cubic-bezier(.22, 1, .36, 1) both;
+}
+#searchResults.open {
+  animation: nvTabReveal 0.18s ease both;
+}
+
+/* Point lumineux vivant sur la partie active & les badges */
+#nevarisInstBar .nib-dot {
+  animation: nvPulseGlow 2.4s ease-in-out infinite;
+}
+
+/* Lunes Séléné & Nyx flottantes */
+.moon-orb {
+  animation: nvMoonFloat 4.2s ease-in-out infinite;
+}
+.moon-card:nth-child(2) .moon-orb {
+  animation-delay: -1.8s;
+}
+
+/* Barre de Santé vivante avec léger reflet glissant */
+.hp-fill {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.34s cubic-bezier(.22, 1, .36, 1), background 0.3s ease;
+}
+.hp-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  background-size: 200% 100%;
+  animation: nvSheen 3.2s linear infinite;
+  pointer-events: none;
+}
+
+/* Historique de jets & éléments ajoutés dynamiquement */
+#history li,
+.tx-item {
+  animation: nvListDrop 0.24s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+/* Dés : animation d'atterrissage & roulement améliorés */
+#value.rolling {
+  animation: nvDiceTumble 0.16s linear infinite !important;
+}
+#value.nv-land,
+#dashRollVal.nv-land {
+  animation: nvDiceLand 0.42s cubic-bezier(.18, 1.28, .34, 1) both;
+}
+
+/* Animation de mise en évidence d'une valeur modifiée */
+.nv-pop {
+  animation: nvValuePop 0.36s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Onde tactile (Ripple) au clic / toucher */
+.nv-ripple-host {
+  position: relative;
+}
+.nv-ripple-clip {
+  overflow: hidden;
+}
+.nv-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 184, 92, 0.48) 0%, rgba(138, 92, 245, 0.30) 60%, transparent 100%);
+  pointer-events: none;
+  z-index: 4;
+  animation: nvRippleAnim 0.52s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+/* Particules légères flottantes & explosions radiales */
+.nv-float-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3200;
+  font-size: 1.05rem;
+  font-weight: bold;
+  animation: nvSparkRise 0.8s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+.nv-burst-spark {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3300;
+  font-size: 1.12rem;
+  font-weight: bold;
+  will-change: transform, opacity;
+  animation: nvBurstFly var(--dur, 0.86s) cubic-bezier(.16, 1, .3, 1) forwards;
+}
+
+/* Badges flottants de variation (+1 ❤️, −5 Cr, etc.) */
+.nv-delta {
+  position: fixed;
+  pointer-events: none;
+  z-index: 3350;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: Georgia, serif;
+  font-size: 0.88rem;
+  font-weight: bold;
+  background: rgba(24, 16, 38, 0.94);
+  border: 1px solid currentColor;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  animation: nvDeltaRise 0.88s cubic-bezier(.2, 1, .35, 1) forwards;
+}
+.nv-delta.pos  { color: #5cf58a; }
+.nv-delta.neg  { color: #ff6b6b; }
+.nv-delta.gold { color: #ffd700; }
+.nv-delta.info { color: #b794ff; }
+
+/* Respect absolu de la préférence système « Réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

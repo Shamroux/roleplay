@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Générateur de Noms – Névaris</title>
+<style>
+  :root {
+    --bg: #0b1f24;
+    --panel: #133038;
+    --border: #14b8a6;
+    --accent: #f5b85c;
+    --text: #e8fbff;
+    --muted: #8bc6d1;
+    --ok: #5cf58a;
+    --danger: #ff6b6b;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  h1 { margin: 4px 0 14px; font-size: 1.55rem; text-align: center; }
+  h2 { margin: 0 0 10px; font-size: 0.95rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  #layout {
+    display: grid;
+    grid-template-columns: minmax(310px, 410px) minmax(340px, 1fr);
+    gap: 18px;
+    width: 100%;
+    max-width: 1120px;
+    align-items: start;
+  }
+  .card {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    box-sizing: border-box;
+    border: 1px solid #3f2e5c;
+  }
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  select, input[type="text"], textarea {
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: #fff;
+    font-size: 0.95rem;
+    font-family: inherit;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  textarea { resize: vertical; min-height: 62px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1; min-width: 110px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip {
+    padding: 4px 9px;
+    font-size: 0.8rem;
+    border-radius: 999px;
+    background: #0b1f24;
+    border: 1px solid #573b8a;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+    transition: .12s;
+  }
+  .chip:hover, .chip.active { background: var(--border); color: #fff; border-color: var(--border); }
+  button {
+    padding: 10px 14px;
+    font-size: 1rem;
+    font-family: inherit;
+    border: 2px solid var(--border);
+    border-radius: 9px;
+    background: var(--panel);
+    color: #fff;
+    cursor: pointer;
+    transition: .15s;
+  }
+  button:hover { background: var(--border); transform: translateY(-1px); }
+  button.primary {
+    background: var(--border);
+    font-weight: bold;
+    width: 100%;
+    padding: 12px;
+    font-size: 1.05rem;
+  }
+  button.primary:hover { background: #9f75ff; }
+  button.small { padding: 5px 10px; font-size: 0.85rem; border-width: 1px; }
+  .lore-box {
+    font-size: 0.84rem;
+    color: #b8eaf5;
+    background: #0b1f24;
+    border-left: 3px solid var(--accent);
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .name-card {
+    background: #0b1f24;
+    border: 1px solid #205561;
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    transition: .12s;
+  }
+  .name-card:hover { border-color: var(--accent); }
+  .name-title { font-size: 1.15rem; font-weight: bold; color: #fff; }
+  .name-sub { font-size: 0.82rem; color: var(--accent); font-style: italic; }
+  .name-etymo { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+  .name-actions { display: flex; gap: 6px; margin-top: 4px; }
+  .fav-list { list-style: none; padding: 0; margin: 0; max-height: 210px; overflow-y: auto; }
+  .fav-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-bottom: 1px solid #3c2a57;
+    font-size: 0.88rem;
+  }
+  .fav-list li:last-child { border-bottom: none; }
+  .badge {
+    font-size: 0.72rem;
+    background: #3d2c5e;
+    color: var(--muted);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  @media (max-width: 850px) {
+    body { padding: 10px; }
+    h1 { font-size: 1.25rem; margin: 2px 0 8px; }
+    .topnav { gap: 6px; margin-bottom: 8px; }
+    .topnav a { padding: 5px 9px; font-size: 0.8rem; flex: 1; justify-content: center; text-align: center; }
+    #layout { grid-template-columns: 1fr; gap: 10px; }
+    .card { padding: 10px 12px; margin-bottom: 8px; }
+    .results-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .name-title { font-size: 1rem; }
+    .fav-list { max-height: 140px; }
+  }
+  .topnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;width:100%;max-width:1120px}
+  .topnav a{text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid #21535e;background:#0e252b;color:#8bc6d1;font-size:.92rem;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .topnav a:hover{border-color:#14b8a6;color:#fff;transform:translateY(-1px)}
+  .topnav a.active{background:#14b8a6;border-color:#14b8a6;color:#fff;font-weight:bold}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html" class="active">📜 Noms</a>
+</nav>
+<h1>📜 Générateur de Noms — Névaris</h1>
+
+<div id="layout">
+  <!-- COLONNE GAUCHE : PARAMÈTRES -->
+  <div id="left">
+    <div class="card">
+      <h2>1. Race & Origine</h2>
+      <label>
+        Peuple / Espèce
+        <select id="race">
+          <optgroup label="Peuples principaux">
+            <option value="humain">Humain (Commun / Régional)</option>
+            <option value="haut_elfe">Haut-Elfe (Haut-Elfique)</option>
+            <option value="elfe_bois">Elfe des bois (Sylvarais)</option>
+            <option value="elfe_noir">Elfe Noir — Vrak'in</option>
+            <option value="nain">Nain de Drakmor — Kharim (Kharak)</option>
+          </optgroup>
+          <optgroup label="Continent Humain (Style Régional)">
+            <option value="humain_orient">Humain — Nhal'Serath (Désert / Oriental)</option>
+            <option value="humain_caeloria">Humain — Caeloria (Céleste / Maritime)</option>
+          </optgroup>
+          <optgroup label="Autres Créatures & Sauvages">
+            <option value="orc">Orc / Gobelin / Hobgobelin</option>
+            <option value="demon">Démon / Succube / Vampire</option>
+            <option value="fae">Dryade / Sylphe / Sirène / Créature divine</option>
+          </optgroup>
+        </select>
+      </label>
+
+      <div id="loreInfo" class="lore-box"></div>
+
+      <div class="row">
+        <label>
+          Genre
+          <select id="gender">
+            <option value="mix">Mixte / Neutre</option>
+            <option value="f">Féminin</option>
+            <option value="m">Masculin</option>
+          </select>
+        </label>
+        <label>
+          Statut / Milieu
+          <select id="status">
+            <option value="any">Peu importe</option>
+            <option value="bas_fonds">Bas-fonds / Parias / Criminel</option>
+            <option value="peuple">Peuple / Paysan / Artisan</option>
+            <option value="militaire">Garde / Soldat / Mercenaire</option>
+            <option value="marchand">Marchand / Bourgeois</option>
+            <option value="noble">Noble / Cour royale</option>
+            <option value="clerge">Clergé d'Auralis / Érudit</option>
+            <option value="esclave">Esclave</option>
+          </select>
+        </label>
+      </div>
+
+      <label>
+        Format du nom
+        <select id="format">
+          <option value="full">Prénom + Nom / Clan + Surnom contextuel</option>
+          <option value="first_nick">Prénom + Surnom (« La Cendreuse »...)</option>
+          <option value="first_last">Prénom + Nom de famille / Clan</option>
+          <option value="first">Prénom seul</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="card">
+      <h2>2. Contexte du personnage</h2>
+      <label>
+        Décris le personnage, son métier, un trait physique, un lieu ou un thème :
+        <textarea id="context" placeholder="Ex : voleuse borgne des Quartiers Noirs, maître forgeron d'obsidienne, prêtre fanatique de la lumière, marchand d'esclaves..."></textarea>
+      </label>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px">Mots-clés rapides (clique pour ajouter) :</div>
+      <div class="chips" id="quickTags"></div>
+      <div style="margin-top:14px">
+        <button class="primary" id="genBtn">🎲 Générer 8 noms</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>⭐ Favoris sauvegardés</h2>
+      <ul class="fav-list" id="favList"></ul>
+    </div>
+  </div>
+
+  <!-- COLONNE DROITE : RÉSULTATS -->
+  <div id="right">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">Résultats proposés</h2>
+        <button class="small" id="regenBtn">🔄 Relancer</button>
+      </div>
+      <div class="results-grid" id="results"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const QUICK_TAGS = [
+  "Ombre / Discrétion", "Feu / Cendre", "Lumière / Auralis", "Sang / Guerre",
+  "Forge / Métal", "Forêt / Nature", "Mer / Port", "Borgne / Cicatrice",
+  "Noble déchu", "Poison / Ruse", "Loup / Chasseur", "Or / Richesse"
+];
+
+const LORE_NOTES = {
+  humain: "Commun (Français) : Prénoms francs/médiévaux d'Aelthéria et Valdéris. Les roturiers ont un nom de métier/lieu ou un sobriquet ; les nobles portent une particule (« de Val-Clair », « de Falkenrath »).",
+  haut_elfe: "Haut-Elfique : Mots d'au moins 2 syllabes, débuts en ael-, ith-, vor-, sel-, cal-. Suffixes genrés : Masculin (-or), Féminin (-iel), Neutre (-ion, -ael, -ithen).",
+  elfe_bois: "Sylvarais : Doux, fluide, sans genre ni k/g. Commence souvent par voyelle, l, s, n. Finales en -a, -é, -yn, -is, -ël. La nature prime sur l'individu.",
+  elfe_noir: "Vrak'in : Sylvarais brisé et guttural (kh, vr, sk, gr, '). Pas de genre, sons durs (-ak, -or, -kh, -rn) ou formes assimilées dans les bas-fonds humains.",
+  nain: "Kharak : Martelé, très consonantique (kh, dr, gr, th, zr), finales en -ak, -uth, -or, -im, -kh, -ath. Pas de genre. Toujours précédé du nom de clan : « Clan-Prénom » (ex: Khorum-Drak).",
+  humain_orient: "Nhal'Serath : Consonances désertiques et orientales (Qashar, Zal'Mirath, Khor-an-Dar). Titres et filiations en al-, el-, ibn, bint.",
+  humain_caeloria: "Caeloria : Consonances aériennes, maritimes et lumineuses (Zéphyria, Astralis, Céruléa, Plumevent).",
+  orc: "Sauvages (Orcs, Gobelins) : Syllabes brutes, gutturales, claquantes (gr, kr, gh, зу, uk, ag) + sobriquets tribaux féroces.",
+  demon: "Malveillants (Démons, Succubes, Vampires) : Noms anciens, sifflants ou aristocratiques sombres (Vraakon, Voss, Veila).",
+  fae: "Sylphes, Dryades, Sirènes & Divins : Noms mélodieux liés aux vents, aux eaux et aux astres (Séléné, Nyx, Elyara)."
+};
+
+// Base étymologique et thématique issue de Langues.md & Atlas
+const THEMES = {
+  ombre: {
+    keys: ["ombre", "nuit", "noir", "discret", "voleur", "voleuse", "assassin", "ruelle", "secret", "cache", "silence", "lune", "nyx", "masque", "démon"],
+    syl: [{w:"Veilys",m:"ombre"}, {w:"Nyxëlyn",m:"nuit"}, {w:"Veilaris",m:"secret"}, {w:"Sélaë",m:"lune"}],
+    he:  [{w:"Veilysior",m:"ombre"}, {w:"Nyxaelithen",m:"nuit"}, {w:"Selaelion",m:"lune"}, {w:"Vornael",m:"secret sombre"}],
+    vrk: [{w:"Veil'kh",m:"ombre/silence"}, {w:"Nyxkh",m:"nuit"}, {w:"Vrak'nak",m:"embuscade"}, {w:"Selak",m:"lune"}, {w:"Vrak'sol",m:"rejeté de la lumière"}],
+    kha: [{w:"Dur'zhim",m:"pierre-ciel/nuit"}, {w:"Zulkath",m:"profondeur"}, {w:"Thurak'drun",m:"obsidienne"}, {w:"Khrun",m:"galerie sombre"}],
+    surnoms_f: ["l'Ombre", "la Silencieuse", "la Chouette", "de la Lune Noire", "aux Pas de Velours", "des Ruelles", "Sans-Visage"],
+    surnoms_m: ["l'Ombre", "le Silencieux", "le Corbeau", "de la Lune Noire", "aux Pas de Loup", "des Bas-Fonds", "Sans-Visage"]
+  },
+  feu: {
+    keys: ["feu", "flamme", "cendre", "brûl", "forgeron", "forge", "volcan", "braise", "lave", "chaud", "suie", "charbon", "drakmor", "éclair"],
+    syl: [{w:"Tholyn",m:"feu"}, {w:"Aurëlis",m:"soleil"}, {w:"Tholvyn",m:"ardeur"}],
+    he:  [{w:"Tholynael",m:"feu"}, {w:"Aurelisor",m:"soleil"}, {w:"Caelysior",m:"gloire ardente"}],
+    vrk: [{w:"Tholk",m:"feu"}, {w:"Aurkh",m:"soleil maudit"}, {w:"Vrak'kh",m:"brûlure/douleur"}],
+    kha: [{w:"Thrak",m:"flamme"}, {w:"Khorum",m:"forge"}, {w:"Zarak",m:"cendre"}, {w:"Thorum'ak",m:"magma"}, {w:"Thrak'im",m:"fumée"}],
+    surnoms_f: ["la Cendreuse", "Braise-Vive", "des Fourneaux", "Cœur-de-Flamme", "la Marquée au Fer"],
+    surnoms_m: ["le Cendreux", "Marteau-Rouge", "des Fourneaux", "Cœur-de-Braise", "le Brûlé", "Forge-Fer"]
+  },
+  lumiere: {
+    keys: ["lumière", "auralis", "prêtre", "prêtresse", "temple", "foi", "saint", "sacré", "soleil", "or", "pur", "clergé", "ange", "céleste", "étoile"],
+    syl: [{w:"Aëlis",m:"lumière"}, {w:"Elynis",m:"étoile"}, {w:"Aurëlis",m:"soleil"}, {w:"Solël",m:"pur"}],
+    he:  [{w:"Aelision",m:"lumière"}, {w:"Elynisael",m:"étoile"}, {w:"Solaelion",m:"honneur pur"}, {w:"Lhorael",m:"sagesse sacrée"}],
+    vrk: [{w:"Aelk",m:"lumière taboue"}, {w:"Elynk",m:"étoile froide"}, {w:"Vrak'sol",m:"brisé de la lumière"}],
+    kha: [{w:"Grumakh",m:"or pur"}, {w:"Zulath'kh",m:"diamant"}, {w:"Thrak'zhim",m:"feu du ciel"}],
+    surnoms_f: ["laBénie d'Auralis", "Porte-Aube", "l'Éclatante", "de la Sainte-Flamme", "Voix-Céleste"],
+    surnoms_m: ["le Béni d'Auralis", "Porte-Lumière", "l'Illuminé", "du Saint-Chœur", "Lame-Solaire"]
+  },
+  guerre: {
+    keys: ["guerre", "combat", "soldat", "garde", "épée", "lame", "sang", "mort", "tueur", "mercenaire", "bouclier", "hache", "arc", "capitaine", "cicatrice", "borgne", "vétéran"],
+    syl: [{w:"Thorëlis",m:"lame"}, {w:"Lyraëth",m:"arc"}, {w:"Naëldor",m:"bouclier"}, {w:"Runaëlis",m:"sang"}, {w:"Aënoris",m:"victoire"}],
+    he:  [{w:"Thorelisior",m:"lame"}, {w:"Naeldorael",m:"bouclier"}, {w:"Aenorithen",m:"victoire"}, {w:"Tholvynael",m:"combat"}],
+    vrk: [{w:"Thork'ak",m:"lame"}, {w:"Runak'kh",m:"sang"}, {w:"Voss'ak",m:"mort"}, {w:"Tholvork",m:"combat"}, {w:"Grnak'or",m:"domination"}],
+    kha: [{w:"Drakuth",m:"marteau"}, {w:"Drakath",m:"guerrier"}, {w:"Durak",m:"bouclier-roc"}, {w:"Khrak'drun",m:"guerre"}, {w:"Kharath",m:"armure"}],
+    surnoms_f: ["Lame-Rouge", "la Borgne", "Brise-Fer", "l'Implacable", "aux Cent Entailles", "Sang-Froid"],
+    surnoms_m: ["le Borgne", "Tranche-Gorge", "Brise-Bouclier", "le Balafré", "Marteau-de-Sang", "Fer-de-Lance"]
+  },
+  nature: {
+    keys: ["forêt", "arbre", "feuille", "bois", "chasse", "loup", "cerf", "herbe", "fleur", "racine", "vent", "rivière", "eau", "mer", "marin", "port", "pluie", "neige"],
+    syl: [{w:"Ëlys",m:"forêt"}, {w:"Saaë",m:"arbre"}, {w:"Suun",m:"vent"}, {w:"Uarëlyn",m:"rivière"}, {w:"Vornëlis",m:"loup"}, {w:"Elorë",m:"fleur"}],
+    he:  [{w:"Aelithen",m:"forêt"}, {w:"Saaelio",m:"arbre"}, {w:"Suunor",m:"vent"}, {w:"Vasuunior",m:"mer"}, {w:"Vornelisor",m:"loup"}],
+    vrk: [{w:"Sak'or",m:"arbre tordu"}, {w:"Skurn",m:"vent"}, {w:"Vornk",m:"loup"}, {w:"Uarlyn",m:"rivière"}, {w:"Runak",m:"racine"}],
+    kha: [{w:"Drun",m:"montagne"}, {w:"Urak'khrun",m:"rivière souterraine"}, {w:"Dur",m:"roc"}],
+    surnoms_f: ["Murmure-du-Vent", "la Louve", "des Hautes-Feuilles", "Fille-des-Flots", "Ronce-Vive"],
+    surnoms_m: ["Loup-Gris", "Chasse-Brume", "des Grands-Chênes", "l'Écumeur", "Cœur-de-Roc"]
+  },
+  pouvoir: {
+    keys: ["noble", "roi", "reine", "duc", "comte", "baron", "cour", "riche", "or", "marchand", "banquier", "savoir", "érudit", "livre", "loi", "juge"],
+    syl: [{w:"Lhorëlyn",m:"sagesse"}, {w:"Naëlvyn",m:"allié"}, {w:"Sylvëlis",m:"paix"}],
+    he:  [{w:"Aelsor",m:"royal"}, {w:"Aelior",m:"noble"}, {w:"Voraelion",m:"loi"}, {w:"Lhoraelion",m:"savoir"}, {w:"Caelysior",m:"gloire"}],
+    vrk: [{w:"Grnak'vrak",m:"fierté"}, {w:"Orkvis",m:"clairvoyant"}],
+    kha: [{w:"Khrumath",m:"chef de clan"}, {w:"Khorum'zul",m:"mithril/maître"}, {w:"Zirnak",m:"argent"}, {w:"Durnak'khrum",m:"honneur"}],
+    surnoms_f: ["Bourse-d'Or", "la Hautaine", "Plume-d'Argent", "Dame-de-Velours", "la Stratège"],
+    surnoms_m: ["Main-d'Or", "le Hautain", "Plume-d'Argent", "le Grand-Argentier", "l'Érudit"]
+  },
+  poison: {
+    keys: ["poison", "ruse", "traître", "mensonge", "serpent", "araignée", "esclave", "pauvre", "mendiant", "rat", "boue", "faim"],
+    syl: [{w:"Syrnaë",m:"serpent"}, {w:"Thorvyn",m:"peur"}, {w:"Veilëlyn",m:"tristesse"}],
+    he:  [{w:"Vornaelisor",m:"trahison"}, {w:"Veilaelithen",m:"mélancolie"}],
+    vrk: [{w:"Veil'nar",m:"poison"}, {w:"Nakvor",m:"piège"}, {w:"Vrnak'kh",m:"haine"}, {w:"Nak'grnak",m:"solitude"}],
+    kha: [{w:"Dur'khrum",m:"roc brisé"}, {w:"Thrim'ak",m:"enchaîné"}],
+    surnoms_f: ["Langue-de-Vipère", "Larmes-de-Pavot", "la Sans-Collier", "des Basses-Fosses", "la Rapiécée"],
+    surnoms_m: ["le Rat", "Langue-Fourchue", "du Pont-aux-Rats", "Brise-Chaînes", "le Miséreux"]
+  }
+};
+
+// Banques phonétiques et prénoms canoniques
+const POOLS = {
+  humain: {
+    f: [
+      "Lina", "Mirha", "Loana", "Aélis", "Claire", "Sybille", "Margaud", "Ysolde", "Brunehilde", "Hélène",
+      "Cassandre", "Aliénor", "Bérénice", "Solène", "Maëlle", "Jeanne", "Adèle", "Gisèle", "Oriane", "Tiphaine",
+      "Agathe", "Alba", "Alix", "Ambre", "Amélie", "Anaïs", "Apolline", "Ariane", "Armelle", "Astrée",
+      "Aude", "Auriane", "Aurore", "Béatrice", "Blanche", "Blandine", "Camille", "Capucine", "Céleste", "Célia",
+      "Chloé", "Clarisse", "Clémence", "Clotilde", "Colombe", "Constance", "Coralie", "Cordélia", "Cyrielle", "Daphné",
+      "Déborah", "Delphine", "Diane", "Domitille", "Dorothée", "Édith", "Églantine", "Éléonore", "Éliane", "Élisabeth",
+      "Éloïse", "Émeline", "Émilie", "Énora", "Estelle", "Eugénie", "Eulalie", "Éva", "Évangéline", "Faustine",
+      "Félicie", "Flavie", "Fleur", "Flore", "Gabrielle", "Gaëlle", "Garance", "Geneviève", "Guenièvre", "Gwenaëlle",
+      "Héloïse", "Henriette", "Hermione", "Hortense", "Inès", "Irène", "Iris", "Isabeau", "Isabelle", "Isaure",
+      "Jacqueline", "Jade", "Joséphine", "Judith", "Juliette", "Justine", "Laetitia", "Laure", "Laureline", "Léa",
+      "Léonie", "Léonore", "Lila", "Liliane", "Lise", "Lison", "Hermine", "Louise", "Lucie", "Lucille",
+      "Lucrèce", "Lydie", "Madeleine", "Maëlys", "Mahaut", "Manon", "Marceline", "Margot", "Marguerite", "Marie",
+      "Marine", "Marion", "Marthe", "Mathilde", "Mélanie", "Mélisande", "Mélusine", "Milena", "Mireille", "Morgane",
+      "Muriel", "Myriam", "Nadège", "Nolwenn", "Noémie", "Odile", "Olympe", "Ombeline", "Ophélie", "Perrine",
+      "Philippine", "Prudence", "Quitterie", "Rachel", "Raphaëlle", "Rébecca", "Régine", "Romane", "Rosalie", "Rose",
+      "Roxane", "Sabine", "Salomé", "Ségolène", "Séraphine", "Servane", "Sibylle", "Sixtine", "Solange", "Sophie",
+      "Suzanne", "Sylvie", "Thérèse", "Valentine", "Valérie", "Victoire", "Violaine", "Violette", "Viviane", "Yolande",
+      "Ysé", "Zélie", "abigaëlle", "Bertille", "Césarine", "Damaris", "Erwana", "Fantine", "Hildegarde", "Iseult"
+    ],
+    m: [
+      "Jorik", "Bram", "Kaelen", "Corbin", "Rikard", "Vane", "Althéon", "Garrick", "Aldric", "Thibault",
+      "Renaud", "Godefroy", "Vance", "Léoric", "Bastien", "Hugues", "Evrard", "Clovis", "Gaspard", "Bohémond",
+      "Abélard", "Achille", "Adalbert", "Adhémar", "Adrien", "Alban", "Albéric", "Albert", "Alexandre", "Alexis",
+      "Alphonse", "Amaury", "Ambroise", "Anatole", "Ancel", "André", "Anselme", "Antoine", "Antonin", "Archibald",
+      "Armand", "Arnaud", "Arsène", "Arthur", "Aubin", "Auguste", "Augustin", "Aurélien", "Aymeric", "Balthazar",
+      "Baptiste", "Barnabé", "Barthélemy", "Baudouin", "Benoît", "Béranger", "Bernard", "Bertrand", "Blaise", "Boniface",
+      "Brice", "Calixte", "Camille", "Cédric", "Célestin", "César", "Charles", "Christian", "Christophe", "Clément",
+      "Colin", "Come", "Conrad", "Constant", "Constantin", "Corentin", "Cyprien", "Cyrille", "Damien", "Daniel",
+      "Denis", "Didier", "Dimitri", "Donatien", "Dorian", "Edgard", "Edmond", "Édouard", "Élie", "Éloi",
+      "Émeric", "Émile", "Émilien", "Enguerrand", "Ernest", "Erwan", "Estienne", "Étienne", "Eudes", "Eugène",
+      "Eustache", "Fabien", "Fabrice", "Félix", "Ferdinand", "Firmin", "Flavien", "Florent", "Florian", "Foulques",
+      "François", "Frédéric", "Fulbert", "Gabriel", "Gaël", "Gaëtan", "Galahad", "Gauthier", "Gauvain", "Gédéon",
+      "Geoffroy", "Georges", "Gérald", "Gérard", "Germain", "Gervais", "Ghislain", "Gilbert", "Gilles", "Gontran",
+      "Gonzague", "Grégoire", "Guerric", "Guillaume", "Gustave", "Guy", "Hadrien", "Hector", "Henri", "Herbert",
+      "Hercule", "Hervé", "Hilaire", "Hippolyte", "Honoré", "Hubert", "Hyacinthe", "Ignace", "Isidore", "Jacques",
+      "Jean", "Jérémie", "Jérôme", "Joachim", "Jocelyn", "Jonas", "Joseph", "Josué", "Judes", "Jules",
+      "Julien", "Juste", "Justin", "Lambert", "Lancelot", "Landry", "Laurent", "Lazare", "Léandre", "Léon",
+      "Léonard", "Léopold", "Lothaire", "Louis", "Loup", "Luc", "Lucas", "Lucien", "Ludovic", "Mael",
+      "Marceau", "Marcel", "Marin", "Marius", "Martin", "Mathias", "Mathieu", "Mathurin", "Matthieu", "Maurice",
+      "Maxence", "Maxime", "Maximilien", "Médard", "Melchior", "Merlin", "Michel", "Milo", "Morgan", "Nathan",
+      "Nicolas", "Noël", "Norbert", "Octave", "Odilon", "Olivier", "Omer", "Oswald", "Pacôme", "Pascal",
+      "Patrice", "Paul", "Perceval", "Philibert", "Philippe", "Pierre", "Pierrick", "Prosper", "Quentin", "Raoul",
+      "Raphaël", "Raymond", "Rémi", "armel", "René", "Reynald", "Richard", "Robert", "Robin", "Roch",
+      "Rodolphe", "Rodrigue", "Roger", "Roland", "Romain", "Romaric", "Roméo", "Ronan", "Samson", "Samuel",
+      "Sébastien", "Séverin", "Sigismond", "Simon", "Stanislas", "Stéphane", "Sylvain", "Sylvestre", "Tancrède", "Tanguy",
+      "Théobald", "Théodore", "Théophile", "Thierry", "Thomas", "Timothée", "Titouan", "Tristan", "Tugdual", "Ulrich",
+      "Urbain", "Valentin", "Valère", "Valéry", "Victor", "Victorien", "Vincent", "Virgile", "Vivien", "Wallerand",
+      "Wilfrid", "William", "Xavier", "Yann", "Yannick", "Yvan", "Yves", "Yvon", "Zacharie", "Zéphirin"
+    ],
+    last_common: [
+      "Legrand", "Valmont", "Morel", "Ferreux", "Chauveau", "Dubois", "Rochefort", "Noirvaux", "Corbeau", "Lemaître",
+      "Vauclair", "Grisemine", "Garnier", "Desmarais", "Brisefer", "Allemand", "Aubert", "Bailleul", "Barbier", "Baron",
+      "Barre", "Bataille", "Baudry", "Beaulieu", "Beaumont", "Bélanger", "Bellet", "Benoist", "Berger", "Bernard",
+      "Berthelot", "Bessette", "Blanc", "Blanchard", "Blanchet", "Blin", "Bocquet", "Boivin", "Bonhomme", "Bonneau",
+      "Bonnet", "Bouchard", "Boucher", "Boulanger", "Bourdon", "Bourgeois", "Bousquet", "Boutin", "Bouvier", "Boyer",
+      "Brault", "Breton", "Brière", "Brochard", "Brun", "Bruneau", "Brunel", "Brunet", "Buisson", "Camus",
+      "Carlier", "Carpentier", "Carré", "Caron", "Cartier", "Chabot", "Chambon", "Champagne", "Chapelier", "Charbonnier",
+      "Charpentier", "Chartier", "Château", "Châtelain", "Chevalier", "Chevallier", "Chollet", "Clément", "Clerc", "Colin",
+      "Collet", "Collin", "Combe", "Cordier", "Cormier", "Coste", "Coulon", "Courtois", "Cousin", "Couturier",
+      "Croix", "Delacroix", "Delahaye", "Delambre", "Delannoy", "Delattre", "Delaunay", "Delmas", "Delorme", "Denis",
+      "Deschamps", "Descôteaux", "Desjardins", "Deslandes", "Desnoyers", "Després", "Desroches", "Devaux", "Drouet", "Drouin",
+      "Dubé", "Dufour", "Duhamel", "Dumas", "Dumont", "Dupont", "Dupuis", "Dupuy", "Durand", "Duret",
+      "Duval", "Évrard", "Fabre", "Faivre", "Faucher", "Faucon", "Faure", "Favre", "Ferrand", "Ferry",
+      "Flament", "Fleury", "Fontaine", "Forestier", "Fortin", "Foucault", "Foucher", "Foulon", "Fournier", "Fréchette",
+      "Gaillard", "Gamelin", "Garçon", "Gauthier", "Gautier", "Gendron", "Germain", "Gervais", "Girard", "Giraud",
+      "Gobin", "Goddard", "Godefroy", "Gosselin", "Goulet", "Grandjean", "Granger", "Gras", "Grégoire", "Grenier",
+      "Grimault", "Gros", "Guérin", "Guibert", "Guichard", "Guilbert", "Guillaume", "Guillemin", "Guillet", "Guillon",
+      "Guillot", "Guyon", "Guyot", "Hamel", "Hamelin", "Hardy", "Hébert", "Hervé", "Hoarau", "Hubert",
+      "Huet", "Humbert", "Imbert", "Jacob", "Jacquet", "Jacquot", "Janvier", "Joly", "Joubert", "Jourdain",
+      "Jourdan", "Jouve", "Labarbe", "Labat", "Laborde", "Lacoste", "Lacroix", "Lafont", "Lagarde", "Laine",
+      "Lajeunesse", "Lalonde", "Lambert", "Lamy", "Landry", "Langlois", "Lapierre", "Laporte", "Laroche", "Larue",
+      "Launay", "Laurent", "Lavergne", "Lavigne", "Lavoie", "Leblanc", "Leblond", "Lebrun", "Leclerc", "Lecomte",
+      "Lecoq", "Lecuyer", "Ledoux", "Leduc", "Lefebvre", "Lefèvre", "Lefort", "Legendre", "Léger", "Lejeune",
+      "Lelièvre", "Lemaire", "Lemieux", "Lemoine", "Lemonnier", "Lenoir", "Lepage", "Leroux", "Leroy", "Lesage",
+      "Letellier", "Levasseur", "Lévesque", "Lombard", "Loiseau", "Lucas", "Maillard", "Maillet", "Maillot", "Mallet",
+      "Marais", "Marc", "Marchal", "Marchand", "Maréchal", "Marie", "Marin", "Marion", "Martel", "Martin",
+      "Martineau", "Massé", "Masson", "Mathieu", "Maurel", "Maurice", "Maurin", "Ménard", "Mercier", "Merle",
+      "Meunier", "Meyer", "Michaud", "Michel", "Millet", "Monnier", "Montagne", "Monte", "Moreau", "Morin",
+      "Morvan", "Moulin", "Mouton", "Muller", "Navarre", "Neveu", "Nicolas", "Noël", "Normand", "Olivier",
+      "Page", "Paquet", "Parent", "Paris", "Parmentier", "Pascal", "Pasquier", "Pastre", "Paul", "Pelletier",
+      "Peltier", "Peron", "Perret", "Perrier", "Perrin", "Perrot", "Petit", "Philippe", "Picard", "Pichon",
+      "Pierre", "Pinard", "Pineau", "Poirier", "Poisson", "Poitras", "Pons", "Potier", "Poulin", "Poulain",
+      "Prévost", "Prévot", "Pruvost", "Quentin", "Rambaud", "Rault", "Raymond", "Régnier", "Remy", "Renard",
+      "Renaud", "Renault", "Rey", "Reynaud", "Ribière", "Richard", "Richer", "Rigaud", "Allard", "Rivière",
+      "Robert", "Robin", "Roche", "Rocher", "Roger", "Rolland", "Rondeau", "Rossignol", "Rougier", "Rousseau",
+      "Roussel", "Roux", "Roy", "Royer", "Sabourin", "Salmon", "Samson", "Sauvage", "Savard", "Savatier",
+      "Seguin", "Serre", "Sicard", "Simon", "Sorel", "Tanguy", "Tardif", "Tavernier", "Techer", "Tellier",
+      "Tessier", "Texier", "Thévenet", "Thibault", "Thierry", "Thomas", "Tisserand", "Tissot", "Tourneur", "Toussaint",
+      "Trépanier", "Turpin", "Vacher", "Vaillant", "Valentin", "Valette", "Vallée", "Vallet", "Vannier", "Vasseur",
+      "Verdier", "Verger", "Vernet", "Verrier", "Vial", "Vidal", "Vigier", "Vignon", "Villeneuve", "Vincent", "Voisin"
+    ],
+    last_noble: [
+      "de Val-du-Roi", "de Falkenrath", "de Haut-Val", "de Roc-sur-Argent", "de Bellecroix", "d'Aldebourg", "de Mont-Souverain", "de Claireval", "de Grisecombe", "de Vaucouleurs", "de Sol-Aeterna",
+      "de Port-Écaille", "de Val-Céleste", "de Morneval", "de Lunaris", "de Bérénor", "de Kael-Drakar", "d'Elysande", "de Thalys", "d'Ostréan", "d'Al-Zéphyr",
+      "de Val-Doré", "de Castel-Vieux", "de Marchebise", "de Lompré", "de Corbe-Roc", "de Grand-Pont", "de Val-des-Lys", "de Havre-de-Fer",
+      "de Haute-Rive", "de Blanche-Tour", "d'Aigremont", "de Roche-Noire", "de Val-Profond", "de Sombre-Val", "de Clair-Mont", "de Froid-Vent",
+      "de Couronne-d'Or", "de Sainte-Auralis", "du Lac-d'Argent", "de Brume-Rive", "des Sept-Collines", "de la Haute-Garde", "de l'Éperon-Blanc",
+      "de Mont-Royal", "de Roche-Brune", "de Val-Fleuri", "de Bois-Vermeil", "d'Or-Val", "de Fer-Castel", "de Pierre-Franche"
+    ]
+  },
+  humain_orient: {
+    f: [
+      "Zaynab", "Soraya", "Nour", "Yasmina", "Shirin", "Khadija", "Meryem", "Layla", "Aziza", "Djamila", "Safiya",
+      "Aaliyah", "Abla", "Adila", "Afaf", "Aïcha", "Aïda", "Alia", "Alima", "Amina", "Amira", "Anissa",
+      "Asma", "Assia", "Atika", "Aya", "Bahia", "Balkis", "Basma", "Baya", "Chahrazad", "Chaima", "Dalal",
+      "Dalia", "Dalila", "Dina", "Dounia", "Fadila", "Faïza", "Farah", "Farida", "Fatima", "Ferdous", "Feriel",
+      "Fouzia", "Ghada", "Ghalia", "Habiba", "Hafsa", "Hajar", "Hakima", "Hala", "Halima", "Hana", "Hanane",
+      "Hasna", "Hayat", "Hiba", "Hind", "Houda", "Ibtissam", "Ikram", "Ilham", "Imane", "Inaya", "Insaf",
+      "Intissar", "Jalila", "Jamila", "Jannah", "Jihane", "Jinane", "Joumana", "Kaouthar", "Karima", "Kenza", "Khadra",
+      "Kheira", "Laila", "Lamia", "Latifa", "Leïla", "Lina", "Loubna", "Lujain", "Maha", "Mahbouba", "Maïssa",
+      "Malak", "Malika", "Manal", "Manel", "Maram", "Marwa", "Maya", "Mayssa", "Maysoun", "Meriem", "Mouna",
+      "Mounia", "Myriam", "Nabila", "Nada", "Nadia", "Nadira", "Naima", "Najat", "Najla", "Najwa", "Narimane",
+      "Nawel", "Naziha", "Nermine", "Nesrine", "Nezha", "Nihal", "Nisrine", "Noura", "Nourhane", "Oumaima", "Rabia",
+      "abrar", "Rachida", "Radia", "Rahma", "Raja", "Rania", "Rasha", "Rawan", "Rayhana", "Rim", "Rima",
+      "Rokia", "Sabah", "Sabrina", "iham", "Sadia", "Safa", "Sahar", "Saïda", "Salima", "Salma", "Salwa",
+      "Samah", "Samar", "Samia", "Samira", "Sana", "Sanaa", "cheherazade", "Sawsan", "Selma", "Shادية", "Shahd",
+      "Shaima", "Sihem", "Siham", "Souad", "Souhaila", "Soukaina", "Soumaya", "Suha", "Tahani", "Tamara", "Tasnim",
+      "Thouraya", "Wafa", "Wafaa", "Wahiba", "Wassila", "Wiam", "Widad", "Wissal", "Yara", "Yasmine", "Yousra",
+      "Zahia", "Zahra", "Zakia", "Zineb", "Zlikha", "Zohra", "Zoubida", "Zuleikha"
+    ],
+    m: [
+      "Zorath", "Qasim", "Tariq", "Salim", "Rashid", "Sikandar", "Jafar", "Khalil", "Idris", "Marwan", "Haroun",
+      "Abbas", "Adel", "Adnan", "Afif", "Ahmad", "Akram", "Alaa", "Ali", "Amine", "Amir", "Ammar",
+      "Anas", "Anis", "Anouar", "Antar", "Arslan", "Ashraf", "Asim", "Ayman", "Ayyoub", "Aziz", "Badr",
+      "Bahaa", "Bakr", "al-Fadl", "Bassam", "Bilal", "Brahim", "Chafik", "Chakib", "Chams", "Charif", "Chawki",
+      "Daoud", "Djamel", "Driss", "Elias", "Emir", "Fadi", "Fadil", "Fahd", "Faïçal", "Fakhri", "Farid",
+      "Faris", "Farouk", "Fathi", "Fawzi", "Fayçal", "Firas", "Fouad", "Ghassan", "Ghazi", "Habib", "Hadi",
+      "Hafid", "Haïtham", "Hakim", "Halim", "Hamid", "Hamza", "Hani", "Hassan", "Hatim", "Haytham", "Hicham",
+      "Hilal", "Houssam", "Hussein", "Ibrahim", "Ihsan", "Ilyas", "Imad", "Imran", "Issa", "Issam", "Iyad",
+      "Jabir", "Jalal", "Jamal", "Jamil", "Jawad", "Jibril", "Kadar", "Kais", "Kamal", "Kamel", "Karam",
+      "Karim", "Khaled", "Kamel", "Laïth", "Lotfi", "Louay", "Mabrouk", "Mahdi", "Maher", "Mahmoud", "Majid",
+      "Malik", "Mansour", "Mazen", "Mehdi", "Mounir", "Mourad", "Moussa", "Moustafa", "Muadh", "Muhannad", "Murad",
+      "Nabil", "Nader", "Nadim", "Naji", "Najib", "Nasser", "assim", "Nawfal", "Nizar", "Noureddine", "Omar",
+      "Othmane", "Oussama", "Qays", "Rabah", "Rachid", "Rafik", "Rahim", "Raïd", "Rami", "Ramzi", "Rayan",
+      "Reda", "Riad", "Ridha", "Rostom", "Saad", "Saber", "Sabri", "Sadiq", "Saïd", "Salah", "Saleh",
+      "Sami", "Samir", "Saud", "Sayf", "Selim", "Shadi", "Sharif", "Sofiane", "Souleymane", "Suhaib", "Suhail",
+      "Taha", "Tahar", "Talal", "Tamer", "Tarek", "Tawfiq", "Tayeb", "Walid", "Wassim", "Yahya", "Yanis",
+      "Yasser", "Yassine", "Yazid", "Younes", "Youssef", "Zahir", "Zaid", "Zakaria", "Zaki", "Zayd", "Ziad", "Ziyad"
+    ],
+    last: [
+      "Kharn", "al-Qashar", "el-Bahr", "ibn Zal'Mirath", "al-Serath", "el-Zumar", "de Khor-an-Dar", "al-Din",
+      "al-Marashka", "d'Irem-la-Silencieuse", "de Djehel-Zul", "al-Sikandar", "el-Nour", "ibn Qasim", "al-Mansour",
+      "al-Rashid", "el-Ghazali", "ibn Khaldoun", "al-Farabi", "el-Andalusi", "al-Hakim", "ibn Sina", "al-Jazari",
+      "el-Kindi", "al-Tabari", "ibn Battuta", "al-Masudi", "el-Idrisi", "al-Biruni", "ibn Rushd", "al-Khwarizmi",
+      "des Sables-d'Or", "du Sirocco", "de l'Oasis-Noire", "des Dunes-Pourpres", "du Mirage-Blanc", "de la Porte-du-Sud",
+      "al-Zahir", "el-Asad", "al-Saqr", "el-Nimr", "ibn Tariq", "al-Fulan", "el-Badawi", "al-Sahra", "el-Qamar", "al-Shams"
+    ]
+  },
+  humain_caeloria: {
+    f: [
+      "Célestia", "Zéphyra", "Astrid", "Céruléa", "Aurélia", "Lumina", "Séraphine", "Iris", "Alizée", "Eolia",
+      "Aéria", "Aéla", "Aéris", "Aglaé", "Alcyone", "Althéa", "Amalthée", "Anémone", "Anthéa", "Aphélie",
+      "Aquila", "Aréthuse", "ariadne", "Ariadné", "Arsinoé", "Artémis", "Astéria", "Astraea", "Atalante", "Athénaïs",
+      "Aura", "Aurélie", "Azura", "Bérénice", "Boréale", "Calliopé", "Callisto", "Calypso", "Cassiopée", "Célène",
+      "Célestine", "Céphise", "Chloris", "Circé", "Cléïs", "Clio", "Clymène", "Coronis", "Cyané", "imbélia",
+      "Cyrène", "Danaé", "Délia", "Despina", "Dioné", "isadora", "Doride", "Écho", "Électre", "Élina",
+      "Élara", "Éos", "Érato", "Ériphyle", "Estrella", "Eudora", "Eunice", "Euphrosyne", "Europe", "Eurydice",
+      "Évadné", "Galatée", "Gaïa", "Halcyone", "Harmonie", "Hécate", "Héléna", "Hélianthe", "Héra", "Hespéria",
+      "Hestia", "Hyacinthe", "Ianthé", "Idalia", "Iliona", "Io", "Iphigénie", "Iréné", "Isis", "Isodora",
+      "Kallisto", "Kora", "Larissa", "Léda", "Léto", "Leucothée", "Ligeia", "Lycoris", "Lyra", "Maïa",
+      "Médée", "Mégara", "Mélia", "Mélinoé", "Mélissa", "Mélpomène", "Mérope", "Métis", "Mnémosyne", "Myrtille",
+      "Naïa", "Naïade", "Néféli", "Némésis", "Néréide", "Nérée", "Niké", "Niobé", "Nyxia", "Océane",
+      "Oenone", "Ondine", "Orithye", "Ourania", "Pallas", "Pandora", "oxana", "Parthenope", "Pasiphaé", "Pénélope",
+      "Perséphone", "Phèdre", "Phœbé", "Phyllis", "Pléiade", "Polymnie", "Psamathée", "Psyché", "Rhéa", "Séléné",
+      "Sémélé", "Sirène", "Solaria", "Stella", "Styx", "Sylphide", "Thalie", "Théa", "Théia", "Thémis",
+      "Thétis", "Thisbé", "Tyro", "Uranie", "Vénus", "Vespera", "Xanthé", "Zélia", "Zéphyrine", "Zora"
+    ],
+    m: [
+      "Caelen", "Zéphyr", "Orion", "Aérol", "Héliodor", "Célestin", "Soren", "Valérian", "Lysandre", "Cassian",
+      "Acis", "Actéon", "Adonis", "Aétius", "Agamemnon", "Ajax", "Alcazar", " Alcibiade", "Alcyon", "Aléos",
+      "Althéos", "Ambroise", "Amphion", "Anaximandre", "Anchise", "Androclès", "Antarès", "Antigone", "Antinoüs", "Apollon",
+      "Aquilon", "Aratos", "Arcas", "Arès", "Argos", "Arion", " Aristarque", "Aristide", "Ariston", "Asclépios",
+      "Astérion", "Astérios", "Atlas", "Atrée", "Astreus", "Aurélius", "Borée", "Cadmos", "Caelius", "Callimaque",
+      "Calchas", "Castor", "Céphale", "Céphée", "Céruléan", "Charon", "Chiron", "Chrysippe", "Cléanthe", "Cléobule",
+      "Cœus", "Coré", "Cosme", "Crantor", "atos", "Critias", "Cronos", "Cyan", "Cycnos", "Dédale",
+      "Deimos", "Delphin", "Démocrite", "Deucalion", "Diagoras", "Diogène", "Diomède", "Dion", "Dionysos", "Dracon",
+      "Éaque", "Énée", "Éole", "Épaminondas", "Épictète", "Épicure", "Ératosthène", "Érèbe", "Érichthonios", "Éros",
+      "Euclide", "Eudoxe", "Eumée", "Euphorbe", "Euripide", "Euros", "Eurysthée", "Évandre", "Glaucos", "Gorgias",
+      "Hadès", "Hector", "Héliodore", "Héliogabale", "Hélios", "Héphaïstos", "Héraclite", "Hermès", "Hermocrate", "Hérodote",
+      "Hésiode", "Hespéros", "Hiéron", " Hipparque", "Hippocrate", "Hippolyte", "Homère", "Hypérion", "Icare", "Idoménée",
+      "Ion", "Iphiclès", "Isocrate", "Ixion", "Janus", "Jason", "Laërte", "Laocoon", "Léandre", "Léonidas",
+      "Linos", "Lucian", "Lycurgue", "Lyncée", "Lysimaque", "Machaon", "Ménélas", "Mentor", "Midas", "Milon",
+      "Minos", "Morphée", "Narcisse", "Nérée", "Nestor", "Nicias", "Notos", "Océanos", "Odyssée", "Œdipe",
+      "Olympos", "Oriane", "Orphée", "Ouranos", "Palamède", "Pan", "Pâris", "Parménide", "Patrocle", "Pégase",
+      "Pélée", "Pélops", "Périandre", "Périclès", "Persée", "Phaéton", "Phidias", "Philémon", "Philoctète", "Phobos",
+      "Phœbus", "Pindare", "Pirithoüs", "Pisistrate", "Platon", "Ploutos", "Pollux", "Polybe", "Polydore", "Polynice",
+      "Poséidon", "Priam", "Prométhée", "Protée", "Ptolémée", "Pyrrhon", "Pyrrhus", "Pythagore", "Rhadamanthe", "Сиrius",
+      "Solon", "Sophocle", "Stentor", "Strabon", "Talos", "Tantale", "Télémaque", "Télamon", "Thalès", "Thanatos",
+      "Thémistocle", "Théocrite", "Théophraste", "Thésée", "Thucydide", "Timon", "Tirésias", "Titon", "Triton", "Typhon",
+      "Ulysse", "Uranus", "Xénophon", "Zénon", "Zéphyros", "Zéthos", "Zeus"
+    ],
+    last: [
+      "de Plumevent", "d'Astralis", "de Haut-Reflet", "de Val-Serein", "d'Aura-Blanche", "de Stormfall", "des Cimes",
+      "de Caelestis", "de Zéphyria", "de Véridia-du-Ciel", "d'Aérolis", "de Lunélys", "d'Hélianthe", "de Miraflores",
+      "de Céruléa", "d'Éthéria", "des Nuées-d'Or", "du Phare-Céleste", "de l'Archipel-Flottant", "des Voiles-Blanches",
+      "de la Brise-d'Azur", "du Pic-des-Aigles", "de l'Écume-Étoilée", "du Vent-Solaire", "des Hautes-Brumes"
+    ]
+  },
+  haut_elfe: {
+    given_m: [
+      "Aelior", "Aelsorior", "Aelariorn", "Aelisionor", "Aurelisor", "Caelysior", "Elynisael", "Ithaelor", "Lhoraelior", "Lyraethor",
+      "Naeldorael", "Naelvynior", "Norysael", "Saaelior", "Selaelior", "Seuranor", "Solaelior", "Suunor", "Tholynael", "Thorelisior",
+      "Vasuunior", "Veilysior", "Voraelior", "Vornelisor", "Voronor", "Aelionor", "Calithor", "Velarior", "Solithor", "Caelvynor",
+      "Aelthas", "Aelrond", "Aelmar", "Aelwin", "Aelric", "Aelvano", "Aeldrin", "Aelkor", "Aelphis", "Aelmon",
+      "Itharion", "Ithildor", "Ithilbor", "Ithilmir", "Ithilvan", "Ithilran", "Ithilkor", "Ithilmon", "Ithilvar", "Ithilnor",
+      "Voronwë", "Vorondil", "Voronmar", "Voronthir", "Voroncal", "Voronsol", "Voronael", "Voronvel", "Voronlhor", "Voroncael",
+      "Selaemar", "Selaethor", "Selaevan", "Selaedor", "Selaemir", "Selaenil", "Selaerion", "Selaevor", "Selaecal", "Selaelhor",
+      "Calathor", "Caladhel", "Calaerion", "Calavorn", "Calasuur", "Calathol", "Calanor", "Calavel", "Calasol", "Calalhor",
+      "Velaeron", "Velathor", "Velamir", "Velandor", "Velarion", "Velasuur", "Velathol", "Velavorn", "Velacal", "Velasol",
+      "Solaemar", "Solaethor", "Solaerion", "Solaevan", "Solaedor", "Solaemir", "Solaevorn", "Solaecal", "Solaevel", "Solaelhor",
+      "Lhoraemar", "Lhoraethor", "Lhoraerion", "Lhoraevan", "Lhoraedor", "Lhoraemir", "Lhoraevorn", "Lhoraecal", "Lhoraevel", "Lhoraesol",
+      "Caelaemar", "Caelaethor", "Caelaerion", "Caelaevan", "Caelaedor", "Caelaemir", "Caelaevorn", "Caelaecal", "Caelavel", "Caelasol",
+      "Naelaemar", "Naelaethor", "Naelaerion", "Naelaevan", "Naelaedor", "Naelaemir", "Naelaevorn", "Naelaecal", "Naelavel", "Naelasol",
+      "Elynaemar", "Elynaethor", "Elynaerion", "Elynaevan", "Elynaedor", "Elynaemir", "Elynaevorn", "Elynaecal", "Elynavel", "Elynasol"
+    ],
+    given_f: [
+      "Aeliel", "Aelsoriel", "Aelision", "Eloraeliel", "Suunarisiel", "Uarsuuniel", "Vynarisiel", "Vornariel", "Tholvorniel", "Aelithen",
+      "Elynisael", "Lhoraelithen", "Lynaelion", "Nyxaelithen", "Selaelion", "Sylvaelision", "Uarelithen", "Veilaelithen", "Voraelion", "Eloraelithen",
+      "Aelariel", "Aelthiel", "Aelweniel", "Aelmiriel", "Aelvaniel", "Aelrinael", "Aelorael", "Aelsoliel", "Aelcaliel", "Aelveliel",
+      "Ithiliel", "Ithilwen", "Ithilmiriel", "Ithilriel", "Ithilorael", "Ithilseliel", "Ithilcaliel", "Ithilveliel", "Ithilsoliel", "Ithillhoriel",
+      "Voroniel", "Voronwen", "Voronmiriel", "Voronriel", "Voronorael", "Voronseliel", "Voroncaliel", "Voronveliel", "Voronsoliel", "Voronlhoriel",
+      "Selaeliel", "Selaewen", "Selaemiriel", "Selaeriël", "Selaeorael", "Selaecaliel", "Selaeveliel", "Selaesoliel", "Selaelhoriel", "Selaecaeliel",
+      "Calaeliel", "Calaewen", "Calaemiriel", "Calaeriel", "Calaeorael", "Calaeseliel", "Calaeveliel", "Calaesoliel", "Calaelhoriel", "Calaecaeliel",
+      "Velaeliel", "Velaewen", "Velaemiriel", "Velaeriel", "Velaeorael", "Velaeseliel", "Velaecaliel", "Velaesoliel", "Velaelhoriel", "Velaecaeliel",
+      "Solaeliel", "Solaewen", "Solaemiriel", "Solaeriel", "Solaeorael", "Solaeseliel", "Solaecaliel", "Solaeveliel", "Solaelhoriel", "Solaecaeliel",
+      "Lhoraeliel", "Lhoraewen", "Lhoraemiriel", "Lhoraeriel", "Lhoraeorael", "Lhoraeseliel", "Lhoraecaliel", "Lhoraeveliel", "Lhoraesoliel", "Lhoraecaeliel",
+      "Caelaeliel", "Caelaewen", "Caelaemiriel", "Caelaeriel", "Caelaeorael", "Caelaeseliel", "Caelaecaliel", "Caelaeveliel", "Caelaesoliel", "Caelaelhoriel",
+      "Naelaeliel", "Naelaewen", "Naelaemiriel", "Naelaeriel", "Naelaeorael", "Naelaeseliel", "Naelaecaliel", "Naelaeveliel", "Naelaesoliel", "Naelaelhoriel",
+      "Elynaeliel", "Elynaewen", "Elynaemiriel", "Elynaeriel", "Elynaeorael", "Elynaeseliel", "Elynaecaliel", "Elynaeveliel", "Elynaesoliel", "Elynaelhoriel"
+    ],
+    pre: ["Ael", "Ith", "Vor", "Sel", "Cal", "Vel", "Sol", "Lhor", "Cael", "Nael", "Elyn", "Aur", "Thol", "Syl", "Uar", "Vas", "Veil", "Nyx", "Run", "Elor", "Saa", "Nory", "Lyr"],
+    mid: ["ar", "is", "yn", "or", "el", "av", "ir", "eth", "an", "ul", "ael", "ion", "ith", "en", "aë", "eu", "ii", "on"],
+    suf_m: ["ior", "or", "ion", "ael", "ithen", "an", "isor", "rion", "thor", "vnor"],
+    suf_f: ["iel", "aëth", "iael", "ision", "ithen", "ael", "ariel", "lyniel", "aeliel", "iriel"],
+    suf_n: ["ion", "ael", "ithen", "ith", "aëth", "ision", "orn"],
+    houses: [
+      {n:"Maison Aelision", m:"Lignée de la Lumière"},
+      {n:"Maison Lhoraelion", m:"Lignée du Savoir"},
+      {n:"Maison Solaelion", m:"Lignée de l'Honneur"},
+      {n:"Maison Caelysior", m:"Lignée de la Gloire"},
+      {n:"Maison Elynisael", m:"Lignée des Étoiles"},
+      {n:"Maison Voraelion", m:"Lignée de la Loi"},
+      {n:"Maison Aurelisor", m:"Lignée Solaire"},
+      {n:"Maison Caelvynion", m:"Lignée de l'Art Ancien"},
+      {n:"Maison Naelithen", m:"Lignée des Traités"},
+      {n:"Maison Selaelion", m:"Lignée Lunaire"},
+      {n:"Maison Vasuunior", m:"Lignée des Hautes-Mers"},
+      {n:"Maison Saaelion", m:"Lignée du Premier-Arbre"},
+      {n:"Maison Aelsorithael", m:"Lignée de la Couronne"},
+      {n:"Maison Thorelisior", m:"Lignée de la Lame-Blanche"},
+      {n:"Maison Lyraethor", m:"Lignée de l'Arc-d'Argent"},
+      {n:"Maison Sylvaelision", m:"Lignée de la Paix-Éternelle"}
+    ]
+  },
+  elfe_bois: {
+    given: [
+      "Ëlari", "Saaë", "Ëlys", "Lynaë", "Runaë", "Elorë", "Sylvë", "Norys", "Aldaë", "Uaré",
+      "Uarëlyn", "Vasuun", "Suun", "Tholyn", "Aëlis", "Veilys", "Nyxëlyn", "Sélaë", "Aurëlis", "Elynis",
+      "Caëlys", "Suunëlis", "Uarsuun", "Sylnoris", "Vynaris", "Lysuun", "Vornëlis", "Ëlnoris", "Syrnaë", "Uarvyn",
+      "Sylvaris", "Aëvyn", "Lyraëth", "Suunaris", "Thorëlis", "Naëldor", "Naëlvyn", "Elyara", "Aënoris", "Suunvyn",
+      "Lynarë", "Eloryn", "Naëvyn", "Elorëlyn", "Lyraëlis", "Veilëlyn", "Naëlthol", "Sylvëlis", "Lhorëlyn", "Veilaris",
+      "Ëlyna", "Ëlyris", "Ëlvaaë", "Ëlsaaë", "Ëlsuun", "Ëluaré", "Ëlveil", "Ëlséla", "Ëlauris", "Ëlnorys",
+      "Sylvaë", "Sylvyn", "Sylvara", "Sylvelis", "Sylvuul", "Sylvaëlyn", "Syllyra", "Sylnaë", "Sylsuun", "Syluaré",
+      "Lyraë", "Lyrëlys", "Lyruun", "Lyralda", "Lyrnorys", "Lyrelor", "Lyrséla", "Lyrauris", "Lyrcael", "Lyrvyn",
+      "Naëla", "Naëlyn", "Naëris", "Naësaaë", "Naësuun", "Naëuaré", "Naëlor", "Naësylv", "Naëcael", "Naëséla",
+      "Aëla", "Aëlyn", "Aësaaë", "Aësuun", "Aëuaré", "Aëlorë", "Aësylvë", "Aënyx", "Aëséla", "Aëcael",
+      "Suunaë", "Suunyn", "Suunël", "Suunaris", "Suunlyra", "Suunelor", "Suunsaaë", "Suunveil", "Suunséla", "Suunvyn",
+      "Uaraë", "Uarël", "Uaryn", "Uarlyra", "Uarsaaë", "Uarelor", "Uarsylv", "Uarséla", "Uarcael", "Uarnaë",
+      "Vynaë", "Vynëlys", "Vynël", "Vynlyra", "Vynsaaë", "Vynelor", "Vynsuun", "Vynuaré", "Vynséla", "Vyncael",
+      "Eloraë", "Eloryn", "Elorël", "Eloris", "Elorsuun", "Eloruaré", "Elorsaaë", "Elorséla", "Elorlyra", "Elorvyn",
+      "Sélaëlyn", "Sélaëris", "Sélasuun", "Sélauaré", "Sélasaaë", "Sélaelor", "Sélasylv", "Sélalyra", "Sélavyna", "Sélacael"
+    ],
+    pre: ["Ël", "Syl", "Lyr", "Naë", "Aë", "Suu", "Uar", "Vyn", "Elor", "Séla", "Al", "Nor", "Run", "Saa", "Veil", "Nyx", "Aur", "Cael", "Thol", "Vas"],
+    mid: ["a", "ë", "ar", "or", "un", "el", "yn", "is", "va", "aa", "uu", "ua", "ii", "ly", "na", "su"],
+    suf: ["a", "é", "yn", "is", "ël", "aë", "ëlys", "aris", "ëlyn", "aëlis", "vyn", "suun", "orë", "noris"],
+    clans: [
+      {n:"du Chant de Sylvarène", m:"lyra ëlys"},
+      {n:"des Racines d'Émeraudia", m:"runaëyn"},
+      {n:"du Vent d'Ombrebois", m:"suun veilys"},
+      {n:"de l'Eau-Pure", m:"solël uaré"},
+      {n:"du Grand-Arbre", m:"tharél saaë"},
+      {n:"de la Veille de Séléné", m:"sélaë aëvis"},
+      {n:"des Clairières de Val-des-Songes", m:"nyxëlis ëlys"},
+      {n:"des Feuilles de Myrrhendell", m:"lynaëyn"},
+      {n:"des Ronces de Thornfell", m:"thorëlis sylvë"},
+      {n:"des Rivières de Rivessort", m:"uarëlyn"},
+      {n:"des Cimes d'Aulnémont", m:"caëlys saaë"},
+      {n:"de la Pluie d'Argent", m:"uarsuun aëlis"},
+      {n:"du Cerf-Blanc", m:"ëlnoris solël"},
+      {n:"du Souffle des Esprits", m:"suun aëvynyn"}
+    ]
+  },
+  elfe_noir: {
+    given: [
+      "Vierbreena", "Vrak'sol", "Khor'vrak", "Lynek'kh", "Ork'vyn", "Skurn'ak", "Veil'nara", "Thork'el", "Runa'kh", "Nyx'ora",
+      "Sak'or", "Lynek", "Runak", "Elork", "Sylvk", "Norsk", "Aldak", "Uar'k", "Uarlyn", "Vaskurn",
+      "Skurn", "Tholk", "Aelk", "Veil'kh", "Nyxkh", "Selak", "Aurkh", "Elynk", "Caelk", "Runak'kh",
+      "Vrak'in", "Vynak", "Vornk", "Vyn'kh", "Tholvork", "Vrnak", "Grvyn", "Lyrak", "Skurnak", "Thork'ak",
+      "Veil'nar", "Nakvor", "Vrak'nak", "Voss'ak", "Voss'kh", "Sork'grnak", "Skurnvyn", "Grnak'or", "Kh'ork", "Skurn'vrak",
+      "Vrak'kh", "Vrnak'kh", "Thorvk", "Grnak'vrak", "Nak'grnak", "Orkvis", "Lykvis", "Nakvis", "Vrak'a", "Vrak'na",
+      "Vrak'ra", "Vrak'or", "Vrak'rn", "Vrak'vor", "Kh'vara", "Kh'lyna", "Kh'runa", "Kh'nyxa", "Kh'vela", "Kh'sela",
+      "Skurn'a", "Skurn'or", "Skurn'kh", "Skurn'ra", "Skurn'in", "Skurn'vor", "Skurn'sol", "Veil'a", "Veil'ra", "Veil'or",
+      "Veil'ak", "Veil'rn", "Veil'sol", "Veil'vrak", "Thork'a", "Thork'ra", "Thork'or", "Thork'kh", "Thork'rn", "Thork'in",
+      "Nyx'ak", "Nyx'or", "Nyx'ra", "Nyx'in", "Nyx'vrak", "Nyx'sol", "Nyx'nar", "Run'ak", "Run'or", "Run'ra",
+      "Run'kh", "Run'vrak", "Run'sol", "Ork'a", "Ork'ra", "Ork'ak", "Ork'kh", "Ork'rn", "Ork'sol", "Ork'nar",
+      "Lyk'a", "Lyk'ra", "Lyk'or", "Lyk'ak", "Lyk'kh", "Lyk'sol", "Gr'vrak", "Gr'thork", "Gr'veil", "Gr'nyx",
+      "Vorn'ak", "Vorn'kh", "Vorn'ra", "Vorn'or", "Vorn'sol", "Nak'a", "Nak'ra", "Nak'or", "Nak'kh", "Nak'sol",
+      "Sork'a", "Sork'ra", "Sork'or", "Sork'kh", "Sork'ak", "Khor'a", "Khor'ak", "Khor'kh", "Khor'ra", "Khor'sol"
+    ],
+    pre: ["Vrak", "Kh'", "Skurn", "Veil", "Thork", "Nyx", "Run", "Ork", "Lyk", "Gr", "Vorn", "Nak", "Sork", "Voss", "Sak", "Lyn", "Elor", "Nors", "Ald", "Uar", "Vas", "Thol", "Sel"],
+    mid: ["'", "'k", "ar", "or", "ek", "ul", "vr", "bree", "'kh", "'gr", "sk", "kr", "ak", "rn"],
+    suf_m: ["ak", "or", "kh", "rn", "k", "vor", "in", "sol", "nar", "vork", "vyn"],
+    suf_f: ["a", "na", "ak", "kh", "ra", "in", "sol", "ora", "nara", "eka", "ara"],
+    origins: [
+      {n:"Sans-Clan (Vrak'sol)", m:"Paria rejeté de la lumière"},
+      {n:"des Cendres de Sylvarène", m:"Survivant de l'An -61 000"},
+      {n:"des Quartiers Noirs", m:"Assimilé des bas-fonds"},
+      {n:"de la Lame d'Ombre (Veil'thork)", m:"Lignée de survivants"},
+      {n:"du Pont-aux-Rats", m:"Bas-fonds de Val-du-Roi"},
+      {n:"des Basses-Fosses", m:"Ghetto souterrain"},
+      {n:"de l'Exode Brisé (Skurn'vrak)", m:"Descendant de -60 997"},
+      {n:"du Sang-Noir (Runak'kh)", m:"Marqué par la Corruption"},
+      {n:"des Sans-Espoir (Nak'grnak)", m:"Errant solitaire"},
+      {n:"de la Nuit-de-Cendre (Nyx'tholk)", m:"Clan éteint"}
+    ]
+  },
+  nain: {
+    clans: [
+      {n:"Khorum", m:"Clan de la Forge"},
+      {n:"Zulkath", m:"Clan des Profondeurs"},
+      {n:"Drakuth", m:"Clan du Marteau"},
+      {n:"Grumakh", m:"Clan de l'Or"},
+      {n:"Thurak", m:"Clan de l'Obsidienne"},
+      {n:"Kharath", m:"Clan de l'Armure"},
+      {n:"Zirnak", m:"Clan de l'Argent"},
+      {n:"Drun", m:"Clan de la Montagne"},
+      {n:"Thrak", m:"Clan de la Flamme"},
+      {n:"Ghrumak", m:"Clan de l'Enclume"},
+      {n:"Zulath", m:"Clan des Gemmes"},
+      {n:"Durak", m:"Clan du Bouclier-Roc"},
+      {n:"Khrun", m:"Clan des Longues-Galeries"},
+      {n:"Zarim", m:"Clan des Ancêtres"},
+      {n:"Thorum'ak", m:"Clan du Magma"},
+      {n:"Kragmor", m:"Clan de Kragmor"},
+      {n:"Vulkanis", m:"Clan de Vulkanis"},
+      {n:"Grom'Drak", m:"Clan de Grom'Drak"},
+      {n:"Skaldor", m:"Clan de Skaldor"},
+      {n:"Khorvath", m:"Clan de Khorvath"},
+      {n:"Zul'Karr", m:"Clan de Zul'Karr"},
+      {n:"Vorrak", m:"Clan de Vorrak"}
+    ],
+    given: [
+      "Drak", "Grim", "Khor", "Thrak", "Dur", "Zul", "Ghor", "Thrum", "Zar", "Brim", "Vorr", "Krag", "Grom",
+      "Drakath", "Drakuth", "Drunak", "Durim", "Durakh", "Duror", "Durath", "Durnak", "Drakim", "Drakor", "Drakkh",
+      "Grimak", "Grimuth", "Grimor", "Grimim", "Grimkh", "Grimath", "Grimdur", "Grimzul", "Grimthrak", "Grimkhor",
+      "Khorak", "Khoruth", "Khoror", "Khorim", "Khorkh", "Khorath", "Khorum", "Khordur", "Khorzul", "Khorgrim",
+      "Thrakak", "Thrakuth", "Thrakor", "Thrakim", "Thrakkh", "Thrakath", "Thrakdur", "Thrakzul", "Thrakgrim", "Thrakkhor",
+      "Zulak", "Zuluth", "Zulor", "Zulim", "Zulkh", "Zulath", "Zuldur", "Zulgrim", "Zulkhor", "Zulthrak",
+      "Ghorak", "Ghoruth", "Ghoror", "Ghorim", "Ghorkh", "Ghorath", "Ghorum", "Ghordur", "Ghorzul", "Ghorgrim",
+      "Zarak", "Zaruth", "Zaror", "Zarim", "Zarkh", "Zarath", "Zardur", "Zarzul", "Zargrim", "Zarkhor",
+      "Brimak", "Brimuth", "Brimor", "Brimim", "Brimkh", "Brimath", "Brimdur", "Brimzul", "Brimgrim", "Brimkhor",
+      "Vorrak", "Vorruth", "Vorror", "Vorrim", "Vorrkh", "Vorrath", "Vorrdur", "Vorrzul", "Vorrgrim", "Vorrkhor",
+      "Kragak", "Kraguth", "Kragor", "Kragim", "Kragkh", "Kragath", "Kragdur", "Kragzul", "Kraggrim", "Kragkhor",
+      "Gromak", "Gromuth", "Gromor", "Gromim", "Gromkh", "Gromath", "Gromdur", "Gromzul", "Gromgrim", "Gromkhor",
+      "Thurak", "Thuruth", "Thuror", "Thurim", "Thurkh", "Thurath", "Thurdur", "Zirnak", "Zirnuth", "Zirnor",
+      "Zirnim", "Zirnkh", "Zirnath", "Kharak", "Kharuth", "Kharor", "Kharim", "Kharkh", "Kharath", "Khardur"
+    ],
+    pre: ["Drak", "Grim", "Khor", "Thrak", "Dur", "Zul", "Ghor", "Thrum", "Zar", "Brim", "Vorr", "Krag", "Grom", "Thur", "Zirn", "Khar", "Ghrum", "Drun", "Khrun", "skal", "Vulk"],
+    suf: ["ak", "uth", "or", "im", "kh", "ath", "um", "in", "dur", "akh", "zul", "drak", "khor"]
+  },
+  orc: {
+    given: [
+      "Gruk", "Krag", "Ghosh", "Morgakh", "Zugor", "Thokash", "Urzul", "Skarnak", "Brakuk", "Ghashag",
+      "Azog", "Bagronk", "Balcmeg", "Boldog", "Bolg", "Bork", "Brogg", "Burz", "Dreg", "Drub",
+      "Dugh", "Durz", "Garg", "Garsh", "Gaz", "Ghor", "Glob", "Golfimbul", "Gorbag", "Gorgol",
+      "Gork", "Gorth", "Grishnakh", "Grom", "Grub", "ufthag", "Gul", "Gurth", "Hagg", "Karg",
+      "Khar", "Khur", "Krimp", "Krot", "Lug", "Lugdush", "Lurtz", "Magor", "Mauhur", "Mazog",
+      "Morg", "Mork", "Muzgash", "Nag", "Nar", "Nazg", "Narz", "Nogg", "Ogluk", "Orakh",
+      "Othrod", "Radbug", "Ragnak", "Razg", "Rogg", "Rok", "Rug", "Shagrat", "Sharku", "Skar",
+      "Skorg", "Snaga", "Snik", "Thrak", "Throg", "Thrugg", "Ugluk", "Ugruk", "Ulf", "Ulk",
+      "Urg", "Urk", "Urok", "Varg", "Vorg", "Vrash", "Warg", "Yag", "Zag", "Zark",
+      "Zog", "Zorg", "Zug", "Zul", "Krash", "Gnar", "Brog", "Drog", "Krog", "Thok",
+      "Grish", "Morgul", "Skul", "Gnash", "Ruk", "Dak", "Gak", "Mak", "Nak", "Tak"
+    ],
+    pre: ["Gr", "Kr", "Gh", "Morg", "Zug", "Thok", "Urz", "Skar", "Brak", "Ghash", "Az", "Bag", "Bol", "Burz", "Dr", "Durz", "Gar", "Gor", "Lug", "Muz", "Nag", "Og", "Rag", "Shag", "Sn", "Ug", "Vr"],
+    suf: ["uk", "ag", "osh", "akh", "gor", "ash", "ul", "nak", "og", "onk", "urz", "arg", "bag", "gol", "dush", "rat", "luk", "ruk", "arg", "org"],
+    tribes: [
+      "Mâche-Os", "Crâne-Fendu", "Croc-Rouge", "Cendre-Noire", "Peau-de-Fer",
+      "Brise-Crâne", "Gorge-Tranchée", "Œil-Crevé", "Sang-Bouillant", "Poing-de-Pierre",
+      "Crocs-Jaunes", "Mange-Chair", "Hurle-Mort", "Corne-Brisée", "Griffe-Noire",
+      "Pierre-Sanglante", "Bave-Verte", "Langue-Coupée", "Souffle-Putride", "Écorcheurs"
+    ]
+  },
+  demon: {
+    given: [
+      "Vraakon", "Vossath", "Veilith", "Khar'aël", "Zoror", "Malis", "Lilyne", "Azrak", "Nyxon", "Belath",
+      "Abaddon", "Agares", "Alastor", "Alloces", "Amdusias", "Amon", "Amy", "Andras", "Andrealphus", "Andromalius",
+      "Asmodée", "Astaroth", "Azazel", "Baal", "Balam", "Barbatos", "Bathin", "Behemoth", "Bélial", "Bélphégor",
+      "Berith", "Bifrons", "Botis", "Buer", "Bune", "Caim", "Corson", "Crocell", "Dantalion", "Decarabia",
+      "Demogorgon", "Eligos", "Flauros", "Focalor", "Foras", "Forneus", "Furcas", "Furfur", "Gaap", "Glasya",
+      "Gomory", "Gremory", "Gusion", "Haagenti", "Halphas", "Haures", "Ipos", "Jezebeth", "Kobal", "Leraje",
+      "Léviathan", "Lilith", "Lucifuge", "Malphas", "Mammon", "Marchosias", "Mastema", "Méphistophélès", "Merihem", "Moloch",
+      "Murmur", "Naberius", "Nergal", "Oriax", "Orobas", "Ose", "Paimon", "Phenex", "Procell", "Purson",
+      "Raum", "Ronove", "Sabnock", "Saleos", "Samaël", "Seere", "Shax", "Sitri", "Stolas", "Surgat",
+      "Uvall", "Valac", "Valefor", "Vapula", "Vassago", "Vepar", "Vine", "Volac", "Zagan", "Zepar",
+      "Morrigan", "Carmilla", "Akasha", "Drusilla", "Lamia", "Empusa", "Naamah", "Agrat", "Eisheth", "Abyzou"
+    ],
+    pre: ["Vraak", "Voss", "Veil", "Khar'", "Zor", "Mal", "Lil", "Azr", "Nyx", "Bel", "Asmod", "Astar", "Beph", "Meph", "Sam", "Val", "Zag", "Mor", "Car", "Lam"],
+    suf: ["on", "ath", "ith", "aël", "or", "is", "yne", "ak", "oth", "ius", "ial", "gor", "as", "os", "us", "illa", "ia"],
+    titles: [
+      "du Septième Cercle", "le Corrupteur", "Tisseuse de Nuit", "de Sang-Noir", "Porte-Chaos",
+      "des Abysses Sans Fond", "le Dévoreur d'Âmes", "Reine des Succubes", "Seigneur de Cendre", "de la Lune-Saignante",
+      "l'Architecte des Tourments", "Prince des Mensonges", "Dame des Soupirs", "du Trône d'Os", "le Sans-Reflet",
+      "de la Soif Éternelle", "Semence de Vraakon", "Faucheur de Voss", "Voile de Veila", "Fléau de Khar'os"
+    ]
+  },
+  fae: {
+    given: [
+      "Elyara", "Séléné", "Nyxia", "Sylëlys", "Aëraë", "Lyris", "Ophonde", "Naïielle", "Zéphyra", "Floria",
+      "Acantha", "Aéglé", "Aello", "Alseide", "Amadryade", "Ambrosia", "Anthousa", "Aréthuse", "Astérie", "Aura",
+      "Autonoé", "Baucis", "Britomartis", "Byblis", "Callirrhoé", "Calypso", "Castalie", "Céléno", "Céphise", "Chloris",
+      "Chryséis", "Clytie", "Corinna", "Créuse", "Cymodocée", "Cyrène", "Daphné", "Dioné", "Doris", "Dryope",
+      "Échion", "Égérie", "Électre", "Érato", "Ériphia", "Eudore", "Eunice", "Euphémé", "Eurynomé", "Évadné",
+      "Fauna", "Feronia", "Flora", "Galatée", "Glaucé", "Hagno", "Halie", "Hamadryade", "Harpina", "Hécate",
+      "Héliade", "Hespérie", "Hippocrène", "Hyade", "Hyale", "Iaera", "Ianthé", "Ida", "Ino", "Ione",
+      "Iphianassa", "Ismené", "Juturne", "Kallisto", "Lampétie", "Lara", "Leucothoé", "Limnade", "Liriope", "Lotis",
+      "Lycorias", "Maïa", "Marpessa", "Mélia", "Méliade", "Mélite", "Ménippé", "Mérope", "Minthé", "Myrto",
+      "Naïs", "Napée", "Néda", "Némée", "Néomeris", "Néréis", "Nésée", "Nixie", "Nomia", "Nymphéa",
+      "Océanide", "Oenone", "Olbia", "Omphale", "Oréade", "Orithye", "Orphné", "Pallas", "Panopée", "Pasithée",
+      "Pégée", "Périboée", "Phaéthuse", "Philyra", "Pholoe", "Pitho", "Pléione", "Polydora", "Pomone", "Pontoporie",
+      "Praxithée", "Procris", "Psamathé", "Rhodé", "Rhodope", "Salmacis", "Semele", "Syrinx", "Taygète", "Telesto",
+      "Thalie", "Thétis", "Thisbé", "Thoosa", "Tithon", "Tyche", "Urania", "Venilia", "Xanthé", "Zeuxo"
+    ],
+    pre: ["Ely", "Sél", "Nyx", "Syl", "Aër", "Lyr", "Oph", "Naï", "Zéph", "Flor", "Acan", "Alse", "Ambr", "Anth", "Cal", "Chlor", "Cym", "Daph", "Dry", "Eud", "Gal", "Hal", "Hesp", "Lir", "Mél", "Nér", "Oré"],
+    suf: ["ara", "éné", "ia", "ëlys", "aë", "is", "onde", "ielle", "éa", "oé", "is", "ie", "aïs", "one", "ée", "ade", "ide", "inx"],
+    titles: [
+      "des Sources Claires", "du Souffle d'Aurore", "de l'Écume d'Argent", "des Bosquets Éternels",
+      "du Chant des Roseaux", "de la Rosée-Nocturne", "des Hautes-Cascades", "du Miroir-des-Lunes",
+      "de la Brume-Émeraude", "des Racines-Chantantes", "du Corail-Blanc", "des Vents-Murmurants",
+      "de la Première-Fleur", "du Saule-Pleureur", "des Étoiles-Filantes", "du Sanctuaire d'Elyara"
+    ]
+  }
+};
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ""; }
+
+function detectThemes(text, status) {
+  const low = (text || "").toLowerCase();
+  const matched = [];
+  for (const [k, obj] of Object.entries(THEMES)) {
+    if (obj.keys.some(kw => low.includes(kw))) matched.push(k);
+  }
+  if (status === "bas_fonds" || status === "esclave") {
+    if (!matched.includes("ombre")) matched.push("ombre");
+    if (!matched.includes("poison")) matched.push("poison");
+  } else if (status === "militaire") {
+    if (!matched.includes("guerre")) matched.push("guerre");
+  } else if (status === "noble" || status === "marchand") {
+    if (!matched.includes("pouvoir")) matched.push("pouvoir");
+  } else if (status === "clerge") {
+    if (!matched.includes("lumiere")) matched.push("lumiere");
+  }
+  if (!matched.length) matched.push(pick(Object.keys(THEMES)));
+  return matched;
+}
+
+function buildCustomNick(contextText, gender, themes) {
+  const low = (contextText || "").toLowerCase();
+  const isF = gender === "f" || (gender === "mix" && Math.random() < 0.5);
+  const art = isF ? "la " : "le ";
+
+  // Détection directe de mots dans le contexte pour forger un surnom sur-mesure
+  if (low.includes("borgne")) return isF ? "la Borgne" : "le Borgne";
+  if (low.includes("cendre") || low.includes("suie")) return isF ? "la Cendreuse" : "le Cendreux";
+  if (low.includes("forgeron") || low.includes("forge")) return "Maître-Forge";
+  if (low.includes("esclave")) return isF ? "la Sans-Collier" : "Brise-Carcan";
+  if (low.includes("voleu") || low.includes("larcin")) return isF ? "Doigts-d'Ombre" : "Coupe-Bourse";
+  if (low.includes("assassin") || low.includes("tueur")) return "Lame-Silencieuse";
+  if (low.includes("cicatrice") || low.includes("balafr")) return isF ? "la Balafrée" : "le Balafré";
+
+  const th = THEMES[pick(themes)];
+  const list = isF ? th.surnoms_f : th.surnoms_m;
+  return pick(list);
+}
+
+function generateSingle(race, gender, status, format, contextText) {
+  const themes = detectThemes(contextText, status);
+  const thKey = pick(themes);
+  const th = THEMES[thKey];
+  const isF = gender === "f" || (gender === "mix" && Math.random() < 0.5);
+
+  let first = "", last = "", nick = buildCustomNick(contextText, isF ? "f" : "m", themes), etymo = [];
+
+  if (race === "humain") {
+    first = pick(isF ? POOLS.humain.f : POOLS.humain.m);
+    if (status === "noble" || (status === "any" && Math.random() < 0.25)) {
+      last = pick(POOLS.humain.last_noble);
+      etymo.push("Maison noble d'Aelthéria / Valdéris");
+    } else if (status === "esclave") {
+      last = "";
+      etymo.push("Statut servile (sans nom de famille légal)");
+    } else {
+      last = pick(POOLS.humain.last_common);
+      etymo.push("Commun (Humain)");
+    }
+  }
+  else if (race === "humain_orient") {
+    first = pick(isF ? POOLS.humain_orient.f : POOLS.humain_orient.m);
+    last = pick(POOLS.humain_orient.last);
+    etymo.push("Tradition de Nhal'Serath");
+  }
+  else if (race === "humain_caeloria") {
+    first = pick(isF ? POOLS.humain_caeloria.f : POOLS.humain_caeloria.m);
+    last = pick(POOLS.humain_caeloria.last);
+    etymo.push("Tradition céleste/maritime de Caeloria");
+  }
+  else if (race === "haut_elfe") {
+    const p = POOLS.haut_elfe;
+    const hasContext = contextText && contextText.trim().length > 0;
+    const root = (hasContext && Math.random() < 0.45) ? pick(th.he) : null;
+    const suf = gender === "m" ? pick(p.suf_m) : gender === "f" ? pick(p.suf_f) : pick(p.suf_n);
+    if (root) {
+      const base = root.w.slice(0, Math.max(3, root.w.length - 3));
+      first = cap(base + suf);
+      etymo.push(`Racine Haut-Elfique « ${root.w.toLowerCase()} » (${root.m}) + finale « -${suf} »`);
+    } else if (Math.random() < 0.65) {
+      first = pick(isF ? p.given_f : p.given_m);
+      etymo.push(`Haut-Elfique formel (${isF ? "féminin" : "masculin"})`);
+    } else {
+      first = pick(p.pre) + pick(p.mid) + suf;
+      etymo.push(`Haut-Elfique composé (finale « -${suf} »)`);
+    }
+    const house = pick(p.houses);
+    last = `de la ${house.n}`;
+    etymo.push(house.m);
+  }
+  else if (race === "elfe_bois") {
+    const p = POOLS.elfe_bois;
+    const hasContext = contextText && contextText.trim().length > 0;
+    const root = (hasContext && Math.random() < 0.45) ? pick(th.syl) : null;
+    const suf = pick(p.suf);
+    if (root) {
+      const base = root.w.slice(0, Math.max(3, root.w.length - 2));
+      first = cap(base + suf);
+      etymo.push(`Sylvarais « ${root.w.toLowerCase()} » (${root.m}) — sans genre`);
+    } else if (Math.random() < 0.65) {
+      first = pick(p.given);
+      etymo.push("Sylvarais ancestral (sans genre)");
+    } else {
+      first = pick(p.pre) + pick(p.mid) + suf;
+      etymo.push("Sylvarais fluide (forêts de Sylvarène)");
+    }
+    const cl = pick(p.clans);
+    last = cl.n;
+    etymo.push(`Origine : ${cl.m}`);
+  }
+  else if (race === "elfe_noir") {
+    const p = POOLS.elfe_noir;
+    const hasContext = contextText && contextText.trim().length > 0;
+    const root = (hasContext && Math.random() < 0.45) ? pick(th.vrk) : null;
+    const suf = isF ? pick(p.suf_f) : pick(p.suf_m);
+    if (root) {
+      first = cap(root.w.replace(/kh$/, "") + (root.w.includes("'") ? "" : "'") + suf);
+      etymo.push(`Vrak'in « ${root.w.toLowerCase()} » (${root.m})`);
+    } else if (Math.random() < 0.65) {
+      first = pick(p.given);
+      etymo.push("Vrak'in canonique (Sylvarais brisé)");
+    } else {
+      first = pick(p.pre) + pick(p.mid) + suf;
+      etymo.push("Vrak'in guttural");
+    }
+    const orig = pick(p.origins);
+    last = orig.n;
+    etymo.push(orig.m);
+  }
+  else if (race === "nain") {
+    const p = POOLS.nain;
+    const clan = pick(p.clans);
+    const hasContext = contextText && contextText.trim().length > 0;
+    const root = (hasContext && Math.random() < 0.45) ? pick(th.kha) : null;
+    let given = "";
+    if (root) {
+      const clean = root.w.split("'")[0];
+      given = cap(clean.slice(0, 4) + pick(p.suf));
+      etymo.push(`Kharak « ${root.w.toLowerCase()} » (${root.m})`);
+    } else if (Math.random() < 0.65) {
+      given = pick(p.given);
+      etymo.push("Kharak de Drakmor");
+    } else {
+      given = pick(p.pre) + pick(p.suf);
+      etymo.push("Kharak martelé");
+    }
+    first = `${clan.n}-${given}`;
+    last = `(${clan.m})`;
+    etymo.push(`Préfixe clanique « ${clan.n}- »`);
+  }
+  else if (race === "orc") {
+    first = Math.random() < 0.65 ? pick(POOLS.orc.given) : (pick(POOLS.orc.pre) + pick(POOLS.orc.suf));
+    last = `du clan ${pick(POOLS.orc.tribes)}`;
+    etymo.push("Guttural sauvage");
+  }
+  else if (race === "demon") {
+    first = Math.random() < 0.65 ? pick(POOLS.demon.given) : (pick(POOLS.demon.pre) + pick(POOLS.demon.suf));
+    last = pick(POOLS.demon.titles);
+    etymo.push("Onomastique sombre / abyssale");
+  }
+  else if (race === "fae") {
+    first = Math.random() < 0.65 ? pick(POOLS.fae.given) : (pick(POOLS.fae.pre) + pick(POOLS.fae.suf));
+    last = pick(POOLS.fae.titles);
+    etymo.push("Harmonie élémentaire / divine");
+  }
+
+  let display = first;
+  if (format === "first") {
+    display = first;
+  } else if (format === "first_last") {
+    display = [first, last].filter(Boolean).join(" ");
+  } else if (format === "first_nick") {
+    display = `${first}, dite « ${nick} »`.replace("dite", isF ? "dite" : "dit");
+  } else {
+    display = [first, last].filter(Boolean).join(" ");
+  }
+
+  return {
+    main: display,
+    nick: (format === "full" || format === "first_nick") ? `« ${nick} »` : "",
+    etymo: etymo.join(" • ")
+  };
+}
+
+// Gestion des favoris
+let favs = [];
+try { favs = JSON.parse(localStorage.getItem("sandbox_nevaris_fav_names") || "[]"); } catch(e) {}
+function saveFavs() { localStorage.setItem("sandbox_nevaris_fav_names", JSON.stringify(favs)); renderFavs(); }
+
+function renderFavs() {
+  const ul = $("favList");
+  ul.innerHTML = "";
+  if (!favs.length) {
+    ul.innerHTML = `<li style="color:var(--muted);font-style:italic">Aucun favori enregistré.</li>`;
+    return;
+  }
+  favs.forEach((f, idx) => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.innerHTML = `<strong>${f.name}</strong> <span class="badge">${f.race}</span>`;
+    const actions = document.createElement("div");
+    actions.style.display = "flex";
+    actions.style.gap = "4px";
+
+    const cp = document.createElement("button");
+    cp.className = "small";
+    cp.textContent = "📋";
+    cp.title = "Copier";
+    cp.onclick = () => copyText(f.name, cp);
+
+    const del = document.createElement("button");
+    del.className = "small";
+    del.textContent = "✕";
+    del.style.borderColor = "var(--danger)";
+    del.onclick = () => { favs.splice(idx, 1); saveFavs(); };
+
+    actions.append(cp, del);
+    li.append(span, actions);
+    ul.append(li);
+  });
+}
+
+function copyText(txt, btn) {
+  const old = btn.textContent;
+  const done = () => { btn.textContent = "✅"; setTimeout(() => btn.textContent = old, 1200); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done);
+  else {
+    const t = document.createElement("textarea");
+    t.value = txt; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); done();
+  }
+}
+
+function generateBatch() {
+  const race = $("race").value;
+  const gender = $("gender").value;
+  const status = $("status").value;
+  const format = $("format").value;
+  const ctx = $("context").value;
+
+  $("loreInfo").textContent = LORE_NOTES[race] || "";
+  const box = $("results");
+  box.innerHTML = "";
+
+  const seen = new Set();
+  for (let i = 0; i < 8; i++) {
+    let item, tries = 0;
+    do {
+      item = generateSingle(race, gender, status, format, ctx);
+      tries++;
+    } while (seen.has(item.main) && tries < 10);
+    seen.add(item.main);
+
+    const fullText = item.nick && !item.main.includes(item.nick) ? `${item.main} ${item.nick}` : item.main;
+
+    const card = document.createElement("div");
+    card.className = "name-card";
+    card.innerHTML = `
+      <div>
+        <div class="name-title">${item.main}</div>
+        ${item.nick && format === "full" ? `<div class="name-sub">${item.nick}</div>` : ""}
+        <div class="name-etymo">${item.etymo}</div>
+      </div>
+      <div class="name-actions">
+        <button class="small copy-btn" style="flex:1">📋 Copier</button>
+        <button class="small fav-btn" title="Ajouter aux favoris">⭐</button>
+      </div>
+    `;
+    const cpBtn = card.querySelector(".copy-btn");
+    cpBtn.onclick = () => copyText(fullText, cpBtn);
+
+    const fvBtn = card.querySelector(".fav-btn");
+    fvBtn.onclick = () => {
+      const raceLabel = $("race").selectedOptions[0].textContent.split(" (")[0];
+      if (!favs.some(x => x.name === fullText)) {
+        favs.unshift({ name: fullText, race: raceLabel });
+        saveFavs();
+      }
+      fvBtn.textContent = "★";
+    };
+
+    box.append(card);
+  }
+}
+
+// Initialisation des tags rapides
+QUICK_TAGS.forEach(tag => {
+  const c = document.createElement("span");
+  c.className = "chip";
+  c.textContent = tag;
+  c.onclick = () => {
+    const cur = $("context").value.trim();
+    const word = tag.split(" / ")[0].toLowerCase();
+    $("context").value = cur ? `${cur}, ${word}` : word;
+    c.classList.add("active");
+    setTimeout(() => c.classList.remove("active"), 400);
+    generateBatch();
+  };
+  $("quickTags").append(c);
+});
+
+$("race").onchange = generateBatch;
+$("gender").onchange = generateBatch;
+$("status").onchange = generateBatch;
+$("format").onchange = generateBatch;
+$("genBtn").onclick = generateBatch;
+$("regenBtn").onclick = generateBatch;
+
+renderFavs();
+generateBatch();
+window.addEventListener("storage", e => {
+  if (e.key === "sandbox_nevaris_fav_names" && e.newValue) {
+    try {
+      const next = JSON.parse(e.newValue);
+      if (Array.isArray(next)) { favs = next; renderFavs(); }
+    } catch (err) {}
+  }
+});
+</script>
+<script src="pwa.js" defer></script>
+</body>
+</html>

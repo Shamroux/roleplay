@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1426">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="instances.js"></script>
+<link rel="stylesheet" href="pwa.css">
+<title>Jets de Dé – Roleplay</title>
+<style>
+  body{margin:0;min-height:100vh;background:#1b1426;color:#f1e9ff;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:20px;box-sizing:border-box}
+  h1{margin:10px 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:700px}
+  button{padding:16px;font-size:1.1rem;font-family:inherit;border:2px solid #8a5cf5;border-radius:10px;background:#2d2142;color:#fff;cursor:pointer;transition:.15s}
+  button:hover{background:#8a5cf5;transform:translateY(-2px)}
+  button.combo{border-color:#f5b85c}
+  button.combo:hover{background:#f5b85c;color:#222}
+  button.small{padding:8px 14px;font-size:.95rem}
+  button:disabled{opacity:.5;cursor:wait}
+  h2{margin:25px 0 10px;font-size:1rem;color:#bba8e0;text-transform:uppercase;letter-spacing:2px}
+  #result{margin-top:30px;text-align:center;background:#2d2142;border-radius:14px;padding:20px 40px;min-width:280px}
+  #name{font-size:1.2rem;color:#bba8e0}
+  #value{font-size:4rem;font-weight:bold;margin:8px 0;display:inline-block}
+  #detail{font-size:1rem;color:#e0d4ff;min-height:1.4em}
+  .crit{color:#ffd700;text-shadow:0 0 18px #ffd700}
+  .fail{color:#a30015;text-shadow:0 0 14px #a30015}
+  .ok{color:#5cf58a}.ko{color:#ff6b6b}
+  .rolling{animation:shake .15s infinite;color:#f5b85c}
+  @keyframes shake{0%{transform:rotate(-8deg) scale(1.1)}50%{transform:rotate(8deg) scale(1.2)}100%{transform:rotate(-8deg) scale(1.1)}}
+  details{width:100%;max-width:700px;background:#2d2142;border-radius:10px;padding:10px 14px;margin-bottom:6px;box-sizing:border-box}
+  summary{cursor:pointer;color:#bba8e0}
+  #pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+  #pts label{display:flex;flex-direction:column;font-size:.85rem;gap:4px}
+  .lh{display:flex;justify-content:space-between}
+  .del{cursor:pointer;color:#ff6b6b;font-weight:bold;background:none;border:none;padding:0 4px;font-size:1rem}
+  .del:hover{background:none;transform:none;color:#fff}
+  select{padding:8px;border-radius:6px;border:1px solid #8a5cf5;background:#1b1426;color:#fff;font-size:1rem;font-family:inherit;flex:1;min-width:140px}
+  #cmp{border-collapse:collapse;font-size:.9rem;width:100%}
+  #cmp th,#cmp td{border:1px solid #4a3a6a;padding:4px 8px;text-align:center}
+  #cmp th{color:#bba8e0}#cmp tr.act td:first-child{color:#f5b85c;font-weight:bold}
+  input[type=text],input[type=number]{padding:6px;border-radius:6px;border:1px solid #8a5cf5;background:#1b1426;color:#fff;font-size:1rem;font-family:inherit}
+  .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .row input[type=text]{flex:1;min-width:140px}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+  .checks label{font-size:.9rem}
+  .cwrap{position:relative}
+  .cwrap .del{position:absolute;top:-6px;right:-4px;background:#1b1426;border-radius:50%;width:22px;height:22px;line-height:18px;padding:0;border:1px solid #ff6b6b;font-size:.8rem}
+  #history{margin-top:20px;max-width:700px;width:100%;font-size:.9rem;color:#bba8e0;list-style:none;padding:0;text-align:center}
+  #history li{padding:3px 0}
+  #layout{display:grid;grid-template-columns:minmax(300px,420px) minmax(320px,1fr);gap:20px;width:100%;max-width:1100px;align-items:start}
+  #layout #left,#layout #right{min-width:0}
+  #layout details,#layout #profBar,#layout #history{max-width:none}
+  #layout .grid{max-width:none;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  #layout h2:first-child{margin-top:0}
+  #right{position:sticky;top:10px}
+  #result{margin-top:16px;padding:14px 20px}
+  #value{font-size:3rem}
+  #history{margin-top:10px;max-height:120px;overflow-y:auto}
+  button{padding:10px}
+  button.small{padding:6px 10px}
+  #muteBtn.muted{border-color:#7a2d36;background:#2a1724;color:#ff8b94}
+  h1{margin:4px 0 12px;font-size:1.5rem}
+  h2{margin:14px 0 6px}
+  #pts{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  #cmp-wrap{max-height:200px;overflow:auto}
+  @media(max-width:850px){
+    body{padding:10px}
+    h1{font-size:1.25rem;margin:2px 0 8px}
+    .topnav{gap:6px;margin-bottom:8px}
+    .topnav a{padding:5px 9px;font-size:.8rem;flex:1;justify-content:center;text-align:center}
+    #layout{grid-template-columns:1fr;gap:12px}
+    #right{position:static;order:-1}
+    #layout .grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+    button{padding:8px 6px;font-size:.92rem}
+    button.small{padding:5px 8px;font-size:.82rem}
+    #result{margin-top:10px;padding:10px 12px;min-width:0;width:100%;box-sizing:border-box}
+    #value{font-size:2.4rem;margin:4px 0}
+    #pts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+    select{min-width:90px;padding:6px;font-size:.9rem}
+    #profBar{padding:8px 10px;gap:5px}
+  }
+  .topnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;width:100%;max-width:1100px}
+  .topnav a{text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid #4a3a6a;background:#221833;color:#bba8e0;font-size:.92rem;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .topnav a:hover{border-color:#8a5cf5;color:#fff;transform:translateY(-1px)}
+  .topnav a.active{background:#8a5cf5;border-color:#8a5cf5;color:#fff;font-weight:bold}
+  /* Jauge Santé & États rapides */
+  #vitalsBar{background:#2d2142;border:1px solid #463366;border-radius:10px;padding:8px 10px;margin:0 0 8px;display:flex;flex-direction:column;gap:7px;box-sizing:border-box;width:100%}
+  .hp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hp-track{flex:1;min-width:90px;height:12px;background:#150f20;border:1px solid #463366;border-radius:999px;overflow:hidden}
+  .hp-fill{height:100%;background:linear-gradient(90deg,#ef4444,#22c55e);transition:width .2s ease}
+  .hp-txt{font-weight:bold;font-size:.88rem;white-space:nowrap;color:#fff}
+  .state-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .state-chip{padding:4px 8px !important;font-size:.76rem !important;border-radius:999px !important;border:1px solid #4a3a6a !important;background:#221833 !important;color:#bba8e0 !important;min-height:28px !important}
+  .state-chip.on{background:#f5b85c !important;border-color:#f5b85c !important;color:#141008 !important;font-weight:bold}
+  /* Modificateurs & Avantage/Désavantage */
+  #modBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#231936;border:1px solid #463366;border-radius:10px;padding:7px 9px;margin:0 0 10px;box-sizing:border-box}
+  .mod-grp{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+  .mod-btn{padding:4px 8px !important;font-size:.78rem !important;border-radius:7px !important;border:1px solid #4a3a6a !important;background:#1b1426 !important;color:#bba8e0 !important;min-height:28px !important}
+  .mod-btn.active{background:#8a5cf5 !important;border-color:#b794ff !important;color:#fff !important;font-weight:bold}
+  .mod-btn.adv.active{background:#16a34a !important;border-color:#5cf58a !important}
+  .mod-btn.dis.active{background:#dc2626 !important;border-color:#ff6b6b !important}
+  /* Multi-Jet */
+  .h2-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px}
+  .h2-row h2{margin:0 !important}
+  button.multi-sel{border-color:#ffd700 !important;background:rgba(255,215,0,0.18) !important;box-shadow:0 0 0 2px rgba(255,215,0,0.35)}
+  #multiLaunchBtn{display:none;width:100%;margin:8px 0;padding:11px !important;background:linear-gradient(135deg,#8a5cf5,#6d3fd4) !important;border-color:#b794ff !important;font-weight:bold}
+  #multiLaunchBtn.show{display:block}
+  /* Effets visuels & Scène 3D du Dé (d20/d30) */
+  #result{position:relative;overflow:hidden;border:2px solid #463366;transition:border-color .3s ease,box-shadow .35s ease,transform .2s ease}
+  #result::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle,rgba(138,92,245,0.16) 0%,transparent 62%);opacity:.55;pointer-events:none;transition:opacity .3s ease}
+  #result.is-rolling{border-color:#f5b85c !important;box-shadow:0 0 26px rgba(245,184,92,0.34),inset 0 0 22px rgba(138,92,245,0.22)}
+  #result.is-rolling::before{opacity:1;animation:nvHaloPulse .45s ease-in-out infinite alternate}
+  #result.fx-crit{animation:critWinGlow 1.15s ease;border-color:#ffd700 !important}
+  #result.fx-ok{animation:okWinGlow .85s ease;border-color:#5cf58a !important}
+  #result.fx-ko{animation:koThud .42s cubic-bezier(.36,.07,.19,.97);border-color:#ff6b6b !important}
+  #result.fx-fail{animation:critFailShake .56s cubic-bezier(.36,.07,.19,.97);border-color:#ff2a40 !important;box-shadow:0 0 36px rgba(220,38,38,0.68)}
+
+  .dice-arena{position:relative;width:154px;height:154px;margin:6px auto 4px;display:flex;align-items:center;justify-content:center;perspective:620px}
+  .dice-halo{position:absolute;inset:2px;border-radius:50%;border:1.5px dashed rgba(183,148,255,0.42);pointer-events:none;animation:diceOrbit 18s linear infinite;transition:border-color .25s ease,transform .25s ease}
+  .dice-halo::after{content:"";position:absolute;top:-4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#f5b85c;box-shadow:0 0 10px #f5b85c}
+  #result.is-rolling .dice-halo{border-color:rgba(245,184,92,0.82);animation:diceOrbit .85s linear infinite}
+  #result.fx-crit .dice-halo{border-color:#ffd700;box-shadow:0 0 22px rgba(255,215,0,0.45)}
+  #result.fx-ok .dice-halo{border-color:#5cf58a}
+  #result.fx-fail .dice-halo{border-color:#ff3b4e}
+
+  .dice-wave{position:absolute;width:96px;height:96px;border-radius:50%;border:3px solid transparent;opacity:0;pointer-events:none;transform:scale(0.5)}
+  .dice-wave.burst-crit{border-color:#ffd700;animation:diceWaveOut .78s cubic-bezier(.16,1,.3,1) forwards}
+  .dice-wave.burst-ok{border-color:#5cf58a;animation:diceWaveOut .65s cubic-bezier(.16,1,.3,1) forwards}
+  .dice-wave.burst-ko{border-color:#ff6b6b;animation:diceWaveOut .5s ease-out forwards}
+  .dice-wave.burst-fail{border-color:#ff2a40;animation:diceWaveOut .75s cubic-bezier(.16,1,.3,1) forwards}
+
+  .dice-poly{position:absolute;width:128px;height:128px;pointer-events:none;transform-style:preserve-3d;animation:diceIdleFloat 3.6s ease-in-out infinite;transition:filter .25s ease}
+  .dice-poly svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 18px rgba(0,0,0,0.52))}
+  .dice-poly .d-fill{fill:url(#d20Grad);stroke:#b794ff;stroke-width:2.2;transition:stroke .25s ease}
+  .dice-poly .d-inner{fill:none;stroke:rgba(241,233,255,0.34);stroke-width:1.2}
+  #result.is-rolling .dice-poly{animation:none}
+  #result.is-rolling .dice-poly .d-fill{stroke:#f5b85c}
+  #result.fx-crit .dice-poly .d-fill{stroke:#ffd700}
+  #result.fx-crit .dice-poly svg{filter:drop-shadow(0 0 22px rgba(255,215,0,0.75))}
+  #result.fx-ok .dice-poly .d-fill{stroke:#5cf58a}
+  #result.fx-ok .dice-poly svg{filter:drop-shadow(0 0 18px rgba(92,245,138,0.55))}
+  #result.fx-ko .dice-poly .d-fill{stroke:#ff6b6b}
+  #result.fx-fail .dice-poly .d-fill{stroke:#ff2a40}
+  #result.fx-fail .dice-poly svg{filter:drop-shadow(0 0 22px rgba(255,42,64,0.75))}
+
+  #value{position:relative;z-index:2;margin:0 !important;font-size:3.1rem !important;line-height:1;text-shadow:0 3px 12px rgba(0,0,0,0.85)}
+  #value.tick-pop{transform:scale(1.12)}
+  #value.nv-land{animation:diceImpactSlam .46s cubic-bezier(.18,1.35,.32,1) both !important}
+
+  /* Showcase Avantage / Désavantage (2 dés visuels) */
+  #advShowcase{display:none;justify-content:center;align-items:center;gap:10px;margin:2px 0 6px}
+  #advShowcase.show{display:flex;animation:nvTabReveal .24s ease both}
+  .adv-die{padding:4px 11px;border-radius:8px;font-weight:bold;font-size:.95rem;border:1.5px solid #4a3a6a;background:#1b1426;transition:.28s ease}
+  .adv-die.kept{border-color:#ffd700;color:#ffd700;background:rgba(255,215,0,0.14);transform:scale(1.1);box-shadow:0 0 12px rgba(255,215,0,0.35)}
+  .adv-die.dropped{opacity:.42;text-decoration:line-through;transform:scale(0.88)}
+
+  /* Jauge visuelle Seuil vs Score */
+  #rollGaugeWrap{display:none;margin:8px auto 4px;max-width:340px;width:100%}
+  #rollGaugeWrap.show{display:block;animation:nvTabReveal .26s ease both}
+  .rg-track{position:relative;height:9px;border-radius:999px;background:#150f20;border:1px solid #463366;overflow:visible}
+  .rg-zone-ok{position:absolute;top:0;bottom:0;left:0;border-radius:999px 0 0 999px;background:linear-gradient(90deg,#ffd700 0%,#22c55e 18%,#16a34a 100%);opacity:.75;transition:width .35s cubic-bezier(.22,1,.36,1)}
+  .rg-thresh{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;box-shadow:0 0 6px #fff;transition:left .35s cubic-bezier(.22,1,.36,1)}
+  .rg-pin{position:absolute;top:50%;width:15px;height:15px;margin-left:-7.5px;margin-top:-7.5px;border-radius:50%;background:#f5b85c;border:2px solid #fff;box-shadow:0 0 12px #f5b85c;transition:left .48s cubic-bezier(.2,1.25,.35,1)}
+  .rg-pin.crit{background:#ffd700;box-shadow:0 0 16px #ffd700}
+  .rg-pin.ok{background:#5cf58a;box-shadow:0 0 14px #5cf58a}
+  .rg-pin.ko{background:#ff6b6b;box-shadow:0 0 14px #ff6b6b}
+  .rg-pin.fail{background:#ff2a40;box-shadow:0 0 18px #ff2a40}
+  .rg-labels{display:flex;justify-content:space-between;font-size:.7rem;color:#bba8e0;margin-top:4px}
+
+  /* Flash plein écran subtil pour Critique / Catastrophe */
+  #diceScreenFlash{position:fixed;inset:0;pointer-events:none;z-index:2900;opacity:0}
+  #diceScreenFlash.flash-crit{background:radial-gradient(circle,rgba(255,215,0,0.34) 0%,rgba(255,215,0,0) 70%);animation:screenFlashAnim .75s ease-out forwards}
+  #diceScreenFlash.flash-fail{background:radial-gradient(circle,rgba(220,38,38,0) 35%,rgba(190,18,36,0.48) 100%);animation:screenFlashAnim .8s ease-out forwards}
+
+  /* Flash Santé blessure / soin */
+  #vitalsBar.hp-hit{animation:hpHitFlash .45s ease}
+  #vitalsBar.hp-heal{animation:hpHealFlash .5s ease}
+
+  @keyframes nvHaloPulse{from{transform:scale(.92)}to{transform:scale(1.1)}}
+  @keyframes diceOrbit{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes diceIdleFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+  @keyframes diceWaveOut{0%{transform:scale(.45);opacity:.95;border-width:4px}100%{transform:scale(2.15);opacity:0;border-width:1px}}
+  @keyframes diceImpactSlam{0%{transform:scale(1.65);filter:brightness(1.5)}50%{transform:scale(0.86)}78%{transform:scale(1.09)}100%{transform:scale(1);filter:brightness(1)}}
+  @keyframes screenFlashAnim{0%{opacity:1}100%{opacity:0}}
+  @keyframes critFailShake{0%,100%{transform:translateX(0) rotate(0)}12%{transform:translateX(-11px) rotate(-1.8deg)}25%{transform:translateX(11px) rotate(1.8deg)}38%{transform:translateX(-9px) rotate(-1.2deg)}52%{transform:translateX(8px) rotate(1deg)}68%{transform:translateX(-5px)}84%{transform:translateX(4px)}}
+  @keyframes koThud{0%,100%{transform:translateY(0)}25%{transform:translateY(5px) translateX(-4px)}55%{transform:translateY(-2px) translateX(4px)}80%{transform:translateY(2px)}}
+  @keyframes critWinGlow{0%{box-shadow:0 0 0 rgba(255,215,0,0)}35%{box-shadow:0 0 46px rgba(255,215,0,0.9),inset 0 0 26px rgba(255,215,0,0.35)}100%{box-shadow:0 0 14px rgba(255,215,0,0.3)}}
+  @keyframes okWinGlow{0%{box-shadow:0 0 0 rgba(92,245,138,0)}40%{box-shadow:0 0 32px rgba(92,245,138,0.65),inset 0 0 18px rgba(92,245,138,0.2)}100%{box-shadow:0 0 10px rgba(92,245,138,0.2)}}
+  @keyframes hpHitFlash{0%,100%{border-color:#463366}30%{border-color:#ff4d5a;box-shadow:0 0 18px rgba(255,77,90,0.55);transform:translateX(-4px)}60%{transform:translateX(4px)}}
+  @keyframes hpHealFlash{0%,100%{border-color:#463366}40%{border-color:#5cf58a;box-shadow:0 0 18px rgba(92,245,138,0.55)}}
+  .fx-spark{position:fixed;pointer-events:none;z-index:3000;font-size:1.3rem;transition:transform .95s cubic-bezier(.12,.84,.22,1),opacity .95s ease}
+  #phraseText{font-style:italic;white-space:pre-line}
+  .free-dice-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+  .free-dice-bar button{padding:5px 10px !important;font-size:.8rem !important;border-radius:8px;border:1px solid #55407a;background:#221833;color:#f5b85c}
+  .free-dice-bar button:hover{border-color:#f5b85c;background:#32234d}
+  @media(max-width:850px){.dice-arena{width:128px;height:128px}.dice-poly{width:108px;height:108px}#value{font-size:2.5rem !important}}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html" class="active">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+<h1>🎲 Jets de Dé (d20)</h1>
+
+<div id="layout"><div id="left">
+<div id="profBar" class="row" style="width:100%;max-width:700px;background:#2d2142;border-radius:10px;padding:10px 14px;box-sizing:border-box;margin:0 0 6px">
+  <span>👤</span>
+  <select id="profSel"></select>
+  <button class="small" id="profNew" title="Nouveau profil vide">➕</button>
+  <button class="small" id="muteBtn" title="Couper le son des dés">🔊</button>
+  <button class="small" id="profDup" title="Dupliquer">📄</button>
+  <button class="small" id="profRen" title="Renommer">✏️</button>
+  <button class="small" id="profDel" title="Supprimer">🗑️</button>
+</div>
+<div id="vitalsBar">
+  <div class="hp-row">
+    <span class="hp-txt" id="hpTxt">❤️ Santé : 12/20</span>
+    <div class="hp-track"><div class="hp-fill" id="hpFill" style="width:60%"></div></div>
+    <button class="small" id="hpMinus" title="−1 Santé">−1</button>
+    <button class="small" id="hpPlus" title="+1 Santé">+1</button>
+  </div>
+  <div class="state-chips" id="stateChips">
+    <button type="button" class="state-chip" data-st="blessé">🩹 Blessé</button>
+    <button type="button" class="state-chip" data-st="fatigué">😴 Fatigué</button>
+    <button type="button" class="state-chip" data-st="dissimulé">🕶️ Dissimulé</button>
+    <button type="button" class="state-chip" data-st="garde">🛡️ En garde</button>
+  </div>
+</div>
+<details><summary>📊 Comparer tous les profils</summary><div id="cmp-wrap" style="margin-top:10px"><table id="cmp"></table></div></details>
+<details><summary>⚙️ Points de compétences du profil actif</summary><div id="pts"></div></details>
+
+<details><summary>➕ Créer un attribut / un jet combiné</summary>
+  <div style="margin-top:10px">Nouvel attribut :</div>
+  <div class="row"><input type="text" id="newAttr" placeholder="Ex : Magie"><label>Dé : 0 à <input type="number" id="newAttrMax" value="20" min="1" max="1000" style="width:70px"></label><button class="small" id="addAttr">Ajouter</button></div>
+  <div style="margin-top:16px">Nouveau jet combiné (moyenne) :</div>
+  <div class="row"><input type="text" id="newCombo" placeholder="Ex : Discrétion"><span style="font-size:.85rem;color:#bba8e0">Chaque attribut lance son propre dé</span></div>
+  <div class="checks" id="comboChecks"></div>
+  <div class="row"><button class="small" id="addCombo">Créer le jet combiné</button><span id="msg" style="color:#ff6b6b;font-size:.9rem"></span></div>
+</details>
+
+</div>
+<div id="right">
+<div id="diceLiveBar" title="Cliquer pour voir ou modifier le code de table partagée">
+  <span>🌐 Table : <strong id="dlbRoom">...</strong></span>
+  <span class="dlb-dot" id="dlbStatus">⏳ Connexion...</span>
+</div>
+<div id="modBar">
+  <div class="mod-grp" id="modBtns" title="Bonus/Malus circonstanciel sur le seuil de réussite">
+    <button type="button" class="mod-btn" data-mod="-3">−3</button>
+    <button type="button" class="mod-btn" data-mod="-2">−2</button>
+    <button type="button" class="mod-btn" data-mod="-1">−1</button>
+    <button type="button" class="mod-btn active" data-mod="0">0</button>
+    <button type="button" class="mod-btn" data-mod="1">+1</button>
+    <button type="button" class="mod-btn" data-mod="2">+2</button>
+    <button type="button" class="mod-btn" data-mod="3">+3</button>
+  </div>
+  <div class="mod-grp" id="advBtns" style="margin-left:auto">
+    <button type="button" class="mod-btn active" data-adv="normal">Normal</button>
+    <button type="button" class="mod-btn adv" data-adv="adv" title="Lance 2 dés, garde le plus bas (meilleur)">🟢 Avantage</button>
+    <button type="button" class="mod-btn dis" data-adv="dis" title="Lance 2 dés, garde le plus haut (pire)">🔴 Désav.</button>
+  </div>
+</div>
+<div class="h2-row">
+  <h2>Attributs</h2>
+  <button type="button" class="small" id="multiToggleBtn" title="Sélectionner plusieurs jets et les lancer en 1 clic">☑️ Multi-Jet</button>
+</div>
+<button type="button" id="multiLaunchBtn">🎲 Lancer les jets sélectionnés</button>
+<div class="grid" id="attrs"></div>
+
+<h2>Jets combinés (moyenne)</h2>
+<div class="grid" id="combos"></div>
+<div class="free-dice-bar" id="freeDiceBar" title="Lancer un dé libre (raccourcis : 1-9 attributs, R relancer, M multi-jet)">
+  <button type="button" data-fd="4">🎲 d4</button>
+  <button type="button" data-fd="6">🎲 d6</button>
+  <button type="button" data-fd="10">🎲 d10</button>
+  <button type="button" data-fd="12">🎲 d12</button>
+  <button type="button" data-fd="20">🎲 d20</button>
+  <button type="button" data-fd="100">🎲 d100</button>
+</div>
+
+<div id="result">
+  <div id="name">Clique sur un jet</div>
+  <div class="dice-arena">
+    <div class="dice-halo"></div>
+    <div class="dice-wave" id="diceWave1"></div>
+    <div class="dice-wave" id="diceWave2"></div>
+    <div class="dice-poly" id="dicePoly" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <defs>
+          <linearGradient id="d20Grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3c2a63" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="#22163b" stop-opacity="0.96"/>
+            <stop offset="100%" stop-color="#140c24" stop-opacity="0.98"/>
+          </linearGradient>
+        </defs>
+        <polygon class="d-fill" points="60,6 108,33 108,87 60,114 12,87 12,33"/>
+        <polygon class="d-inner" points="60,22 94,78 26,78"/>
+        <line class="d-inner" x1="60" y1="6" x2="60" y2="22"/>
+        <line class="d-inner" x1="108" y1="33" x2="60" y2="22"/>
+        <line class="d-inner" x1="12" y1="33" x2="60" y2="22"/>
+        <line class="d-inner" x1="108" y1="33" x2="94" y2="78"/>
+        <line class="d-inner" x1="12" y1="33" x2="26" y2="78"/>
+        <line class="d-inner" x1="108" y1="87" x2="94" y2="78"/>
+        <line class="d-inner" x1="12" y1="87" x2="26" y2="78"/>
+        <line class="d-inner" x1="60" y1="114" x2="94" y2="78"/>
+        <line class="d-inner" x1="60" y1="114" x2="26" y2="78"/>
+      </svg>
+    </div>
+    <div id="value">–</div>
+  </div>
+  <div id="advShowcase"></div>
+  <div id="rollGaugeWrap">
+    <div class="rg-track">
+      <div class="rg-zone-ok" id="rgZoneOk" style="width:50%"></div>
+      <div class="rg-thresh" id="rgThresh" style="left:50%"></div>
+      <div class="rg-pin" id="rgPin" style="left:50%"></div>
+    </div>
+    <div class="rg-labels"><span>0 (Crit)</span><span id="rgThreshLbl">Seuil</span><span id="rgMaxLbl">20</span></div>
+  </div>
+  <div id="detail"></div>
+  <div id="phrase" style="margin-top:14px;display:none"><span id="phraseText" style="font-style:italic"></span> <button id="copyBtn" class="small">📋 Copier</button></div>
+</div>
+<div id="diceScreenFlash"></div>
+<ul id="history"></ul>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT={
+  attrs:["Force","Dextérité","Constitution","Charisme","Perception","Culture","Chance"],
+  combos:[{nom:"Réflexe",a:["Dextérité","Perception"]},{nom:"Débats et négociations",a:["Charisme","Culture"]}],
+  pts:{},max:{}
+};
+let S;
+try{S=JSON.parse(localStorage.getItem("state"))}catch(e){}
+if(!S||!S.attrs){
+  S=JSON.parse(JSON.stringify(DEFAULT));
+  try{const old=JSON.parse(localStorage.getItem("pts")||"{}");S.pts=old}catch(e){}
+}
+if(!S.max)S.max={};
+// ---------- Profils ----------
+if(!S.profiles){S.profiles={"Joueur":S.pts||{}};S.cur="Joueur"}
+if(!S.profiles[S.cur])S.cur=Object.keys(S.profiles)[0];
+S.pts=S.profiles[S.cur];
+const getMax=nom=>{
+  const c=S.combos&&S.combos.find(x=>x.nom===nom);
+  if(c)return c.a.reduce((s,n)=>s+getMax(n),0)/c.a.length;
+  return Number(S.max[nom])||20;
+};
+const save=()=>localStorage.setItem("state",JSON.stringify(S,(k,v)=>k==="pts"?undefined:v));
+
+// Échelle 0 à 20 : 0 = réussite critique, 20 = raté critique
+const escHtml=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const r2=x=>Math.round(x*100)/100;
+const d20=(m=20)=>Math.floor(Math.random()*(m+1));
+let busy=false, ctx, curNom="", lastRollSpec=null, pendingRemoteRoll=null;
+
+// ---------- Sons ----------
+let soundMuted = localStorage.getItem("nevaris_dice_muted") === "1";
+function updateMuteBtn(){
+  const b=$("muteBtn");
+  if(!b)return;
+  b.textContent=soundMuted?"🔇":"🔊";
+  b.classList.toggle("muted",soundMuted);
+  b.title=soundMuted?"Son coupé — cliquer pour réactiver":"Son activé — cliquer pour couper";
+}
+$("muteBtn").onclick=()=>{
+  soundMuted=!soundMuted;
+  localStorage.setItem("nevaris_dice_muted",soundMuted?"1":"0");
+  updateMuteBtn();
+};
+updateMuteBtn();
+function audio(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+function beep(f,d,type="square",vol=.08,when=0){
+  if(soundMuted)return;
+  try{
+    const c=audio(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+
+// ---------- Modificateurs, Avantage/Désavantage, Multi-Jet, Effets & Santé ----------
+let rollMod=0, rollAdv="normal", multiMode=false;
+const multiSel=new Set();
+
+function vib(pattern){
+  try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}
+}
+let diceSpinDeg=0;
+function spinDiceStep(progress){
+  const poly=$("dicePoly");
+  if(!poly)return;
+  // Rotation 3D rapide qui décélère progressivement à mesure que progress va vers 1
+  const speed=18+Math.pow(1-progress,1.6)*62;
+  diceSpinDeg+=speed;
+  const tiltX=Math.sin(diceSpinDeg*0.04)*24*(1-progress*0.6);
+  const tiltY=Math.cos(diceSpinDeg*0.035)*28*(1-progress*0.6);
+  const sc=1.02+Math.sin(progress*Math.PI)*0.14;
+  poly.style.transform=`rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg) rotateZ(${(diceSpinDeg%360).toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+}
+function settleDicePoly(){
+  const poly=$("dicePoly");
+  if(!poly)return;
+  poly.style.transition="transform .42s cubic-bezier(.18,1.3,.32,1)";
+  poly.style.transform="rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)";
+  setTimeout(()=>{ if(poly) poly.style.transition=""; },440);
+}
+function spawnBurstSparks(c){
+  const arena=$("dicePoly")||$("result");
+  const box=arena.getBoundingClientRect();
+  const cx=box.left+box.width/2, cy=box.top+box.height/2;
+  const cfg={
+    crit:{icons:["✨","⭐","🌟","💫","✦","👑"],count:24,distMin:75,distMax:165,dy:-28},
+    ok:{icons:["✦","✨","🍀","◆"],count:10,distMin:48,distMax:105,dy:-48},
+    ko:{icons:["•","💨","✕"],count:6,distMin:35,distMax:75,dy:8},
+    fail:{icons:["💥","💀","⚡","🔥","💢"],count:18,distMin:70,distMax:150,dy:-10}
+  }[c];
+  if(!cfg)return;
+  if(window.NevarisFX && window.NevarisFX.burst){
+    window.NevarisFX.burst(cx, cy, cfg.icons, cfg.count, cfg.distMax);
+    return;
+  }
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for(let i=0;i<cfg.count;i++){
+    const sp=document.createElement("div");
+    sp.className="fx-spark";
+    sp.textContent=cfg.icons[i%cfg.icons.length];
+    sp.style.left=cx+"px"; sp.style.top=cy+"px";
+    sp.style.fontSize=(c==="crit"||c==="fail"?1.15+Math.random()*0.65:0.95+Math.random()*0.4)+"rem";
+    document.body.appendChild(sp);
+    const ang=(Math.PI*2*i)/cfg.count+(Math.random()-.5)*.45;
+    const dist=cfg.distMin+Math.random()*(cfg.distMax-cfg.distMin);
+    requestAnimationFrame(()=>{
+      sp.style.transform=`translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist+cfg.dy}px) rotate(${Math.round((Math.random()-0.5)*220)}deg) scale(${c==="crit"?1.35:1.1})`;
+      sp.style.opacity="0";
+    });
+    setTimeout(()=>sp.remove(),1000);
+  }
+}
+function updateRollGauge(finalVal,maxVal,seuil,c){
+  const wrap=$("rollGaugeWrap");
+  if(!wrap)return;
+  if(seuil===null||seuil===undefined||isNaN(finalVal)){wrap.classList.remove("show");return;}
+  const m=Math.max(1,Number(maxVal)||20);
+  const tPct=Math.max(0,Math.min(100,(seuil/m)*100));
+  const vPct=Math.max(0,Math.min(100,(finalVal/m)*100));
+  $("rgZoneOk").style.width=tPct+"%";
+  $("rgThresh").style.left=tPct+"%";
+  $("rgThreshLbl").textContent=`Seuil ≤ ${r2(seuil)}`;
+  $("rgMaxLbl").textContent=`${m} (Raté crit.)`;
+  const pin=$("rgPin");
+  pin.className="rg-pin "+(c||"");
+  pin.style.left="50%";
+  wrap.classList.add("show");
+  void pin.offsetWidth;
+  requestAnimationFrame(()=>{ pin.style.left=vPct+"%"; });
+}
+function showAdvShowcase(advInfo){
+  const el=$("advShowcase");
+  if(!el)return;
+  if(!advInfo){el.classList.remove("show");el.innerHTML="";return;}
+  const isFirst=advInfo.kept===advInfo.a && advInfo.a!==advInfo.b ? true : (advInfo.kept===advInfo.a);
+  el.innerHTML=`<span class="adv-die ${isFirst?"kept":"dropped"}">🎲 ${advInfo.a}</span><span style="font-size:.78rem;color:#bba8e0">${advInfo.mode==="adv"?"Avantage":"Désav."}</span><span class="adv-die ${!isFirst?"kept":"dropped"}">🎲 ${advInfo.b}</span>`;
+  el.classList.add("show");
+}
+function triggerCritFx(c,finalVal,maxVal,seuil,advInfo){
+  const rEl=$("result");
+  rEl.classList.remove("is-rolling","fx-crit","fx-ok","fx-ko","fx-fail");
+  settleDicePoly();
+  void rEl.offsetWidth;
+  if(c)rEl.classList.add("fx-"+c);
+
+  const w1=$("diceWave1"), w2=$("diceWave2");
+  if(w1){w1.className="dice-wave";void w1.offsetWidth;if(c)w1.classList.add("burst-"+c);}
+  if(w2){w2.className="dice-wave";if(c==="crit"||c==="fail"){setTimeout(()=>{w2.classList.add("burst-"+c);},150);}}
+
+  const flash=$("diceScreenFlash");
+  if(flash){
+    flash.className="";
+    void flash.offsetWidth;
+    if(c==="crit")flash.classList.add("flash-crit");
+    else if(c==="fail")flash.classList.add("flash-fail");
+  }
+
+  spawnBurstSparks(c);
+  updateRollGauge(finalVal,maxVal,seuil,c);
+  showAdvShowcase(advInfo||null);
+
+  if(c==="crit")vib([40,30,80,30,120]);
+  else if(c==="fail")vib([180,60,240]);
+  else if(c==="ok")vib(28);
+  else if(c==="ko")vib([40,30,40]);
+}
+
+$("modBtns").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    rollMod=Number(b.dataset.mod)||0;
+    $("modBtns").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  };
+});
+$("advBtns").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    rollAdv=b.dataset.adv||"normal";
+    $("advBtns").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  };
+});
+
+function findCharInDb(db, profName){
+  if(!db||!Array.isArray(db.chars))return null;
+  const low=(profName||"").toLowerCase();
+  return db.chars.find(c=>(c.diceProfile&&c.diceProfile.toLowerCase()===low)||(c.name||"").split("«")[0].trim().toLowerCase()===low);
+}
+function getVitals(){
+  if(!S.hp)S.hp={};
+  if(!S.states)S.states={};
+  let hpMax=Number(S.max&&S.max["Santé"])||20;
+  let hpVal=(S.pts&&S.pts["Santé"]!==undefined&&S.pts["Santé"]!=="")?Number(S.pts["Santé"]):S.hp[S.cur];
+  try{
+    const db=JSON.parse(localStorage.getItem("nevaris_characters_v1")||"null");
+    const ch=findCharInDb(db,S.cur);
+    if(ch&&Array.isArray(ch.attrs)){
+      const sa=ch.attrs.find(a=>a.name==="Santé");
+      if(sa){
+        if(hpVal===undefined||isNaN(hpVal))hpVal=Number(sa.val);
+        hpMax=Number(sa.max)||hpMax;
+      }
+    }
+  }catch(e){}
+  if(hpVal===undefined||isNaN(hpVal))hpVal=12;
+  return {val:Math.max(0,Math.min(hpMax,Number(hpVal))),max:hpMax};
+}
+function setHp(nv){
+  const cur=getVitals();
+  const clamped=Math.max(0,Math.min(cur.max,nv));
+  if(!S.hp)S.hp={};
+  S.hp[S.cur]=clamped;
+  if(S.pts)S.pts["Santé"]=String(clamped);
+  save();
+  try{
+    const db=JSON.parse(localStorage.getItem("nevaris_characters_v1")||"null");
+    const ch=findCharInDb(db,S.cur);
+    if(ch&&Array.isArray(ch.attrs)){
+      const sa=ch.attrs.find(a=>a.name==="Santé");
+      if(sa){sa.val=clamped;ch.updatedAt=Date.now();localStorage.setItem("nevaris_characters_v1",JSON.stringify(db));}
+    }
+  }catch(e){}
+  renderVitals();
+  // Synchroniser l'input Santé dans #pts si visible
+  const hpInput=[...document.querySelectorAll("#pts label")].find(l=>l.querySelector(".lh span")?.textContent==="Santé")?.querySelector("input");
+  if(hpInput && document.activeElement!==hpInput)hpInput.value=String(clamped);
+}
+function renderVitals(){
+  const {val,max}=getVitals();
+  $("hpTxt").textContent=`❤️ Santé : ${val}/${max}`;
+  const pct=Math.round((val/max)*100);
+  $("hpFill").style.width=pct+"%";
+  $("hpFill").style.background=pct<=30?"#ef4444":pct<=60?"#f5b85c":"#22c55e";
+  const stArr=(S.states&&S.states[S.cur])||[];
+  $("stateChips").querySelectorAll(".state-chip").forEach(b=>{
+    b.classList.toggle("on",stArr.includes(b.dataset.st));
+  });
+}
+$("hpMinus").onclick=()=>{
+  const before=getVitals().val;
+  setHp(before-1);
+  const vb=$("vitalsBar");
+  vb.classList.remove("hp-hit","hp-heal");void vb.offsetWidth;vb.classList.add("hp-hit");
+  if(window.NevarisFX){window.NevarisFX.pop($("hpTxt"));if(window.NevarisFX.delta)window.NevarisFX.delta($("hpMinus"),"−1 ❤️","neg");}
+};
+$("hpPlus").onclick=()=>{
+  const before=getVitals().val;
+  setHp(before+1);
+  const vb=$("vitalsBar");
+  vb.classList.remove("hp-hit","hp-heal");void vb.offsetWidth;vb.classList.add("hp-heal");
+  if(window.NevarisFX){window.NevarisFX.pop($("hpTxt"));if(window.NevarisFX.delta)window.NevarisFX.delta($("hpPlus"),"+1 ❤️","pos");}
+};
+$("stateChips").querySelectorAll(".state-chip").forEach(b=>{
+  b.onclick=()=>{
+    if(!S.states)S.states={};
+    const arr=Array.isArray(S.states[S.cur])?[...S.states[S.cur]]:[];
+    const idx=arr.indexOf(b.dataset.st);
+    if(idx>=0)arr.splice(idx,1); else arr.push(b.dataset.st);
+    S.states[S.cur]=arr;
+    save(); renderVitals();
+  };
+});
+
+function updateMultiUI(){
+  const btn=$("multiToggleBtn"), go=$("multiLaunchBtn");
+  btn.textContent=multiMode?"✕ Quitter Multi-Jet":"☑️ Multi-Jet";
+  btn.style.borderColor=multiMode?"#ffd700":"";
+  go.classList.toggle("show",multiMode&&multiSel.size>0);
+  go.textContent=`🎲 Lancer les ${multiSel.size} jet(s) sélectionné(s)`;
+  document.querySelectorAll("#attrs button:not(.del), #combos button:not(.del)").forEach(b=>{
+    b.classList.toggle("multi-sel",multiMode&&multiSel.has(b.dataset.rollName));
+  });
+}
+$("multiToggleBtn").onclick=()=>{
+  multiMode=!multiMode;
+  if(!multiMode)multiSel.clear();
+  updateMultiUI();
+};
+
+// ---------- Points / verdict ----------
+function getPts(nom){
+  const c=S.combos.find(x=>x.nom===nom);
+  const names=c?c.a:[nom];
+  const v=names.map(n=>S.pts[n]);
+  if(v.some(x=>x===undefined||x===""))return null;
+  return v.reduce((s,x)=>s+Number(x),0)/v.length;
+}
+function getEffPts(nom){
+  const base=getPts(nom);
+  if(base===null)return null;
+  return Math.max(0,Math.min(getMax(nom),base+rollMod));
+}
+function missing(nom){
+  const c=S.combos.find(x=>x.nom===nom);
+  return (c?c.a:[nom]).filter(n=>!(Number(S.pts[n])>=1));
+}
+const cls=v=>{
+  if(missing(curNom).length)return v===getMax(curNom)?"fail":"ko";
+  if(v===0)return "crit";
+  if(v===getMax(curNom))return "fail";
+  const p=getEffPts(curNom);
+  if(p===null)return "";
+  return v<=p?"ok":"ko";
+};
+function finalSoundByCls(c){
+  if(c==="crit")[523,659,784,1047].forEach((f,i)=>beep(f,.25,"triangle",.15,i*.1));
+  else if(c==="fail"){[220,196,174,130].forEach((f,i)=>beep(f,.45,"sawtooth",.18,i*.3));beep(60,1.2,"square",.15,.2)}
+  else if(c==="ko"){beep(392,.35,"sawtooth",.15);beep(330,.35,"sawtooth",.15,.35);beep(262,.9,"sawtooth",.15,.7)}
+  else{beep(660,.15,"triangle",.15);beep(880,.25,"triangle",.15,.1)}
+}
+function finalSound(v){ finalSoundByCls(cls(v)); }
+const label=(v,nom)=>missing(nom).length?"":v===0?"Réussite critique !":v===getMax(nom)?"Raté critique !":"";
+function verdict(v,nom){
+  const m=missing(nom);
+  if(m.length)return "Raté d'office : aucun point en "+m.join(", ");
+  const p=getEffPts(nom);
+  if(v===0||v===getMax(nom)||p===null)return "";
+  const modStr=rollMod!==0?` [${rollMod>0?"+":""}${rollMod}]`:"";
+  return v<=p?`Réussite (≤ ${r2(p)}${modStr})`:`Raté (> ${r2(p)}${modStr})`;
+}
+function rollSingleDie(maxV){
+  if(rollAdv==="normal")return {val:d20(maxV),note:"",advInfo:null};
+  const a=d20(maxV), b=d20(maxV);
+  const kept=rollAdv==="adv"?Math.min(a,b):Math.max(a,b);
+  return {val:kept,note:`${rollAdv==="adv"?"Avantage":"Désavantage"} [${a}, ${b}] → ${kept}`,advInfo:{a,b,kept,mode:rollAdv}};
+}
+function computeNamedRoll(nom){
+  const c=S.combos.find(x=>x.nom===nom);
+  if(c){
+    const r=c.a.map(a=>rollSingleDie(getMax(a)));
+    const vals=r.map(x=>x.val);
+    const fin=r2(vals.reduce((s,x)=>s+x,0)/vals.length);
+    const parts=c.a.map((a,i)=>{
+      const ai=r[i].advInfo;
+      return ai?`${a} [${ai.a},${ai.b}]→${vals[i]}`:`${a} ${vals[i]}`;
+    });
+    const lbl=label(fin,nom);
+    const det=[parts.join(" + ")+" → moyenne",lbl].filter(Boolean).join(" • ");
+    return {final:fin,detail:det,advInfo:null};
+  }
+  const d=rollSingleDie(getMax(nom));
+  const lbl=label(d.val,nom);
+  const det=[d.note,lbl].filter(Boolean).join(" • ");
+  return {final:d.val,detail:det,advInfo:d.advInfo};
+}
+
+function addHistory(nom,val,detail,profName){
+  const li=document.createElement("li");
+  li.textContent=`[${profName||S.cur}] ${nom} : ${val}${detail?" ("+detail+")":""}`;
+  $("history").prepend(li);
+  while($("history").children.length>15)$("history").lastChild.remove();
+}
+
+function renderSharedHistory(){
+  if(!window.NevarisDiceSync)return;
+  const list=window.NevarisDiceSync.getHistory();
+  if(!list.length)return;
+  const ul=$("history");
+  ul.innerHTML="";
+  list.slice(0,15).forEach(r=>{
+    const li=document.createElement("li");
+    li.textContent=`[${r.profile||"Joueur"}] ${r.nom} : ${r.final}${r.detail?" ("+r.detail+")":""}`;
+    ul.append(li);
+  });
+}
+
+let remoteAnimTimer=null;
+function playRemoteRoll(r,isLive){
+  if(!isLive){
+    renderSharedHistory();
+    return;
+  }
+  if(busy){
+    pendingRemoteRoll=r;
+    renderSharedHistory();
+    return;
+  }
+  clearTimeout(remoteAnimTimer);
+  const maxVal=Number(r.max)||20;
+  $("phrase").style.display="none";
+  $("advShowcase").classList.remove("show");
+  $("rollGaugeWrap").classList.remove("show");
+  $("result").classList.remove("fx-crit","fx-ok","fx-ko","fx-fail");
+  $("result").classList.add("is-rolling");
+  $("name").textContent=`🌐 ${r.nom} (${r.profile||"Joueur"})`;
+  $("detail").textContent="Jet en direct sur la table...";
+  $("value").className="rolling";
+  let n=0,total=18;
+  const step=()=>{
+    $("value").textContent=d20(maxVal);
+    spinDiceStep(n/total);
+    beep(320+Math.random()*460,.04,"square",.03);
+    n++;
+    if(n<total){
+      remoteAnimTimer=setTimeout(step,32+n*n*.28);
+    }else{
+      $("value").className=(r.cls||"")+" nv-land";
+      $("value").textContent=r.final;
+      $("detail").textContent=r.detail||"";
+      finalSoundByCls(r.cls||"");
+      triggerCritFx(r.cls||"",Number(r.final),maxVal,null,null);
+      $("phraseText").textContent=r.phrase||`Jet de ${r.nom} (${r.profile||"Joueur"}) : ${r.final}`;
+      $("phrase").style.display="block";
+      $("copyBtn").textContent="📋 Copier";
+      renderSharedHistory();
+    }
+  };
+  step();
+}
+
+// ---------- Lancer ----------
+function roll(nom,compute,customMax=null,isFreeDie=false){
+  if(busy)return;
+  clearTimeout(remoteAnimTimer);
+  busy=true;
+  lastRollSpec={nom,compute,customMax,isFreeDie};
+  const maxVal=customMax||getMax(nom);
+  const res=compute();
+  curNom=nom;
+  const vd=isFreeDie?"":verdict(res.final,nom);
+  if(vd)res.detail=res.detail?res.detail+" – "+vd:vd;
+  const resCls=isFreeDie?(res.final===0?"crit":res.final===maxVal?"fail":"ok"):cls(res.final);
+  const phrase=`Jet de ${nom} (${S.cur}) : ${res.final}`;
+
+  if(window.NevarisDiceSync){
+    window.NevarisDiceSync.publishRoll({
+      profile:S.cur, nom, final:res.final, max:maxVal, cls:resCls, detail:res.detail, phrase
+    });
+  }
+
+  $("phrase").style.display="none";
+  $("advShowcase").classList.remove("show");
+  $("rollGaugeWrap").classList.remove("show");
+  $("result").classList.remove("fx-crit","fx-ok","fx-ko","fx-fail");
+  $("result").classList.add("is-rolling");
+  document.querySelectorAll("#attrs button, #combos button, #freeDiceBar button").forEach(b=>b.disabled=true);
+  $("name").textContent=nom;
+  $("detail").textContent="Le dé roule...";
+  $("value").className="rolling";
+  const effSeuil=isFreeDie?null:getEffPts(nom);
+  let n=0,total=24;
+  const tick=()=>{
+    $("value").textContent=d20(maxVal);
+    spinDiceStep(n/total);
+    beep(300+Math.random()*500,.045,"square",.05);
+    n++;
+    if(n<total)setTimeout(tick,34+n*n*.34);
+    else{
+      $("value").className=resCls+" nv-land";
+      $("value").textContent=res.final;
+      $("detail").textContent=res.detail;
+      finalSoundByCls(resCls);
+      triggerCritFx(resCls,Number(res.final),maxVal,effSeuil,res.advInfo);
+      $("phraseText").textContent=phrase;
+      $("phrase").style.display="block";$("copyBtn").textContent="📋 Copier";
+      if(window.NevarisDiceSync)renderSharedHistory();
+      else addHistory(nom,res.final,res.detail,S.cur);
+      busy=false;
+      document.querySelectorAll("#attrs button, #combos button, #freeDiceBar button").forEach(b=>b.disabled=false);
+      if(pendingRemoteRoll){const pr=pendingRemoteRoll;pendingRemoteRoll=null;setTimeout(()=>playRemoteRoll(pr,true),180);}
+    }
+  };
+  tick();
+}
+
+$("freeDiceBar").querySelectorAll("button[data-fd]").forEach(b=>{
+  b.onclick=()=>{
+    const m=Number(b.dataset.fd)||20;
+    roll(`Dé libre 0–${m}`,()=>{
+      const v=d20(m);
+      return {final:v,detail:v===0?"0 parfait !":v===m?`Maximum (${m})`:"Jet libre",advInfo:null};
+    },m,true);
+  };
+});
+
+$("multiLaunchBtn").onclick=()=>{
+  if(busy||!multiSel.size)return;
+  busy=true;
+  clearTimeout(remoteAnimTimer);
+  const names=[...multiSel];
+  const lines=[];
+  const htmlParts=[];
+  const classes=[];
+  names.forEach(nom=>{
+    curNom=nom;
+    const maxVal=getMax(nom);
+    const res=computeNamedRoll(nom);
+    const vd=verdict(res.final,nom);
+    if(vd)res.detail=res.detail?res.detail+" – "+vd:vd;
+    const c=cls(res.final);
+    classes.push(c);
+    const phrase=`Jet de ${nom} (${S.cur}) : ${res.final}${res.detail?" ("+res.detail+")":""}`;
+    lines.push("• "+phrase);
+    htmlParts.push(`<div class="${escHtml(c)}" style="margin:2px 0"><strong>${escHtml(nom)} : ${escHtml(res.final)}</strong>${res.detail?` <span style="opacity:.85;font-size:.86em">(${escHtml(res.detail)})</span>`:""}</div>`);
+    if(window.NevarisDiceSync){
+      window.NevarisDiceSync.publishRoll({profile:S.cur,nom,final:res.final,max:maxVal,cls:c,detail:res.detail,phrase});
+    }else addHistory(nom,res.final,res.detail,S.cur);
+  });
+  const bestCls=classes.includes("fail")?"fail":classes.includes("crit")?"crit":classes.includes("ok")?"ok":"ko";
+  $("phrase").style.display="none";
+  $("advShowcase").classList.remove("show");
+  $("rollGaugeWrap").classList.remove("show");
+  $("result").classList.remove("fx-crit","fx-ok","fx-ko","fx-fail");
+  $("result").classList.add("is-rolling");
+  $("name").textContent=`Multi-Jet (${names.length} dés — ${S.cur})`;
+  $("detail").textContent="Les dés roulent sur la table...";
+  $("value").className="rolling";
+  let n=0,total=14;
+  const tickMulti=()=>{
+    $("value").textContent=d20(20);
+    spinDiceStep(n/total);
+    beep(320+Math.random()*480,.04,"square",.045);
+    n++;
+    if(n<total){setTimeout(tickMulti,30+n*n*.32);return;}
+    $("value").className=bestCls+" nv-land";
+    $("value").textContent=`🎲 ×${names.length}`;
+    $("detail").innerHTML=htmlParts.join("");
+    finalSoundByCls(bestCls);
+    triggerCritFx(bestCls,NaN,20,null,null);
+    $("phraseText").textContent=`Jets (${S.cur}) :\n`+lines.join("\n");
+    $("phrase").style.display="block";
+    $("copyBtn").textContent="📋 Copier";
+    if(window.NevarisDiceSync)renderSharedHistory();
+    multiMode=false; multiSel.clear(); updateMultiUI();
+    busy=false;
+    if(pendingRemoteRoll){const pr=pendingRemoteRoll;pendingRemoteRoll=null;setTimeout(()=>playRemoteRoll(pr,true),180);}
+  };
+  tickMulti();
+};
+
+// ---------- Rendu ----------
+function render(){
+  renderProfiles();
+  renderVitals();
+  // points
+  $("pts").innerHTML="";
+  S.attrs.forEach(n=>{
+    const l=document.createElement("label");
+    const h=document.createElement("div");h.className="lh";
+    const t=document.createElement("span");t.textContent=n;
+    const d=document.createElement("button");d.className="del";d.textContent="✕";d.title="Supprimer";
+    d.onclick=e=>{e.preventDefault();delAttr(n)};
+    h.append(t,d);
+    const i=document.createElement("input");i.type="number";i.min=0;i.max=getMax(n);i.placeholder="–";
+    if(S.pts[n]!==undefined)i.value=S.pts[n];
+    i.oninput=()=>{
+      if(i.value==="")delete S.pts[n];
+      else S.pts[n]=i.value;
+      if(n==="Santé"&&i.value!==""){if(!S.hp)S.hp={};S.hp[S.cur]=Number(i.value);renderVitals();}
+      save();renderProfiles();
+    };
+    l.append(h,i);$("pts").append(l);
+  });
+  // boutons attributs
+  $("attrs").innerHTML="";
+  S.attrs.forEach(n=>{
+    const w=document.createElement("div");w.className="cwrap";
+    const b=document.createElement("button");
+    b.style.width="100%";
+    b.dataset.rollName=n;
+    b.textContent=n+(getMax(n)!==20?` (0-${getMax(n)})`:"");
+    b.onclick=()=>{
+      if(multiMode){if(multiSel.has(n))multiSel.delete(n);else multiSel.add(n);updateMultiUI();return;}
+      roll(n,()=>computeNamedRoll(n));
+    };
+    const d=document.createElement("button");d.className="del";d.textContent="✕";d.title="Supprimer";
+    d.onclick=()=>delAttr(n);
+    w.append(b,d);$("attrs").append(w);
+  });
+  // boutons combinés
+  $("combos").innerHTML="";
+  S.combos.forEach(c=>{
+    const w=document.createElement("div");w.className="cwrap";
+    const b=document.createElement("button");
+    b.className="combo";b.style.width="100%";
+    b.dataset.rollName=c.nom;
+    b.textContent=c.nom;b.title="Moyenne de : "+c.a.map(a=>a+" (0-"+getMax(a)+")").join(", ");
+    b.onclick=()=>{
+      if(multiMode){if(multiSel.has(c.nom))multiSel.delete(c.nom);else multiSel.add(c.nom);updateMultiUI();return;}
+      roll(c.nom,()=>computeNamedRoll(c.nom));
+    };
+    const d=document.createElement("button");d.className="del";d.textContent="✕";d.title="Supprimer";
+    d.onclick=()=>{if(confirm(`Supprimer le jet « ${c.nom} » ?`)){multiSel.delete(c.nom);S.combos=S.combos.filter(x=>x!==c);delete S.max[c.nom];save();render()}};
+    w.append(b,d);$("combos").append(w);
+  });
+  updateMultiUI();
+  // cases à cocher
+  const keep=[...document.querySelectorAll("#comboChecks input:checked")].map(x=>x.value);
+  $("comboChecks").innerHTML="";
+  S.attrs.forEach(n=>{
+    const l=document.createElement("label");
+    const c=document.createElement("input");c.type="checkbox";c.value=n;c.checked=keep.includes(n);
+    l.append(c," "+n);$("comboChecks").append(l);
+  });
+}
+
+function renderProfiles(){
+  const sel=$("profSel");sel.innerHTML="";
+  Object.keys(S.profiles).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;o.selected=n===S.cur;sel.append(o)});
+  const tb=$("cmp");tb.innerHTML="";
+  const hr=tb.insertRow();
+  ["Profil",...S.attrs].forEach(h=>{const c=document.createElement("th");c.textContent=h;hr.append(c)});
+  Object.keys(S.profiles).forEach(p=>{
+    const r=tb.insertRow();if(p===S.cur)r.className="act";
+    r.insertCell().textContent=p;
+    S.attrs.forEach(a=>{const v=S.profiles[p][a];r.insertCell().textContent=v===undefined?"–":v});
+  });
+}
+function profName(def,allowSame=false){
+  const n=(prompt("Nom du profil :",def||"")||"").trim();
+  if(!n)return null;
+  if(Object.keys(S.profiles).some(p=>p.toLowerCase()===n.toLowerCase()&&!(allowSame&&p===def))){alert("Ce profil existe déjà.");return null}
+  return n;
+}
+function switchProf(n){S.cur=n;S.pts=S.profiles[n];save();render()}
+$("profSel").onchange=e=>switchProf(e.target.value);
+$("profNew").onclick=()=>{const n=profName("",false);if(!n)return;S.profiles[n]={};switchProf(n)};
+$("profDup").onclick=()=>{
+  const n=profName(S.cur+" (copie)",false);if(!n)return;
+  S.profiles[n]=JSON.parse(JSON.stringify(S.pts));
+  if(S.hp&&S.hp[S.cur]!==undefined)S.hp[n]=S.hp[S.cur];
+  if(S.states&&S.states[S.cur])S.states[n]=[...S.states[S.cur]];
+  switchProf(n);
+};
+$("profRen").onclick=()=>{
+  const old=S.cur;
+  const n=profName(old,true);if(!n||n===old)return;
+  const out={};Object.keys(S.profiles).forEach(p=>out[p===old?n:p]=S.profiles[p]);
+  S.profiles=out;
+  if(S.hp&&S.hp[old]!==undefined){S.hp[n]=S.hp[old];delete S.hp[old];}
+  if(S.states&&S.states[old]){S.states[n]=S.states[old];delete S.states[old];}
+  S.cur=n;S.pts=S.profiles[n];save();render();
+};
+$("profDel").onclick=()=>{
+  if(Object.keys(S.profiles).length<2){alert("Il faut garder au moins un profil.");return}
+  if(!confirm(`Supprimer le profil « ${S.cur} » ?`))return;
+  const old=S.cur;
+  delete S.profiles[old];
+  if(S.hp)delete S.hp[old];
+  if(S.states)delete S.states[old];
+  switchProf(Object.keys(S.profiles)[0]);
+};
+
+function delAttr(n){
+  const used=S.combos.filter(c=>c.a.includes(n));
+  let m=`Supprimer l'attribut « ${n} » ?`;
+  if(used.length)m+=`\nCela supprimera aussi les jets combinés : ${used.map(c=>c.nom).join(", ")}`;
+  if(!confirm(m))return;
+  multiSel.delete(n);
+  used.forEach(c=>multiSel.delete(c.nom));
+  S.attrs=S.attrs.filter(a=>a!==n);
+  S.combos.filter(c=>c.a.includes(n)).forEach(c=>delete S.max[c.nom]);
+  S.combos=S.combos.filter(c=>!c.a.includes(n));
+  Object.values(S.profiles).forEach(p=>delete p[n]);delete S.max[n];
+  save();render();
+}
+const nameTaken=n=>S.attrs.some(a=>a.toLowerCase()===n.toLowerCase())||S.combos.some(c=>c.nom.toLowerCase()===n.toLowerCase());
+function msg(t){$("msg").textContent=t;setTimeout(()=>$("msg").textContent="",3000)}
+
+$("addAttr").onclick=()=>{
+  const n=$("newAttr").value.trim();
+  if(!n)return;
+  if(nameTaken(n)){alert("Ce nom existe déjà.");return}
+  const m=Math.max(1,Math.floor(Number($("newAttrMax").value))||20);
+  S.attrs.push(n);S.max[n]=m;save();$("newAttr").value="";$("newAttrMax").value=20;render();
+};
+$("newAttr").onkeydown=e=>{if(e.key==="Enter")$("addAttr").click()};
+$("addCombo").onclick=()=>{
+  const n=$("newCombo").value.trim();
+  const a=[...document.querySelectorAll("#comboChecks input:checked")].map(x=>x.value);
+  if(!n)return msg("Donne un nom au jet.");
+  if(a.length<2)return msg("Choisis au moins 2 attributs.");
+  if(nameTaken(n))return msg("Ce nom existe déjà.");
+  S.combos.push({nom:n,a});save();
+  $("newCombo").value="";
+  document.querySelectorAll("#comboChecks input").forEach(x=>x.checked=false);
+  render();
+};
+
+$("newCombo").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("addCombo").click();}};
+// Raccourcis clavier (1-9 lancent les attributs, R relance le dernier jet, M bascule Multi-Jet, Échap quitte Multi-Jet)
+if(typeof document.addEventListener==="function"){
+  document.addEventListener("keydown",e=>{
+    const tag=(e.target&&e.target.tagName||"").toLowerCase();
+    if(tag==="input"||tag==="textarea"||tag==="select"||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key>="1"&&e.key<="9"){
+      const idx=Number(e.key)-1;
+      const btns=document.querySelectorAll("#attrs button:not(.del)");
+      if(btns[idx]){e.preventDefault();btns[idx].click();}
+    }else if(e.key.toLowerCase()==="r"&&lastRollSpec&&!busy){
+      e.preventDefault();
+      roll(lastRollSpec.nom,lastRollSpec.compute,lastRollSpec.customMax,lastRollSpec.isFreeDie);
+    }else if(e.key.toLowerCase()==="m"){
+      e.preventDefault();
+      $("multiToggleBtn").click();
+    }else if(e.key==="Escape"&&multiMode){
+      multiMode=false;multiSel.clear();updateMultiUI();
+    }
+  });
+}
+
+// ---------- Copier ----------
+$("copyBtn").onclick=()=>{
+  const txt=$("phraseText").textContent;
+  const ok=()=>{$("copyBtn").textContent="✅ Copié !";};
+  if(window.NevarisUtils&&window.NevarisUtils.copyText){
+    window.NevarisUtils.copyText(txt).then(r=>{if(r)ok();});
+    return;
+  }
+  function fallback(){const a=document.createElement("textarea");a.value=txt;document.body.append(a);a.select();document.execCommand("copy");a.remove();ok()}
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,fallback);
+  else fallback();
+};
+
+render();
+function setupDiceLiveSync(){
+  if(!window.NevarisDiceSync)return;
+  const bar=$("diceLiveBar");
+  if(bar)bar.onclick=()=>window.NevarisDiceSync.openRoomModal();
+  window.NevarisDiceSync.onStatusChange(st=>{
+    if($("dlbRoom"))$("dlbRoom").textContent=st.room;
+    if($("dlbStatus"))$("dlbStatus").textContent=st.short;
+    if(bar)bar.classList.toggle("live",!!st.live);
+  });
+  window.NevarisDiceSync.subscribe((r,isLive)=>playRemoteRoll(r,isLive));
+  renderSharedHistory();
+}
+if(window.NevarisDiceSync)setupDiceLiveSync();
+else window.addEventListener("DOMContentLoaded",setupDiceLiveSync);
+window.addEventListener("storage", e => {
+  if (e.key === "state" && e.newValue) {
+    try {
+      const next = JSON.parse(e.newValue);
+      if (next && next.attrs) {
+        const cur = S.cur;
+        S = next;
+        if (!S.max) S.max = {};
+        if (!S.profiles) { S.profiles = { "Joueur": S.pts || {} }; S.cur = "Joueur"; }
+        if (S.profiles[cur]) S.cur = cur;
+        if (!S.profiles[S.cur]) S.cur = Object.keys(S.profiles)[0];
+        S.pts = S.profiles[S.cur];
+        render();
+      }
+    } catch (err) {}
+  }
+});
+</script>
+<script src="pwa.js" defer></script>
+</body>
+</html>
+
+

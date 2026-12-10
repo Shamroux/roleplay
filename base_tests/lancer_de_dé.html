@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="pwa.css">
+<title>[TEST] Jets de Dé – Roleplay</title>
+<style>
+  body{margin:0;min-height:100vh;background:#0b1f24;color:#e8fbff;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;padding:20px;box-sizing:border-box}
+  h1{margin:10px 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:700px}
+  button{padding:16px;font-size:1.1rem;font-family:inherit;border:2px solid #14b8a6;border-radius:10px;background:#133038;color:#fff;cursor:pointer;transition:.15s}
+  button:hover{background:#14b8a6;transform:translateY(-2px)}
+  button.combo{border-color:#f5b85c}
+  button.combo:hover{background:#f5b85c;color:#222}
+  button.small{padding:8px 14px;font-size:.95rem}
+  button:disabled{opacity:.5;cursor:wait}
+  h2{margin:25px 0 10px;font-size:1rem;color:#8bc6d1;text-transform:uppercase;letter-spacing:2px}
+  #result{margin-top:30px;text-align:center;background:#133038;border-radius:14px;padding:20px 40px;min-width:280px}
+  #name{font-size:1.2rem;color:#8bc6d1}
+  #value{font-size:4rem;font-weight:bold;margin:8px 0;display:inline-block}
+  #detail{font-size:1rem;color:#b8eaf5;min-height:1.4em}
+  .crit{color:#ffd700;text-shadow:0 0 18px #ffd700}
+  .fail{color:#a30015;text-shadow:0 0 14px #a30015}
+  .ok{color:#5cf58a}.ko{color:#ff6b6b}
+  .rolling{animation:shake .15s infinite;color:#f5b85c}
+  @keyframes shake{0%{transform:rotate(-8deg) scale(1.1)}50%{transform:rotate(8deg) scale(1.2)}100%{transform:rotate(-8deg) scale(1.1)}}
+  details{width:100%;max-width:700px;background:#133038;border-radius:10px;padding:10px 14px;margin-bottom:6px;box-sizing:border-box}
+  summary{cursor:pointer;color:#8bc6d1}
+  #pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+  #pts label{display:flex;flex-direction:column;font-size:.85rem;gap:4px}
+  .lh{display:flex;justify-content:space-between}
+  .del{cursor:pointer;color:#ff6b6b;font-weight:bold;background:none;border:none;padding:0 4px;font-size:1rem}
+  .del:hover{background:none;transform:none;color:#fff}
+  select{padding:8px;border-radius:6px;border:1px solid #14b8a6;background:#0b1f24;color:#fff;font-size:1rem;font-family:inherit;flex:1;min-width:140px}
+  #cmp{border-collapse:collapse;font-size:.9rem;width:100%}
+  #cmp th,#cmp td{border:1px solid #21535e;padding:4px 8px;text-align:center}
+  #cmp th{color:#8bc6d1}#cmp tr.act td:first-child{color:#f5b85c;font-weight:bold}
+  input[type=text],input[type=number]{padding:6px;border-radius:6px;border:1px solid #14b8a6;background:#0b1f24;color:#fff;font-size:1rem;font-family:inherit}
+  .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .row input[type=text]{flex:1;min-width:140px}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+  .checks label{font-size:.9rem}
+  .cwrap{position:relative}
+  .cwrap .del{position:absolute;top:-6px;right:-4px;background:#0b1f24;border-radius:50%;width:22px;height:22px;line-height:18px;padding:0;border:1px solid #ff6b6b;font-size:.8rem}
+  #history{margin-top:20px;max-width:700px;width:100%;font-size:.9rem;color:#8bc6d1;list-style:none;padding:0;text-align:center}
+  #history li{padding:3px 0}
+  #layout{display:grid;grid-template-columns:minmax(300px,420px) minmax(320px,1fr);gap:20px;width:100%;max-width:1100px;align-items:start}
+  #layout #left,#layout #right{min-width:0}
+  #layout details,#layout #profBar,#layout #history{max-width:none}
+  #layout .grid{max-width:none;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  #layout h2:first-child{margin-top:0}
+  #right{position:sticky;top:10px}
+  #result{margin-top:16px;padding:14px 20px}
+  #value{font-size:3rem}
+  #history{margin-top:10px;max-height:120px;overflow-y:auto}
+  button{padding:10px}
+  button.small{padding:6px 10px}
+  #muteBtn.muted{border-color:#7a2d36;background:#2a1724;color:#ff8b94}
+  h1{margin:4px 0 12px;font-size:1.5rem}
+  h2{margin:14px 0 6px}
+  #pts{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+  #cmp-wrap{max-height:200px;overflow:auto}
+  @media(max-width:850px){
+    body{padding:10px}
+    h1{font-size:1.25rem;margin:2px 0 8px}
+    .topnav{gap:6px;margin-bottom:8px}
+    .topnav a{padding:5px 9px;font-size:.8rem;flex:1;justify-content:center;text-align:center}
+    #layout{grid-template-columns:1fr;gap:12px}
+    #right{position:static;order:-1}
+    #layout .grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+    button{padding:8px 6px;font-size:.92rem}
+    button.small{padding:5px 8px;font-size:.82rem}
+    #result{margin-top:10px;padding:10px 12px;min-width:0;width:100%;box-sizing:border-box}
+    #value{font-size:2.4rem;margin:4px 0}
+    #pts{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px}
+    select{min-width:90px;padding:6px;font-size:.9rem}
+    #profBar{padding:8px 10px;gap:5px}
+  }
+  .topnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;width:100%;max-width:1100px}
+  .topnav a{text-decoration:none;padding:7px 14px;border-radius:8px;border:1px solid #21535e;background:#0e252b;color:#8bc6d1;font-size:.92rem;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+  .topnav a:hover{border-color:#14b8a6;color:#fff;transform:translateY(-1px)}
+  .topnav a.active{background:#14b8a6;border-color:#14b8a6;color:#fff;font-weight:bold}
+  /* Jauge Santé & États rapides */
+  #vitalsBar{background:#133038;border:1px solid #1f4d57;border-radius:10px;padding:8px 10px;margin:0 0 8px;display:flex;flex-direction:column;gap:7px;box-sizing:border-box;width:100%}
+  .hp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hp-track{flex:1;min-width:90px;height:12px;background:#08181d;border:1px solid #1f4d57;border-radius:999px;overflow:hidden}
+  .hp-fill{height:100%;background:linear-gradient(90deg,#ef4444,#22c55e);transition:width .2s ease}
+  .hp-txt{font-weight:bold;font-size:.88rem;white-space:nowrap;color:#fff}
+  .state-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .state-chip{padding:4px 8px !important;font-size:.76rem !important;border-radius:999px !important;border:1px solid #21535e !important;background:#0e252b !important;color:#8bc6d1 !important;min-height:28px !important}
+  .state-chip.on{background:#f5b85c !important;border-color:#f5b85c !important;color:#141008 !important;font-weight:bold}
+  /* Modificateurs & Avantage/Désavantage */
+  #modBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#102a31;border:1px solid #1f4d57;border-radius:10px;padding:7px 9px;margin:0 0 10px;box-sizing:border-box}
+  .mod-grp{display:flex;gap:3px;flex-wrap:wrap;align-items:center}
+  .mod-btn{padding:4px 8px !important;font-size:.78rem !important;border-radius:7px !important;border:1px solid #21535e !important;background:#0b1f24 !important;color:#8bc6d1 !important;min-height:28px !important}
+  .mod-btn.active{background:#14b8a6 !important;border-color:#5eead4 !important;color:#fff !important;font-weight:bold}
+  .mod-btn.adv.active{background:#16a34a !important;border-color:#5cf58a !important}
+  .mod-btn.dis.active{background:#dc2626 !important;border-color:#ff6b6b !important}
+  /* Multi-Jet */
+  .h2-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px}
+  .h2-row h2{margin:0 !important}
+  button.multi-sel{border-color:#ffd700 !important;background:rgba(255,215,0,0.18) !important;box-shadow:0 0 0 2px rgba(255,215,0,0.35)}
+  #multiLaunchBtn{display:none;width:100%;margin:8px 0;padding:11px !important;background:linear-gradient(135deg,#14b8a6,#0d9488) !important;border-color:#5eead4 !important;font-weight:bold}
+  #multiLaunchBtn.show{display:block}
+  /* Effets visuels Critiques */
+  @keyframes critFailShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-9px) rotate(-1deg)}36%{transform:translateX(9px) rotate(1deg)}54%{transform:translateX(-6px)}72%{transform:translateX(6px)}}
+  @keyframes critWinGlow{0%{box-shadow:0 0 0 rgba(255,215,0,0)}45%{box-shadow:0 0 38px rgba(255,215,0,0.85)}100%{box-shadow:0 0 12px rgba(255,215,0,0.25)}}
+  #result.fx-fail{animation:critFailShake .48s ease;border-color:#ff4d5a !important;box-shadow:0 0 28px rgba(220,38,38,0.55)}
+  #result.fx-crit{animation:critWinGlow 1.1s ease;border-color:#ffd700 !important}
+  .fx-spark{position:fixed;pointer-events:none;z-index:3000;font-size:1.3rem;transition:transform .95s cubic-bezier(.1,.8,.2,1),opacity .95s ease}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <a href="index.html">🏠 Accueil</a>
+  <a href="lancer_de_dé.html" class="active">🎲 Jets de Dé</a>
+  <a href="personnages.html">📖 Fiches Personnages</a>
+  <a href="comptes.html">💰 Comptes & Biens</a>
+  <a href="carte.html">🗺️ Carte</a>
+  <a href="univers.html">✨ Univers</a>
+  <a href="generateur_noms.html">📜 Noms</a>
+</nav>
+<h1>🎲 Jets de Dé (d20)</h1>
+
+<div id="layout"><div id="left">
+<div id="profBar" class="row" style="width:100%;max-width:700px;background:#133038;border-radius:10px;padding:10px 14px;box-sizing:border-box;margin:0 0 6px">
+  <span>👤</span>
+  <select id="profSel"></select>
+  <button class="small" id="profNew" title="Nouveau profil vide">➕</button>
+  <button class="small" id="muteBtn" title="Couper le son des dés">🔊</button>
+  <button class="small" id="profDup" title="Dupliquer">📄</button>
+  <button class="small" id="profRen" title="Renommer">✏️</button>
+  <button class="small" id="profDel" title="Supprimer">🗑️</button>
+</div>
+<div id="vitalsBar">
+  <div class="hp-row">
+    <span class="hp-txt" id="hpTxt">❤️ Santé : 12/20</span>
+    <div class="hp-track"><div class="hp-fill" id="hpFill" style="width:60%"></div></div>
+    <button class="small" id="hpMinus" title="−1 Santé">−1</button>
+    <button class="small" id="hpPlus" title="+1 Santé">+1</button>
+  </div>
+  <div class="state-chips" id="stateChips">
+    <button type="button" class="state-chip" data-st="blessé">🩹 Blessé</button>
+    <button type="button" class="state-chip" data-st="fatigué">😴 Fatigué</button>
+    <button type="button" class="state-chip" data-st="dissimulé">🕶️ Dissimulé</button>
+    <button type="button" class="state-chip" data-st="garde">🛡️ En garde</button>
+  </div>
+</div>
+<details><summary>📊 Comparer tous les profils</summary><div id="cmp-wrap" style="margin-top:10px"><table id="cmp"></table></div></details>
+<details><summary>⚙️ Points de compétences du profil actif</summary><div id="pts"></div></details>
+
+<details><summary>➕ Créer un attribut / un jet combiné</summary>
+  <div style="margin-top:10px">Nouvel attribut :</div>
+  <div class="row"><input type="text" id="newAttr" placeholder="Ex : Magie"><label>Dé : 0 à <input type="number" id="newAttrMax" value="20" min="1" max="1000" style="width:70px"></label><button class="small" id="addAttr">Ajouter</button></div>
+  <div style="margin-top:16px">Nouveau jet combiné (moyenne) :</div>
+  <div class="row"><input type="text" id="newCombo" placeholder="Ex : Discrétion"><span style="font-size:.85rem;color:#8bc6d1">Chaque attribut lance son propre dé</span></div>
+  <div class="checks" id="comboChecks"></div>
+  <div class="row"><button class="small" id="addCombo">Créer le jet combiné</button><span id="msg" style="color:#ff6b6b;font-size:.9rem"></span></div>
+</details>
+
+</div>
+<div id="right">
+<div id="diceLiveBar" title="Cliquer pour voir ou modifier le code de table partagée">
+  <span>🌐 Table : <strong id="dlbRoom">...</strong></span>
+  <span class="dlb-dot" id="dlbStatus">⏳ Connexion...</span>
+</div>
+<div id="modBar">
+  <div class="mod-grp" id="modBtns" title="Bonus/Malus circonstanciel sur le seuil de réussite">
+    <button type="button" class="mod-btn" data-mod="-3">−3</button>
+    <button type="button" class="mod-btn" data-mod="-2">−2</button>
+    <button type="button" class="mod-btn" data-mod="-1">−1</button>
+    <button type="button" class="mod-btn active" data-mod="0">0</button>
+    <button type="button" class="mod-btn" data-mod="1">+1</button>
+    <button type="button" class="mod-btn" data-mod="2">+2</button>
+    <button type="button" class="mod-btn" data-mod="3">+3</button>
+  </div>
+  <div class="mod-grp" id="advBtns" style="margin-left:auto">
+    <button type="button" class="mod-btn active" data-adv="normal">Normal</button>
+    <button type="button" class="mod-btn adv" data-adv="adv" title="Lance 2 dés, garde le plus bas (meilleur)">🟢 Avantage</button>
+    <button type="button" class="mod-btn dis" data-adv="dis" title="Lance 2 dés, garde le plus haut (pire)">🔴 Désav.</button>
+  </div>
+</div>
+<div class="h2-row">
+  <h2>Attributs</h2>
+  <button type="button" class="small" id="multiToggleBtn" title="Sélectionner plusieurs jets et les lancer en 1 clic">☑️ Multi-Jet</button>
+</div>
+<button type="button" id="multiLaunchBtn">🎲 Lancer les jets sélectionnés</button>
+<div class="grid" id="attrs"></div>
+
+<h2>Jets combinés (moyenne)</h2>
+<div class="grid" id="combos"></div>
+
+<div id="result">
+  <div id="name">Clique sur un jet</div>
+  <div id="value">–</div>
+  <div id="detail"></div>
+  <div id="phrase" style="margin-top:14px;display:none"><span id="phraseText" style="font-style:italic"></span> <button id="copyBtn" class="small">📋 Copier</button></div>
+</div>
+<ul id="history"></ul>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DEFAULT={
+  attrs:["Force","Dextérité","Constitution","Charisme","Perception","Culture","Chance"],
+  combos:[{nom:"Réflexe",a:["Dextérité","Perception"]},{nom:"Débats et négociations",a:["Charisme","Culture"]}],
+  pts:{},max:{}
+};
+let S;
+try{S=JSON.parse(localStorage.getItem("sandbox_state"))}catch(e){}
+if(!S||!S.attrs){
+  S=JSON.parse(JSON.stringify(DEFAULT));
+  try{const old=JSON.parse(localStorage.getItem("sandbox_pts")||"{}");S.pts=old}catch(e){}
+}
+if(!S.max)S.max={};
+// ---------- Profils ----------
+if(!S.profiles){S.profiles={"Joueur":S.pts||{}};S.cur="Joueur"}
+if(!S.profiles[S.cur])S.cur=Object.keys(S.profiles)[0];
+S.pts=S.profiles[S.cur];
+const getMax=nom=>{
+  const c=S.combos&&S.combos.find(x=>x.nom===nom);
+  if(c)return c.a.reduce((s,n)=>s+getMax(n),0)/c.a.length;
+  return Number(S.max[nom])||20;
+};
+const save=()=>localStorage.setItem("sandbox_state",JSON.stringify(S,(k,v)=>k==="pts"?undefined:v));
+
+// Échelle 0 à 20 : 0 = réussite critique, 20 = raté critique
+const r2=x=>Math.round(x*100)/100;
+const d20=(m=20)=>Math.floor(Math.random()*(m+1));
+let busy=false, ctx, curNom="";
+
+// ---------- Sons ----------
+let soundMuted = localStorage.getItem("sandbox_nevaris_dice_muted") === "1";
+function updateMuteBtn(){
+  const b=$("muteBtn");
+  if(!b)return;
+  b.textContent=soundMuted?"🔇":"🔊";
+  b.classList.toggle("muted",soundMuted);
+  b.title=soundMuted?"Son coupé — cliquer pour réactiver":"Son activé — cliquer pour couper";
+}
+$("muteBtn").onclick=()=>{
+  soundMuted=!soundMuted;
+  localStorage.setItem("sandbox_nevaris_dice_muted",soundMuted?"1":"0");
+  updateMuteBtn();
+};
+updateMuteBtn();
+function audio(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume();return ctx}
+function beep(f,d,type="square",vol=.08,when=0){
+  if(soundMuted)return;
+  try{
+    const c=audio(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime+when;
+    o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
+
+// ---------- Modificateurs, Avantage/Désavantage, Multi-Jet, Effets & Santé ----------
+let rollMod=0, rollAdv="normal", multiMode=false;
+const multiSel=new Set();
+
+function vib(pattern){
+  try{if(navigator.vibrate)navigator.vibrate(pattern)}catch(e){}
+}
+function spawnCritSparks(){
+  const box=$("result").getBoundingClientRect();
+  const cx=box.left+box.width/2, cy=box.top+box.height/2;
+  const icons=["✨","⭐","🌟","💫"];
+  for(let i=0;i<14;i++){
+    const sp=document.createElement("div");
+    sp.className="fx-spark";
+    sp.textContent=icons[i%icons.length];
+    sp.style.left=cx+"px"; sp.style.top=cy+"px";
+    document.body.appendChild(sp);
+    const ang=(Math.PI*2*i)/14+(Math.random()-.5)*.4;
+    const dist=70+Math.random()*90;
+    requestAnimationFrame(()=>{
+      sp.style.transform=`translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist-25}px) scale(1.25)`;
+      sp.style.opacity="0";
+    });
+    setTimeout(()=>sp.remove(),1000);
+  }
+}
+function triggerCritFx(c){
+  const rEl=$("result");
+  rEl.classList.remove("fx-crit","fx-fail");
+  void rEl.offsetWidth;
+  if(c==="crit"){rEl.classList.add("fx-crit");spawnCritSparks();vib([40,30,80,30,120]);}
+  else if(c==="fail"){rEl.classList.add("fx-fail");vib([180,60,240]);}
+  else if(c==="ok"){vib(28);}
+  else if(c==="ko"){vib([40,30,40]);}
+}
+
+$("modBtns").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    rollMod=Number(b.dataset.mod)||0;
+    $("modBtns").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  };
+});
+$("advBtns").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    rollAdv=b.dataset.adv||"normal";
+    $("advBtns").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));
+  };
+});
+
+function getVitals(){
+  if(!S.hp)S.hp={};
+  if(!S.states)S.states={};
+  // Chercher d'abord dans Fiches Personnages si Santé y existe
+  let hpVal=S.hp[S.cur];
+  let hpMax=20;
+  try{
+    const db=JSON.parse(localStorage.getItem("sandbox_nevaris_characters_v1")||"null");
+    if(db&&Array.isArray(db.chars)){
+      const ch=db.chars.find(c=>(c.name||"").split("«")[0].trim().toLowerCase()===S.cur.toLowerCase());
+      if(ch&&Array.isArray(ch.attrs)){
+        const sa=ch.attrs.find(a=>a.name==="Santé");
+        if(sa){
+          if(hpVal===undefined)hpVal=Number(sa.val);
+          hpMax=Number(sa.max)||20;
+        }
+      }
+    }
+  }catch(e){}
+  if(hpVal===undefined||isNaN(hpVal))hpVal=12;
+  return {val:Math.max(0,Math.min(hpMax,Number(hpVal))),max:hpMax};
+}
+function setHp(nv){
+  const cur=getVitals();
+  const clamped=Math.max(0,Math.min(cur.max,nv));
+  if(!S.hp)S.hp={};
+  S.hp[S.cur]=clamped;
+  save();
+  // Synchroniser aussi Santé sur la fiche personnage correspondante
+  try{
+    const db=JSON.parse(localStorage.getItem("sandbox_nevaris_characters_v1")||"null");
+    if(db&&Array.isArray(db.chars)){
+      const ch=db.chars.find(c=>(c.name||"").split("«")[0].trim().toLowerCase()===S.cur.toLowerCase());
+      if(ch&&Array.isArray(ch.attrs)){
+        const sa=ch.attrs.find(a=>a.name==="Santé");
+        if(sa){sa.val=clamped;ch.updatedAt=Date.now();localStorage.setItem("sandbox_nevaris_characters_v1",JSON.stringify(db));}
+      }
+    }
+  }catch(e){}
+  renderVitals();
+}
+function renderVitals(){
+  const {val,max}=getVitals();
+  $("hpTxt").textContent=`❤️ Santé : ${val}/${max}`;
+  const pct=Math.round((val/max)*100);
+  $("hpFill").style.width=pct+"%";
+  $("hpFill").style.background=pct<=30?"#ef4444":pct<=60?"#f5b85c":"#22c55e";
+  const stArr=(S.states&&S.states[S.cur])||[];
+  $("stateChips").querySelectorAll(".state-chip").forEach(b=>{
+    b.classList.toggle("on",stArr.includes(b.dataset.st));
+  });
+}
+$("hpMinus").onclick=()=>setHp(getVitals().val-1);
+$("hpPlus").onclick=()=>setHp(getVitals().val+1);
+$("stateChips").querySelectorAll(".state-chip").forEach(b=>{
+  b.onclick=()=>{
+    if(!S.states)S.states={};
+    const arr=Array.isArray(S.states[S.cur])?[...S.states[S.cur]]:[];
+    const idx=arr.indexOf(b.dataset.st);
+    if(idx>=0)arr.splice(idx,1); else arr.push(b.dataset.st);
+    S.states[S.cur]=arr;
+    save(); renderVitals();
+  };
+});
+
+function updateMultiUI(){
+  const btn=$("multiToggleBtn"), go=$("multiLaunchBtn");
+  btn.textContent=multiMode?"✕ Quitter Multi-Jet":"☑️ Multi-Jet";
+  btn.style.borderColor=multiMode?"#ffd700":"";
+  go.classList.toggle("show",multiMode&&multiSel.size>0);
+  go.textContent=`🎲 Lancer les ${multiSel.size} jet(s) sélectionné(s)`;
+  document.querySelectorAll("#attrs button:not(.del), #combos button:not(.del)").forEach(b=>{
+    b.classList.toggle("multi-sel",multiMode&&multiSel.has(b.dataset.rollName));
+  });
+}
+$("multiToggleBtn").onclick=()=>{
+  multiMode=!multiMode;
+  if(!multiMode)multiSel.clear();
+  updateMultiUI();
+};
+
+// ---------- Points / verdict ----------
+function getPts(nom){
+  const c=S.combos.find(x=>x.nom===nom);
+  const names=c?c.a:[nom];
+  const v=names.map(n=>S.pts[n]);
+  if(v.some(x=>x===undefined||x===""))return null;
+  return v.reduce((s,x)=>s+Number(x),0)/v.length;
+}
+function getEffPts(nom){
+  const base=getPts(nom);
+  if(base===null)return null;
+  return Math.max(0,Math.min(getMax(nom),base+rollMod));
+}
+function missing(nom){
+  const c=S.combos.find(x=>x.nom===nom);
+  return (c?c.a:[nom]).filter(n=>!(Number(S.pts[n])>=1));
+}
+const cls=v=>{
+  if(missing(curNom).length)return v===getMax(curNom)?"fail":"ko";
+  if(v===0)return "crit";
+  if(v===getMax(curNom))return "fail";
+  const p=getEffPts(curNom);
+  if(p===null)return "";
+  return v<=p?"ok":"ko";
+};
+function finalSoundByCls(c){
+  if(c==="crit")[523,659,784,1047].forEach((f,i)=>beep(f,.25,"triangle",.15,i*.1));
+  else if(c==="fail"){[220,196,174,130].forEach((f,i)=>beep(f,.45,"sawtooth",.18,i*.3));beep(60,1.2,"square",.15,.2)}
+  else if(c==="ko"){beep(392,.35,"sawtooth",.15);beep(330,.35,"sawtooth",.15,.35);beep(262,.9,"sawtooth",.15,.7)}
+  else{beep(660,.15,"triangle",.15);beep(880,.25,"triangle",.15,.1)}
+}
+function finalSound(v){ finalSoundByCls(cls(v)); }
+const label=(v,nom)=>missing(nom).length?"":v===0?"Réussite critique !":v===getMax(nom)?"Raté critique !":"";
+function verdict(v,nom){
+  const m=missing(nom);
+  if(m.length)return "Raté d'office : aucun point en "+m.join(", ");
+  const p=getEffPts(nom);
+  if(v===0||v===getMax(nom)||p===null)return "";
+  const modStr=rollMod!==0?` [${rollMod>0?"+":""}${rollMod}]`:"";
+  return v<=p?`Réussite (≤ ${r2(p)}${modStr})`:`Raté (> ${r2(p)}${modStr})`;
+}
+function rollSingleDie(maxV){
+  if(rollAdv==="normal")return {val:d20(maxV),note:""};
+  const a=d20(maxV), b=d20(maxV);
+  const kept=rollAdv==="adv"?Math.min(a,b):Math.max(a,b);
+  return {val:kept,note:`${rollAdv==="adv"?"Avantage":"Désavantage"} [${a}, ${b}] → ${kept}`};
+}
+function computeNamedRoll(nom){
+  const c=S.combos.find(x=>x.nom===nom);
+  if(c){
+    const r=c.a.map(a=>rollSingleDie(getMax(a)));
+    const vals=r.map(x=>x.val);
+    const fin=r2(vals.reduce((s,x)=>s+x,0)/vals.length);
+    const advTag=rollAdv!=="normal"?(rollAdv==="adv"?" (Avantage)":" (Désav.)"):"";
+    return {final:fin,detail:c.a.map((a,i)=>`${a} ${vals[i]}`).join(" + ")+" → moyenne"+advTag};
+  }
+  const d=rollSingleDie(getMax(nom));
+  const lbl=label(d.val,nom);
+  const det=[d.note,lbl].filter(Boolean).join(" • ");
+  return {final:d.val,detail:det};
+}
+
+function addHistory(nom,val,detail,profName){
+  const li=document.createElement("li");
+  li.textContent=`[${profName||S.cur}] ${nom} : ${val}${detail?" ("+detail+")":""}`;
+  $("history").prepend(li);
+  while($("history").children.length>15)$("history").lastChild.remove();
+}
+
+function renderSharedHistory(){
+  if(!window.NevarisDiceSync)return;
+  const list=window.NevarisDiceSync.getHistory();
+  if(!list.length)return;
+  const ul=$("history");
+  ul.innerHTML="";
+  list.slice(0,15).forEach(r=>{
+    const li=document.createElement("li");
+    li.textContent=`[${r.profile||"Joueur"}] ${r.nom} : ${r.final}${r.detail?" ("+r.detail+")":""}`;
+    ul.append(li);
+  });
+}
+
+let remoteAnimTimer=null;
+function playRemoteRoll(r,isLive){
+  if(!isLive){
+    renderSharedHistory();
+    return;
+  }
+  clearTimeout(remoteAnimTimer);
+  const maxVal=Number(r.max)||20;
+  $("phrase").style.display="none";
+  $("name").textContent=`🌐 ${r.nom} (${r.profile||"Joueur"})`;
+  $("detail").textContent="Jet en direct sur la table...";
+  $("value").className="rolling";
+  let n=0,total=16;
+  const step=()=>{
+    $("value").textContent=d20(maxVal);
+    beep(320+Math.random()*460,.04,"square",.03);
+    n++;
+    if(n<total){
+      remoteAnimTimer=setTimeout(step,35+n*n*.25);
+    }else{
+      $("value").className=r.cls||"";
+      $("value").textContent=r.final;
+      $("detail").textContent=r.detail||"";
+      finalSoundByCls(r.cls||"");
+      triggerCritFx(r.cls||"");
+      $("phraseText").textContent=r.phrase||`Jet de ${r.nom} (${r.profile||"Joueur"}) : ${r.final}`;
+      $("phrase").style.display="block";
+      $("copyBtn").textContent="📋 Copier";
+      renderSharedHistory();
+    }
+  };
+  step();
+}
+
+// ---------- Lancer ----------
+function roll(nom,compute){
+  if(busy)return;
+  clearTimeout(remoteAnimTimer);
+  busy=true;
+  const maxVal=getMax(nom);
+  const res=compute();
+  curNom=nom;
+  const vd=verdict(res.final,nom);
+  if(vd)res.detail=res.detail?res.detail+" – "+vd:vd;
+  const resCls=cls(res.final);
+  const phrase=`Jet de ${nom} (${S.cur}) : ${res.final}`;
+
+  // Diffuser immédiatement vers tous les autres appareils (Wi-Fi + Internet 4G/5G) pour animer ensemble !
+  if(window.NevarisDiceSync){
+    window.NevarisDiceSync.publishRoll({
+      profile:S.cur,
+      nom,
+      final:res.final,
+      max:maxVal,
+      cls:resCls,
+      detail:res.detail,
+      phrase
+    });
+  }
+
+  $("phrase").style.display="none";
+  document.querySelectorAll("#attrs button, #combos button").forEach(b=>b.disabled=true);
+  $("name").textContent=nom;
+  $("detail").textContent="Le dé roule...";
+  $("value").className="rolling";
+  let n=0,total=24;
+  const tick=()=>{
+    $("value").textContent=d20(maxVal);
+    beep(300+Math.random()*500,.05,"square",.05);
+    n++;
+    if(n<total)setTimeout(tick,40+n*n*.3);
+    else{
+      $("value").className=resCls;
+      $("value").textContent=res.final;
+      $("detail").textContent=res.detail;
+      finalSoundByCls(resCls);
+      triggerCritFx(resCls);
+      $("phraseText").textContent=phrase;
+      $("phrase").style.display="block";$("copyBtn").textContent="📋 Copier";
+      if(window.NevarisDiceSync)renderSharedHistory();
+      else addHistory(nom,res.final,res.detail,S.cur);
+      busy=false;
+      document.querySelectorAll("#attrs button, #combos button").forEach(b=>b.disabled=false);
+    }
+  };
+  tick();
+}
+
+$("multiLaunchBtn").onclick=()=>{
+  if(busy||!multiSel.size)return;
+  const names=[...multiSel];
+  const lines=[];
+  const htmlParts=[];
+  let bestCls="ok";
+  names.forEach(nom=>{
+    curNom=nom;
+    const maxVal=getMax(nom);
+    const res=computeNamedRoll(nom);
+    const vd=verdict(res.final,nom);
+    if(vd)res.detail=res.detail?res.detail+" – "+vd:vd;
+    const c=cls(res.final);
+    if(c==="fail")bestCls="fail";
+    else if(c==="crit"&&bestCls!=="fail")bestCls="crit";
+    const phrase=`Jet de ${nom} (${S.cur}) : ${res.final}${res.detail?" ("+res.detail+")":""}`;
+    lines.push("• "+phrase);
+    htmlParts.push(`<div class="${c}" style="margin:2px 0"><strong>${nom} : ${res.final}</strong>${res.detail?` <span style="opacity:.85;font-size:.86em">(${res.detail})</span>`:""}</div>`);
+    if(window.NevarisDiceSync){
+      window.NevarisDiceSync.publishRoll({profile:S.cur,nom,final:res.final,max:maxVal,cls:c,detail:res.detail,phrase});
+    }else addHistory(nom,res.final,res.detail,S.cur);
+  });
+  $("name").textContent=`Multi-Jet (${names.length} dés — ${S.cur})`;
+  $("value").className=bestCls;
+  $("value").textContent=`🎲 ×${names.length}`;
+  $("detail").innerHTML=htmlParts.join("");
+  finalSoundByCls(bestCls);
+  triggerCritFx(bestCls);
+  $("phraseText").textContent=`Jets (${S.cur}) :\n`+lines.join("\n");
+  $("phrase").style.display="block";
+  $("copyBtn").textContent="📋 Copier";
+  if(window.NevarisDiceSync)renderSharedHistory();
+  multiMode=false; multiSel.clear(); updateMultiUI();
+};
+
+// ---------- Rendu ----------
+function render(){
+  renderProfiles();
+  renderVitals();
+  // points
+  $("pts").innerHTML="";
+  S.attrs.forEach(n=>{
+    const l=document.createElement("label");
+    const h=document.createElement("div");h.className="lh";
+    const t=document.createElement("span");t.textContent=n;
+    const d=document.createElement("button");d.className="del";d.textContent="✕";d.title="Supprimer";
+    d.onclick=e=>{e.preventDefault();delAttr(n)};
+    h.append(t,d);
+    const i=document.createElement("input");i.type="number";i.min=0;i.max=getMax(n);i.placeholder="–";
+    if(S.pts[n]!==undefined)i.value=S.pts[n];
+    i.oninput=()=>{if(i.value==="")delete S.pts[n];else S.pts[n]=i.value;save();renderProfiles()};
+    l.append(h,i);$("pts").append(l);
+  });
+  // boutons attributs
+  $("attrs").innerHTML="";
+  S.attrs.forEach(n=>{
+    const w=document.createElement("div");w.className="cwrap";
+    const b=document.createElement("button");
+    b.style.width="100%";
+    b.dataset.rollName=n;
+    b.textContent=n+(getMax(n)!==20?` (0-${getMax(n)})`:"");
+    b.onclick=()=>{
+      if(multiMode){if(multiSel.has(n))multiSel.delete(n);else multiSel.add(n);updateMultiUI();return;}
+      roll(n,()=>computeNamedRoll(n));
+    };
+    const d=document.createElement("button");d.className="del";d.textContent="✕";d.title="Supprimer";
+    d.onclick=()=>delAttr(n);
+    w.append(b,d);$("attrs").append(w);
+  });
+  // boutons combinés
+  $("combos").innerHTML="";
+  S.combos.forEach(c=>{
+    const w=document.createElement("div");w.className="cwrap";
+    const b=document.createElement("button");
+    b.className="combo";b.style.width="100%";
+    b.dataset.rollName=c.nom;
+    b.textContent=c.nom;b.title="Moyenne de : "+c.a.map(a=>a+" (0-"+getMax(a)+")").join(", ");
+    b.onclick=()=>{
+      if(multiMode){if(multiSel.has(c.nom))multiSel.delete(c.nom);else multiSel.add(c.nom);updateMultiUI();return;}
+      roll(c.nom,()=>computeNamedRoll(c.nom));
+    };
+    const d=document.createElement("button");d.className="del";d.textContent="✕";d.title="Supprimer";
+    d.onclick=()=>{if(confirm(`Supprimer le jet « ${c.nom} » ?`)){S.combos=S.combos.filter(x=>x!==c);delete S.max[c.nom];save();render()}};
+    w.append(b,d);$("combos").append(w);
+  });
+  updateMultiUI();
+  // cases à cocher
+  const keep=[...document.querySelectorAll("#comboChecks input:checked")].map(x=>x.value);
+  $("comboChecks").innerHTML="";
+  S.attrs.forEach(n=>{
+    const l=document.createElement("label");
+    const c=document.createElement("input");c.type="checkbox";c.value=n;c.checked=keep.includes(n);
+    l.append(c," "+n);$("comboChecks").append(l);
+  });
+}
+
+function renderProfiles(){
+  const sel=$("profSel");sel.innerHTML="";
+  Object.keys(S.profiles).forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;o.selected=n===S.cur;sel.append(o)});
+  const tb=$("cmp");tb.innerHTML="";
+  const hr=tb.insertRow();
+  ["Profil",...S.attrs].forEach(h=>{const c=document.createElement("th");c.textContent=h;hr.append(c)});
+  Object.keys(S.profiles).forEach(p=>{
+    const r=tb.insertRow();if(p===S.cur)r.className="act";
+    r.insertCell().textContent=p;
+    S.attrs.forEach(a=>{const v=S.profiles[p][a];r.insertCell().textContent=v===undefined?"–":v});
+  });
+}
+function profName(def){
+  const n=(prompt("Nom du profil :",def||"")||"").trim();
+  if(!n)return null;
+  if(Object.keys(S.profiles).some(p=>p.toLowerCase()===n.toLowerCase()&&p!==def)){alert("Ce profil existe déjà.");return null}
+  return n;
+}
+function switchProf(n){S.cur=n;S.pts=S.profiles[n];save();render()}
+$("profSel").onchange=e=>switchProf(e.target.value);
+$("profNew").onclick=()=>{const n=profName();if(!n)return;S.profiles[n]={};switchProf(n)};
+$("profDup").onclick=()=>{const n=profName(S.cur+" (copie)");if(!n)return;S.profiles[n]=JSON.parse(JSON.stringify(S.pts));switchProf(n)};
+$("profRen").onclick=()=>{
+  const n=profName(S.cur);if(!n||n===S.cur)return;
+  const out={};Object.keys(S.profiles).forEach(p=>out[p===S.cur?n:p]=S.profiles[p]);
+  S.profiles=out;S.cur=n;S.pts=S.profiles[n];save();render();
+};
+$("profDel").onclick=()=>{
+  if(Object.keys(S.profiles).length<2){alert("Il faut garder au moins un profil.");return}
+  if(!confirm(`Supprimer le profil « ${S.cur} » ?`))return;
+  delete S.profiles[S.cur];switchProf(Object.keys(S.profiles)[0]);
+};
+
+function delAttr(n){
+  const used=S.combos.filter(c=>c.a.includes(n));
+  let m=`Supprimer l'attribut « ${n} » ?`;
+  if(used.length)m+=`\nCela supprimera aussi les jets combinés : ${used.map(c=>c.nom).join(", ")}`;
+  if(!confirm(m))return;
+  S.attrs=S.attrs.filter(a=>a!==n);
+  S.combos.filter(c=>c.a.includes(n)).forEach(c=>delete S.max[c.nom]);
+  S.combos=S.combos.filter(c=>!c.a.includes(n));
+  Object.values(S.profiles).forEach(p=>delete p[n]);delete S.max[n];
+  save();render();
+}
+const nameTaken=n=>S.attrs.some(a=>a.toLowerCase()===n.toLowerCase())||S.combos.some(c=>c.nom.toLowerCase()===n.toLowerCase());
+function msg(t){$("msg").textContent=t;setTimeout(()=>$("msg").textContent="",3000)}
+
+$("addAttr").onclick=()=>{
+  const n=$("newAttr").value.trim();
+  if(!n)return;
+  if(nameTaken(n)){alert("Ce nom existe déjà.");return}
+  const m=Math.max(1,Math.floor(Number($("newAttrMax").value))||20);
+  S.attrs.push(n);S.max[n]=m;save();$("newAttr").value="";$("newAttrMax").value=20;render();
+};
+$("newAttr").onkeydown=e=>{if(e.key==="Enter")$("addAttr").click()};
+$("addCombo").onclick=()=>{
+  const n=$("newCombo").value.trim();
+  const a=[...document.querySelectorAll("#comboChecks input:checked")].map(x=>x.value);
+  if(!n)return msg("Donne un nom au jet.");
+  if(a.length<2)return msg("Choisis au moins 2 attributs.");
+  if(nameTaken(n))return msg("Ce nom existe déjà.");
+  S.combos.push({nom:n,a});save();
+  $("newCombo").value="";
+  document.querySelectorAll("#comboChecks input").forEach(x=>x.checked=false);
+  render();
+};
+
+// ---------- Copier ----------
+$("copyBtn").onclick=()=>{
+  const txt=$("phraseText").textContent;
+  const ok=()=>$("copyBtn").textContent="✅ Copié !";
+  function fallback(){const a=document.createElement("textarea");a.value=txt;document.body.append(a);a.select();document.execCommand("copy");a.remove();ok()}
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,fallback);
+  else fallback();
+};
+
+render();
+function setupDiceLiveSync(){
+  if(!window.NevarisDiceSync)return;
+  const bar=$("diceLiveBar");
+  if(bar)bar.onclick=()=>window.NevarisDiceSync.openRoomModal();
+  window.NevarisDiceSync.onStatusChange(st=>{
+    if($("dlbRoom"))$("dlbRoom").textContent=st.room;
+    if($("dlbStatus"))$("dlbStatus").textContent=st.short;
+    if(bar)bar.classList.toggle("live",!!st.live);
+  });
+  window.NevarisDiceSync.subscribe((r,isLive)=>playRemoteRoll(r,isLive));
+  renderSharedHistory();
+}
+if(window.NevarisDiceSync)setupDiceLiveSync();
+else window.addEventListener("DOMContentLoaded",setupDiceLiveSync);
+window.addEventListener("storage", e => {
+  if (e.key === "sandbox_state" && e.newValue) {
+    try {
+      const next = JSON.parse(e.newValue);
+      if (next && next.attrs) {
+        const cur = S.cur;
+        S = next;
+        if (!S.max) S.max = {};
+        if (!S.profiles) { S.profiles = { "Joueur": S.pts || {} }; S.cur = "Joueur"; }
+        if (S.profiles[cur]) S.cur = cur;
+        if (!S.profiles[S.cur]) S.cur = Object.keys(S.profiles)[0];
+        S.pts = S.profiles[S.cur];
+        render();
+      }
+    } catch (err) {}
+  }
+});
+</script>
+<script src="pwa.js" defer></script>
+</body>
+</html>
+
+
